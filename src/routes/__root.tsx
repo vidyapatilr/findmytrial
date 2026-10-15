@@ -78,11 +78,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "FindMyTrial" },
+      { name: "description", content: "Find recruiting clinical trials near you, explained in plain English." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -92,6 +89,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
@@ -121,7 +120,20 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <div className="flex min-h-screen flex-col">
+        <header className="border-b border-border bg-card">
+          <div className="mx-auto max-w-3xl px-4 py-4">
+            <Link to="/" className="font-display text-3xl text-foreground">FindMyTrial</Link>
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8"><Outlet /></main>
+        <footer className="border-t border-border bg-card">
+          <div className="mx-auto max-w-3xl space-y-1 px-4 py-5 text-sm text-muted-foreground">
+            <p>This app does not provide medical advice. Always consult your care team. Data from ClinicalTrials.gov.</p>
+            <p className="font-medium text-foreground">If you are in crisis or need immediate help, call 911 or go to your nearest emergency room.</p>
+          </div>
+        </footer>
+      </div>
     </QueryClientProvider>
   );
 }
