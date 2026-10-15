@@ -212,10 +212,10 @@ function TrialPage() {
           </section>
 
           <div className="grid grid-cols-2 gap-3 print:hidden sm:grid-cols-4">
-            <button onClick={() => setSaveOpen(true)} className="rounded-lg bg-accent px-3 py-3 text-center text-[15px] font-medium text-accent-foreground hover:opacity-90">Save This Trial</button>
-            <button onClick={() => setEmailOpen((v) => !v)} className="rounded-lg border border-accent px-3 py-3 text-center text-[15px] font-medium text-accent hover:bg-tag">Email to myself</button>
-            <button onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="rounded-lg border border-accent px-3 py-3 text-center text-[15px] font-medium text-accent hover:bg-tag disabled:cursor-not-allowed disabled:opacity-50">Download as PDF</button>
-            <button onClick={copy} className="rounded-lg border border-accent px-3 py-3 text-center text-[15px] font-medium text-accent hover:bg-tag">Copy link to this trial</button>
+            <button onClick={() => setSaveOpen(true)} className="rounded-lg border border-primary/30 bg-tag px-3 py-3 text-center text-[15px] font-medium text-tag-foreground transition-colors hover:border-primary hover:bg-primary/20">Save This Trial</button>
+            <button onClick={() => setEmailOpen((v) => !v)} className="rounded-lg border border-primary/30 bg-tag px-3 py-3 text-center text-[15px] font-medium text-tag-foreground transition-colors hover:border-primary hover:bg-primary/20">Email to myself</button>
+            <button onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="rounded-lg border border-primary/30 bg-tag px-3 py-3 text-center text-[15px] font-medium text-tag-foreground transition-colors hover:border-primary hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-50">Download as PDF</button>
+            <button onClick={copy} className="rounded-lg border border-primary/30 bg-tag px-3 py-3 text-center text-[15px] font-medium text-tag-foreground transition-colors hover:border-primary hover:bg-primary/20">Copy link to this trial</button>
           </div>
           {copied && <p className="text-center text-primary sm:text-left" role="status">Link copied!</p>}
           {emailOpen && (
