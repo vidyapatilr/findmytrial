@@ -64,6 +64,83 @@ function TrialPage() {
     setEmailSent(true);
   }
 
+  async function downloadPdf() {
+    if (!trial) return;
+    const { jsPDF } = await import("jspdf");
+    const doc = new jsPDF({ unit: "pt", format: "letter" });
+    const W = doc.internal.pageSize.getWidth();
+    const H = doc.internal.pageSize.getHeight();
+    const M = 56;
+    let y = M;
+
+    const heading = (text: string) => {
+      y += 26;
+      doc.setFont("times", "bold");
+      doc.setFontSize(15);
+      doc.setTextColor(45, 90, 74);
+      const lines = doc.splitTextToSize(text, W - 2 * M);
+      if (y + lines.length * 19 > H - M) { doc.addPage(); y = M; }
+      doc.text(lines, M, y);
+      y += lines.length * 19 + 4;
+    };
+    const para = (text: string | undefined, fallback = "Not clearly stated in the listing.") => {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11);
+      doc.setTextColor(40, 40, 40);
+      const clean = (text || fallback).replace(/^\s*[-*•]\s+/gm, "• ");
+      const lines = doc.splitTextToSize(clean, W - 2 * M);
+      for (const line of lines) {
+        if (y + 15 > H - M) { doc.addPage(); y = M; }
+        doc.text(line, M, y);
+        y += 15;
+      }
+    };
+
+    doc.setFont("times", "bold");
+    doc.setFontSize(20);
+    doc.setTextColor(45, 90, 74);
+    const titleLines = doc.splitTextToSize(trial.title, W - 2 * M);
+    doc.text(titleLines, M, y);
+    y += titleLines.length * 24 + 6;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+    doc.setTextColor(90, 90, 90);
+    doc.text(`${trial.phase} · ${trial.status === "RECRUITING" || !trial.status ? "Recruiting" : trial.status.replace(/_/g, " ").toLowerCase()} · ${id}`, M, y);
+
+    heading("In Plain English");
+    para(sum?.testing, "Summary not available yet — please try again in a moment.");
+    heading("Who This Might Be For");
+    para(sum?.for);
+    heading("Who Cannot Join");
+    para(sum?.cannot);
+    heading("Questions to Ask Your Care Team");
+    para(sum?.questions);
+    if (sum?.note) {
+      y += 10;
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(9);
+      doc.setTextColor(120, 120, 120);
+      const noteLines = doc.splitTextToSize(sum.note, W - 2 * M);
+      for (const line of noteLines) {
+        if (y + 12 > H - M) { doc.addPage(); y = M; }
+        doc.text(line, M, y);
+        y += 12;
+      }
+    }
+
+    const pages = doc.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) {
+      doc.setPage(i);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(150, 150, 150);
+      doc.text("FindMyTrial — This app does not provide medical advice. Always consult your care team. Data from ClinicalTrials.gov.", M, H - 24);
+    }
+
+    doc.save(`FindMyTrial-${id}.pdf`);
+  }
+
   return (
     <div className="space-y-6">
       <Link to="/results" className="inline-block rounded-lg border border-accent px-4 py-2 font-medium text-accent hover:bg-tag print:hidden">
@@ -117,7 +194,7 @@ function TrialPage() {
             {sum?.note && <p className="mt-4 text-sm italic text-muted-foreground">{sum.note}</p>}
             <div className="mt-5 flex flex-wrap gap-3 print:hidden">
               <button onClick={() => setEmailOpen((v) => !v)} className="rounded-lg border border-border bg-background px-4 py-2 font-medium hover:bg-muted">📧 Email these questions to myself</button>
-              <button onClick={() => window.print()} className="rounded-lg border border-border bg-background px-4 py-2 font-medium hover:bg-muted">🖨️ Print this page</button>
+              <button onClick={downloadPdf} className="rounded-lg border border-border bg-background px-4 py-2 font-medium hover:bg-muted">⬇️ Download PDF</button>
             </div>
             {emailOpen && (
               emailSent ? <p className="mt-4 text-primary">Thanks! Email sending is coming soon.</p> : (
