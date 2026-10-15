@@ -1,0 +1,123 @@
+import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import type { User } from "@supabase/supabase-js";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { saveTrial, sendMagicLink, takePendingSave, type PendingSave } from "@/lib/saved";
+
+type AuthCtx = {
+  user: User | null;
+  ready: boolean;
+  savedIds: Set<string>;
+  openSignIn: () => void;
+  signOut: () => Promise<void>;
+  save: (p: PendingSave) => Promise<void>;
+  unsave: (nctId: string) => Promise<void>;
+};
+
+const Ctx = createContext<AuthCtx | null>(null);
+
+export function useAuth() {
+  const c = useContext(Ctx);
+  if (!c) throw new Error("useAuth must be used inside AuthProvider");
+  return c;
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [ready, setReady] = useState(false);
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [dialog, setDialog] = useState(false);
+
+  const loadSaved = useCallback(async () => {
+    const { data } = await supabase.from("saved_trials").select("nct_id");
+    setSavedIds(new Set((data ?? []).map((r) => r.nct_id)));
+  }, []);
+
+  const afterSignIn = useCallback(async () => {
+    const p = takePendingSave();
+    if (p) {
+      try { await saveTrial(p); toast.success("Trial saved"); }
+      catch { toast.error("We couldn't save this trial. Please try again."); }
+    }
+    await loadSaved();
+  }, [loadSaved]);
+
+  useEffect(() => {
+    // Subscribe first, then restore any existing session.
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(session?.user ?? null);
+      if (event === "SIGNED_IN") { setDialog(false); setTimeout(afterSignIn, 0); }
+      if (event === "SIGNED_OUT") setSavedIds(new Set());
+    });
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
+      setReady(true);
+      if (data.session) afterSignIn();
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [afterSignIn]);
+
+  const save = async (p: PendingSave) => {
+    await saveTrial(p);
+    setSavedIds((s) => new Set(s).add(p.nct_id));
+    toast.success("Trial saved");
+  };
+
+  const unsave = async (nctId: string) => {
+    const { error } = await supabase.from("saved_trials").delete().eq("nct_id", nctId);
+    if (error) throw error;
+    setSavedIds((s) => { const n = new Set(s); n.delete(nctId); return n; });
+    toast.success("Removed from saved trials");
+  };
+
+  const signOut = async () => { await supabase.auth.signOut(); };
+
+  return (
+    <Ctx.Provider value={{ user, ready, savedIds, openSignIn: () => setDialog(true), signOut, save, unsave }}>
+      {children}
+      {dialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4" onClick={() => setDialog(false)}>
+          <div className="w-full max-w-md rounded-2xl bg-card p-6" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <h2 className="font-display text-[1.2rem] font-normal">Sign in to save trials</h2>
+            <SignInForm />
+          </div>
+        </div>
+      )}
+    </Ctx.Provider>
+  );
+}
+
+export function SignInForm() {
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true); setErr(false);
+    try {
+      await sendMagicLink(new FormData(e.currentTarget).get("email") as string, window.location.pathname + window.location.search);
+      setSent(true);
+    } catch { setErr(true); }
+    finally { setBusy(false); }
+  }
+
+  if (sent) {
+    return (
+      <div className="mt-3 space-y-2" role="status">
+        <p className="text-primary">Check your email for a sign in link. Open it on this device to finish saving.</p>
+        <button type="button" onClick={() => setSent(false)} className="text-[0.9rem] text-accent underline">Wrong email? Use a different one.</button>
+      </div>
+    );
+  }
+  return (
+    <>
+      <p className="mt-2 text-muted-foreground">Create a free account with just your email. We'll send you a sign-in link — no password needed.</p>
+      <form onSubmit={submit} className="mt-4 space-y-3">
+        <input name="email" type="email" required placeholder="you@example.com" aria-label="Your email" className="w-full rounded-lg border border-border bg-background px-4 py-2" />
+        <button disabled={busy} className="w-full rounded-lg bg-primary px-5 py-3 font-medium text-primary-foreground disabled:opacity-50">{busy ? "Sending…" : "Send sign-in link"}</button>
+      </form>
+      {err && <p className="mt-2 text-destructive" role="alert">We couldn't send the link. Please try again.</p>}
+    </>
+  );
+}
