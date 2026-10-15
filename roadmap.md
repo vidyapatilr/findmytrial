@@ -13,3 +13,4 @@
 - [x] Landing nav: no "Saved Trials" on "/" (shows from /search onward); roadmap bullets moved off the landing page to a new /whats-next page; no imagery anywhere on the landing page
 - [x] Landing: tighter vertical spacing (~2 screens -> ~1.5); SheBuilds/Lovable credit bar moved from mid-page to the bottom of the page
 - [x] Landing hero: removed the three duplicate feature bullets; the "How it works" numbered cards are now the only place the steps are explained
+- [x] Landing story section: smaller italic pull quote (1.75rem, no quote marks, balanced across two lines), 640px centered column, half the vertical padding, paragraphs at 0.95rem / 1.6 line-height
