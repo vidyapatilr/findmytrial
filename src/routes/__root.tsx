@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { Heart } from "lucide-react";
 
 function NotFoundComponent() {
   return (
@@ -140,8 +141,18 @@ function RootComponent() {
           </div>
         </header>
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8"><Outlet /></main>
-        <footer className="border-t border-border bg-card">
-          <div className="mx-auto max-w-3xl space-y-0.5 px-4 py-3 text-[13px] text-muted-foreground">
+        <footer className="mt-auto border-t border-border bg-card">
+          {pathname === "/" && (
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-[14px] text-sm">
+              <span className="flex items-center gap-1.5 font-semibold text-foreground"><Heart className="h-5 w-5 fill-accent text-accent" />Lovable</span>
+              <span className="h-8 w-px bg-border" />
+              <span className="leading-tight"><span className="block font-bold text-foreground">SheBuilds</span><span className="block text-[10px] tracking-[0.16em] text-gold">SEASON 04</span></span>
+              <span className="hidden h-8 w-px bg-border sm:block" />
+              <span className="text-xs text-muted-foreground sm:ml-auto">Built by Women. Backed by Community. Shaping What's Next.</span>
+              <span className="text-xs font-medium text-foreground">Built by Vidya Patil</span>
+            </div>
+          )}
+          <div className={`${pathname === "/" ? "mx-auto max-w-6xl border-t border-border px-5 py-[14px]" : "mx-auto max-w-3xl px-4 py-3"} space-y-0.5 text-[13px] text-muted-foreground`}>
             <p>Data from ClinicalTrials.gov. This app does not provide medical advice.</p>
             <p className="font-medium text-foreground">If you are in crisis or need immediate help, call 911 or go to your nearest emergency room.</p>
           </div>
