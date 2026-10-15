@@ -133,7 +133,7 @@ function mapStudy(s: any, lat?: number, lon?: number): Trial {
 }
 
 export async function fetchTrial(id: string): Promise<Trial> {
-  const res = await fetch(`https://clinicaltrials.gov/api/v2/studies/${encodeURIComponent(id)}?fields=${FIELDS},OverallStatus`);
+  const res = await fetch(`https://clinicaltrials.gov/api/v2/studies/${encodeURIComponent(id)}?fields=${FIELDS}`);
   if (!res.ok) throw new Error("We couldn't load this trial. Please try again.");
   return mapStudy(await res.json());
 }
