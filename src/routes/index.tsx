@@ -34,12 +34,12 @@ function Landing() {
   return (
     <div className="relative left-1/2 -my-8 w-screen -translate-x-1/2">
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-5 py-16 md:py-24">
+      <section className="mx-auto max-w-6xl px-5 py-9 md:py-12">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">SheBuilds Season 04</p>
-        <h1 className="mt-3 font-display leading-none text-primary" style={{ fontSize: "clamp(44px, 8vw, 72px)" }}>FindMyTrial</h1>
-        <h2 className="mt-4 font-display text-[28px] leading-tight text-foreground sm:text-[34px]">Clinical trials in plain English</h2>
-        <p className="mt-3 max-w-2xl text-lg italic text-accent">Because hope should not require a medical degree.</p>
-        <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+        <h1 className="mt-2 font-display leading-none text-primary" style={{ fontSize: "clamp(44px, 8vw, 72px)" }}>FindMyTrial</h1>
+        <h2 className="mt-3 font-display text-[28px] leading-tight text-foreground sm:text-[34px]">Clinical trials in plain English</h2>
+        <p className="mt-2 max-w-2xl text-lg italic text-accent">Because hope should not require a medical degree.</p>
+        <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
           {features.map(({ icon: I, text }) => (
             <li key={text} className="flex items-center gap-3 text-foreground">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tag text-tag-foreground"><I className="h-4 w-4" /></span>
@@ -47,14 +47,14 @@ function Landing() {
             </li>
           ))}
         </ul>
-        <Link to="/search" className="mt-9 inline-block rounded-xl bg-primary px-7 py-4 text-lg font-semibold text-primary-foreground shadow-md transition hover:bg-accent hover:shadow-lg">
+        <Link to="/search" className="mt-7 inline-block rounded-xl bg-primary px-7 py-3.5 text-lg font-semibold text-primary-foreground shadow-md transition hover:bg-accent hover:shadow-lg">
           Find a Trial Near You →
         </Link>
       </section>
 
       {/* Bottom bar */}
       <div className="border-y border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4 text-sm">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3 text-sm">
           <span className="flex items-center gap-1.5 font-semibold text-foreground"><Heart className="h-5 w-5 fill-accent text-accent" />Lovable</span>
           <span className="h-8 w-px bg-border" />
           <span className="leading-tight"><span className="block font-bold text-foreground">SheBuilds</span><span className="block text-[10px] tracking-[0.16em] text-gold">SEASON 04</span></span>
@@ -66,21 +66,21 @@ function Landing() {
 
       {/* Story */}
       <section className="bg-tag/40">
-        <div className="mx-auto max-w-3xl px-5 py-14">
+        <div className="mx-auto max-w-3xl px-5 py-9">
           <blockquote className="font-display text-2xl italic leading-snug text-foreground sm:text-3xl">"One family. One diagnosis. The same impossible search."</blockquote>
-          <p className="mt-6 leading-relaxed text-foreground">A best friend's husband was diagnosed with cancer. His doctors had tried everything, and eventually told the family there was nothing more they could do. The only hope left was a clinical trial — but finding one felt impossible. The websites were written for researchers, not for a family in the hardest moment of their lives.</p>
-          <p className="mt-4 leading-relaxed text-foreground">The information existed. The trials were out there. The barrier should not be a wall of words. FindMyTrial was built for that family — and for every family facing the same wall.</p>
+          <p className="mt-5 leading-relaxed text-foreground">A best friend's husband was diagnosed with cancer. His doctors had tried everything, and eventually told the family there was nothing more they could do. The only hope left was a clinical trial — but finding one felt impossible. The websites were written for researchers, not for a family in the hardest moment of their lives.</p>
+          <p className="mt-3 leading-relaxed text-foreground">The information existed. The trials were out there. The barrier should not be a wall of words. FindMyTrial was built for that family — and for every family facing the same wall.</p>
         </div>
       </section>
 
       {/* How it works */}
-      <section className="mx-auto max-w-6xl px-5 py-14">
+      <section className="mx-auto max-w-6xl px-5 py-9">
         <h2 className="text-center font-display text-3xl text-foreground">How it works</h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
+        <div className="mt-6 grid gap-5 md:grid-cols-3">
           {steps.map((s, i) => (
-            <div key={s.t} className="rounded-2xl border border-border bg-card p-6">
+            <div key={s.t} className="rounded-2xl border border-border bg-card p-5">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">{i + 1}</span>
-              <h3 className="mt-4 text-lg font-semibold text-foreground">{s.t}</h3>
+              <h3 className="mt-3 text-lg font-semibold text-foreground">{s.t}</h3>
               <p className="mt-2 text-muted-foreground">{s.d}</p>
             </div>
           ))}
