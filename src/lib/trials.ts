@@ -94,7 +94,7 @@ export async function searchTrials(p: SearchParams): Promise<Trial[]> {
     return {
       id: ps.identificationModule?.nctId,
       title: ps.identificationModule?.briefTitle ?? "Untitled study",
-      phase,
+      phase: phase.replace(" / Phase ", " / "),
       phaseRank: rank,
       phaseGroup: group,
       city: best.city,

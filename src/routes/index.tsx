@@ -56,12 +56,12 @@ function SearchPage() {
   }
 
   return (
-    <div>
-      <h1 className="font-display text-4xl leading-tight">Find a clinical trial near you</h1>
+    <div className="mx-auto max-w-xl text-center">
+      <h1 className="font-display text-3xl leading-tight sm:text-4xl">Find a clinical trial near you — in plain English</h1>
       <p className="mt-3 text-lg text-muted-foreground">
         We search public listings on ClinicalTrials.gov and show studies currently looking for volunteers.
       </p>
-      <form onSubmit={submit} className="mt-8 space-y-6 rounded-2xl border border-border bg-card p-6 sm:p-8" noValidate>
+      <form onSubmit={submit} className="mt-8 space-y-6 rounded-2xl text-left border border-border bg-card p-6 sm:p-8" noValidate>
         <div>
           <label htmlFor="cond" className="mb-2 block font-medium">Type of condition</label>
           <input id="cond" className={input} placeholder="e.g. lung cancer, ALS, Parkinson's" value={cond} onChange={(e) => setCond(e.target.value)} />
