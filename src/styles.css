@@ -43,6 +43,7 @@
   --color-ink: var(--ink);
   --color-sage-deep: var(--sage-deep);
   --color-muted-deep: var(--muted-deep);
+  --color-muted-ink: var(--muted-ink);
 
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -89,6 +90,7 @@
   --ink: #1A1A1A;
   --sage-deep: #3F6B52;
   --muted-deep: #6B6560;
+  --muted-ink: #5A544F;
 
   --accent-foreground: #FFFFFF;
   --tag: #EDF4EF;
@@ -119,6 +121,7 @@
   --ink: #F5F2EC;
   --sage-deep: #9CC4AA;
   --muted-deep: #B5AEA8;
+  --muted-ink: #C9C3BD;
 
   --card: oklch(0.208 0.042 265.755);
   --card-foreground: oklch(0.984 0.003 247.858);
