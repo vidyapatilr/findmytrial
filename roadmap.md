@@ -9,3 +9,4 @@
 - [x] Bullets everywhere (page, PDF, email) instead of numbered questions
 - [x] Footer: dropped the repeated medical-advice line, kept "Data from ClinicalTrials.gov"
 - [x] Email: diagnosed — not a bug; the failed send used an address other than the sandbox owner's, so it was rejected. Re-tested with the owner's address and it delivered.
+- [x] Landing: hero text-only (illustration removed), tagline + pull quote fixes, one-family story (no second family / international search)

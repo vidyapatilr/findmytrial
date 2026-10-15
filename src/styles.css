@@ -40,7 +40,6 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-gold: var(--gold);
-  --color-tunnel: var(--tunnel);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -83,7 +82,6 @@
   --muted-foreground: #8A8480;
   --accent: #4A8C8C;
   --gold: #B8963E;
-  --tunnel: #1C1408;
   --accent-foreground: #FFFFFF;
   --tag: #EDF4EF;
   --tag-foreground: #4A7A5A;
