@@ -46,7 +46,7 @@ function Landing() {
       </section>
 
       {/* How it works */}
-      <section className="mx-auto max-w-6xl px-5 pt-6 pb-8">
+      <section className="mx-auto max-w-6xl px-5 pt-6 pb-[28px]">
         <h2 className="text-center font-display text-2xl text-foreground">How it works</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {steps.map((s, i) => (
