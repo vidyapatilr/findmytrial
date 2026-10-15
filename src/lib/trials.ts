@@ -29,7 +29,7 @@ export function isValidZip(zip: string) {
 }
 
 function parseAge(s?: string): number | undefined {
-  if (!s) return undefined | undefined;
+function parseAge(s?: string): number | undefined {
   const m = s.match(/(\d+(?:\.\d+)?)\s*(year|month|week|day)/i);
   if (!m) return undefined;
   const n = parseFloat(m[1] ?? "0");
