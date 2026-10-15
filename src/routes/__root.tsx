@@ -130,7 +130,7 @@ function RootComponent() {
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8"><Outlet /></main>
         <footer className="border-t border-border bg-card">
           <div className="mx-auto max-w-3xl space-y-1 px-4 py-5 text-sm text-muted-foreground">
-            <p>This app does not provide medical advice. Always consult your care team. Data from ClinicalTrials.gov.</p>
+            <p>Data from ClinicalTrials.gov.</p>
             <p className="font-medium text-foreground">If you are in crisis or need immediate help, call 911 or go to your nearest emergency room.</p>
           </div>
         </footer>
