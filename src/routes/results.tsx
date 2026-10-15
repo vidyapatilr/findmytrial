@@ -52,16 +52,16 @@ function ResultsPage() {
   const showBadge = params?.age !== undefined && params?.gender && params.gender !== "Any";
 
   return (
-    <div className="relative -my-8 left-1/2 w-screen -translate-x-1/2 px-8 pt-6 pb-12">
+    <div className="">
       <Link
         to="/search"
-        className="inline-block rounded-lg border border-accent px-[14px] py-[8px] text-[0.9rem] font-medium text-accent hover:bg-tag"
+        className="inline-block rounded-lg border border-accent px-4 py-2 text-[0.9rem] font-medium text-accent hover:bg-tag"
       >
         ← Back to search
       </Link>
       {params === null && <p className="mt-4 text-lg">Start a new search to see trials.</p>}
       {params && (
-        <h1 className="mt-4 font-display text-[1.6rem] break-words">
+        <h1 className="mt-4 font-display text-[1.6rem] font-normal leading-[1.25] break-words">
           Trials for “{params.cond}” near {params.zip}
         </h1>
       )}
@@ -98,14 +98,14 @@ function ResultsPage() {
                   )}
                 </div>
                 <h2 className="mt-3 line-clamp-3 text-[1rem] font-semibold leading-[1.4]">{t.title}</h2>
-                <p className="mt-2 mb-4 text-[0.85rem] text-muted-foreground">
+                <p className="mt-2 mb-4 text-[0.85rem] text-muted-deep">
                   {t.city ? `${t.city}${t.state ? `, ${t.state}` : ""}` : "Location not listed"}
                   {Number.isFinite(t.distance) && ` · about ${Math.round(t.distance)} mi away`}
                 </p>
                 <Link
                   to="/trial/$id"
                   params={{ id: t.id }}
-                  className="mt-auto inline-block self-start rounded-lg bg-accent px-[18px] py-[8px] text-[0.9rem] font-medium text-accent-foreground hover:opacity-90"
+                  className="mt-auto inline-block self-start rounded-lg bg-accent px-4 py-2 text-[0.9rem] font-medium text-accent-foreground hover:opacity-90"
                 >
                   Learn More
                 </Link>

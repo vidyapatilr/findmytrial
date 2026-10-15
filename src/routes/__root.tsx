@@ -122,6 +122,7 @@ function RootComponent() {
 
   const welcomeActive = pathname === "/";
   const searchActive = ["/search", "/results", "/trial", "/saved"].some((p) => pathname.startsWith(p));
+  const appPage = searchActive;
   const whatsNextActive = pathname.startsWith("/whats-next");
   const navCls = (active: boolean) =>
     `text-[15px] font-semibold text-foreground transition-colors hover:text-accent ${active ? "text-primary underline decoration-1 underline-offset-[6px]" : ""}`;
@@ -140,7 +141,7 @@ function RootComponent() {
             </nav>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8"><Outlet /></main>
+        <main className={appPage ? "w-full max-w-[1264px] flex-1 px-8 pt-6 pb-10" : "mx-auto w-full max-w-3xl flex-1 px-4 py-8"}><Outlet /></main>
         <footer className="mt-auto border-t border-border bg-card">
           {pathname === "/" && (
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-[14px] text-sm">
