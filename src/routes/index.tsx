@@ -30,12 +30,6 @@ const steps = [
   { t: "Bring questions to your care team", d: "AI-generated questions to ask at your next appointment. Email or print them." },
 ];
 
-const future = [
-  "Multi-language support for families worldwide",
-  "Email alerts when new recruiting trials open",
-  "Care team sharing — one click to send a shortlist to a provider",
-];
-
 function Landing() {
   return (
     <div className="relative left-1/2 -my-8 w-screen -translate-x-1/2">
@@ -91,14 +85,6 @@ function Landing() {
             </div>
           ))}
         </div>
-      </section>
-
-      {/* Roadmap */}
-      <section className="mx-auto max-w-3xl px-5 pb-14">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Where FindMyTrial is going</h2>
-        <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
-          {future.map((f) => <li key={f} className="flex gap-2"><span className="text-gold">•</span>{f}</li>)}
-        </ul>
       </section>
     </div>
   );
