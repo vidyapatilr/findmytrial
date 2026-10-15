@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { getTrialSummary, splitSummary, type SummarySections } from "@/lib/summary.functions";
 import { fetchTrial, findCachedTrial, type Trial } from "@/lib/trials";
 
 export const Route = createFileRoute("/trial/$id")({
@@ -27,6 +29,9 @@ function TrialPage() {
   const [emailSent, setEmailSent] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [sum, setSum] = useState<SummarySections | null>(null);
+  const [sumErr, setSumErr] = useState(false);
+  const summarize = useServerFn(getTrialSummary);
   const url = `https://clinicaltrials.gov/study/${id}`;
 
   useEffect(() => {
@@ -34,6 +39,19 @@ function TrialPage() {
     if (c) return setTrial(c);
     fetchTrial(id).then(setTrial).catch((e) => setError(e.message));
   }, [id]);
+
+  useEffect(() => {
+    if (!trial) return;
+    setSum(null); setSumErr(false);
+    summarize({ data: { briefTitle: trial.title, briefSummary: trial.summary ?? "", eligibilityCriteria: trial.eligibility ?? "" } })
+      .then((r) => setSum(splitSummary(r.summary)))
+      .catch(() => setSumErr(true));
+  }, [trial, summarize]);
+
+  const body = (text: string | undefined, placeholder: string) =>
+    sumErr ? <p className="mt-3 text-muted-foreground">We couldn't create a plain-English summary right now. Please use the full listing below.</p>
+    : !sum ? <p className="mt-3 animate-pulse text-muted-foreground">{placeholder}</p>
+    : <div className="mt-3 whitespace-pre-line leading-relaxed">{text?.replace(/^\s*[-*•]\s+/gm, "• ") || "Not clearly stated in the listing."}</div>;
 
   async function copy() {
     await navigator.clipboard.writeText(url);
@@ -90,12 +108,13 @@ function TrialPage() {
             ) : <p className="mt-3 text-muted-foreground">No locations listed.</p>}
           </section>
 
-          <section className={card}><h2 className={h2}>In Plain English</h2><p className="mt-3 text-muted-foreground">Reading this trial for you...</p></section>
-          <section className={card}><h2 className={h2}>Who This Might Be For</h2><p className="mt-3 text-muted-foreground">Loading...</p></section>
-          <section className={card}><h2 className={h2}>Who Cannot Join</h2><p className="mt-3 text-muted-foreground">Loading...</p></section>
+          <section className={card}><h2 className={h2}>In Plain English</h2>{body(sum?.testing, "Reading this trial for you...")}</section>
+          <section className={card}><h2 className={h2}>Who This Might Be For</h2>{body(sum?.for, "Loading...")}</section>
+          <section className={card}><h2 className={h2}>Who Cannot Join</h2>{body(sum?.cannot, "Loading...")}</section>
           <section className={card}>
             <h2 className={h2}>Questions to Ask Your Care Team</h2>
-            <p className="mt-3 text-muted-foreground">Loading...</p>
+            {body(sum?.questions, "Loading...")}
+            {sum?.note && <p className="mt-4 text-sm italic text-muted-foreground">{sum.note}</p>}
             <div className="mt-5 flex flex-wrap gap-3 print:hidden">
               <button onClick={() => setEmailOpen((v) => !v)} className="rounded-lg border border-border bg-background px-4 py-2 font-medium hover:bg-muted">📧 Email these questions to myself</button>
               <button onClick={() => window.print()} className="rounded-lg border border-border bg-background px-4 py-2 font-medium hover:bg-muted">🖨️ Print this page</button>
