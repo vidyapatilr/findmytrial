@@ -40,7 +40,7 @@ function WhatsNext() {
         ))}
       </div>
       <p className="mt-4 font-display text-2xl italic leading-snug text-foreground">FindMyTrial was built for one family. The goal is to reach every family.</p>
-      <Link to="/search" className="mt-8 inline-block rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:bg-accent">
+      <Link to="/search" className="mt-6 inline-block rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:bg-accent">
         Find a Trial Near You →
       </Link>
     </div>
