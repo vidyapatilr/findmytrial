@@ -28,19 +28,19 @@ const plans = [
 function WhatsNext() {
   return (
     <div className="mx-auto max-w-3xl px-5">
-      <h1 className="font-display text-4xl leading-tight text-primary">Where FindMyTrial is Going</h1>
-      <p className="mt-2 text-lg italic text-accent">Built in 72 hours. Designed to grow.</p>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      <h1 className="font-display text-[1.8rem] leading-tight text-primary">Where FindMyTrial is Going</h1>
+      <p className="mt-[5px] text-[1rem] italic text-accent">Built in 72 hours. Designed to grow.</p>
+      <div className="mt-[10px] grid gap-[10px] sm:grid-cols-2">
         {plans.map(({ icon: I, t, d }) => (
-          <div key={t} className="rounded-2xl border border-border bg-card p-4 transition hover:shadow-md">
+          <div key={t} className="rounded-2xl border border-border bg-card p-[10px] transition hover:shadow-md">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-tag text-tag-foreground"><I className="h-4 w-4" /></span>
-            <h2 className="mt-3 text-lg font-semibold text-foreground">{t}</h2>
-            <p className="mt-1.5 text-[0.95rem] leading-[1.6] text-muted-foreground">{d}</p>
+            <h2 className="mt-[7px] text-[0.95rem] font-semibold text-foreground">{t}</h2>
+            <p className="mt-[4px] text-[0.85rem] leading-[1.55] text-muted-foreground">{d}</p>
           </div>
         ))}
       </div>
-      <p className="mt-4 font-display text-2xl italic leading-snug text-foreground">FindMyTrial was built for one family. The goal is to reach every family.</p>
-      <Link to="/search" className="mt-6 inline-block rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:bg-accent">
+      <p className="mt-[10px] font-display text-[1rem] italic leading-snug text-foreground">FindMyTrial was built for one family. The goal is to reach every family.</p>
+      <Link to="/search" className="mt-[14px] inline-block rounded-xl bg-primary px-6 py-2 font-semibold text-primary-foreground transition hover:bg-accent">
         Find a Trial Near You →
       </Link>
     </div>

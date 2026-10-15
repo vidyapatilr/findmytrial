@@ -131,7 +131,7 @@ function RootComponent() {
       <div className="flex min-h-screen flex-col">
         <header className="border-b border-border bg-background">
           <div className="flex h-12 items-center justify-between px-4 sm:px-8">
-            <Link to="/" className="font-display text-[22px] font-bold leading-none text-ink transition-colors hover:text-accent">FindMyTrial</Link>
+            <Link to="/" className="font-display text-[24px] font-bold leading-none text-ink transition-colors hover:text-accent">FindMyTrial</Link>
             <nav className="flex items-center gap-4 sm:gap-7">
               <Link to="/" className={navCls(welcomeActive)}>Welcome</Link>
               <Link to="/search" className={navCls(searchActive)}>Search</Link>
