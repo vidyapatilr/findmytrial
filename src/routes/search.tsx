@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { isValidZip, loadSearch, saveSearch } from "@/lib/trials";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/search")({
   head: () => ({
     meta: [
       { title: "FindMyTrial — Find recruiting clinical trials near you" },
