@@ -194,7 +194,7 @@ function TrialPage() {
             {sum?.note && <p className="mt-4 text-sm italic text-muted-foreground">{sum.note}</p>}
             <div className="mt-5 flex flex-wrap gap-3 print:hidden">
               <button onClick={() => setEmailOpen((v) => !v)} className="rounded-lg border border-border bg-background px-4 py-2 font-medium hover:bg-muted">📧 Email these questions to myself</button>
-              <button onClick={downloadPdf} className="rounded-lg border border-border bg-background px-4 py-2 font-medium hover:bg-muted">⬇️ Download PDF</button>
+              <button onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="rounded-lg border border-border bg-background px-4 py-2 font-medium hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50">⬇️ Download PDF</button>
             </div>
             {emailOpen && (
               emailSent ? <p className="mt-4 text-primary">Thanks! Email sending is coming soon.</p> : (
