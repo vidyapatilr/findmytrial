@@ -4,6 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { getTrialSummary, splitSummary, type SummarySections } from "@/lib/summary.functions";
 import { sendTrialQuestions } from "@/lib/email.functions";
 import { fetchTrial, findCachedTrial, type Trial } from "@/lib/trials";
+import { supabase } from "@/integrations/supabase/client";
+import { saveTrial, sendMagicLink, setPendingSave, takePendingSave, type PendingSave } from "@/lib/saved";
 
 export const Route = createFileRoute("/trial/$id")({
   head: ({ params }) => ({
@@ -31,6 +33,10 @@ function TrialPage() {
   const [emailErr, setEmailErr] = useState(false);
   const [emailBusy, setEmailBusy] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [linkSent, setLinkSent] = useState(false);
+  const [linkErr, setLinkErr] = useState(false);
+  const [linkBusy, setLinkBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [sum, setSum] = useState<SummarySections | null>(null);
   const [sumErr, setSumErr] = useState(false);
@@ -42,6 +48,43 @@ function TrialPage() {
     if (c) return setTrial(c);
     fetchTrial(id).then(setTrial).catch((e) => setError(e.message));
   }, [id]);
+
+  async function doSave(p: PendingSave) {
+    setSaveState("saving");
+    try { await saveTrial(p); setSaveState("saved"); setSaveOpen(false); }
+    catch { setSaveState("error"); }
+  }
+
+  // After returning from the magic link, auto-save the trial the person tried to save.
+  useEffect(() => {
+    const tryPending = async () => {
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) return;
+      const p = takePendingSave(id);
+      if (p) doSave(p);
+    };
+    tryPending();
+    const { data: sub } = supabase.auth.onAuthStateChange((e) => { if (e === "SIGNED_IN") tryPending(); });
+    return () => sub.subscription.unsubscribe();
+  }, [id]);
+
+  async function onSave() {
+    if (!trial) return;
+    const p = { nct_id: trial.id, trial_name: trial.title, phase: trial.phase };
+    const { data } = await supabase.auth.getUser();
+    if (data.user) return doSave(p);
+    setPendingSave(p);
+    setLinkSent(false); setLinkErr(false);
+    setSaveOpen(true);
+  }
+
+  async function requestLink(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setLinkBusy(true); setLinkErr(false);
+    try { await sendMagicLink(new FormData(e.currentTarget).get("email") as string, `/trial/${id}`); setLinkSent(true); }
+    catch { setLinkErr(true); }
+    finally { setLinkBusy(false); }
+  }
 
   useEffect(() => {
     if (!trial) return;
@@ -212,12 +255,14 @@ function TrialPage() {
           </section>
 
           <div className="grid grid-cols-2 gap-3 print:hidden sm:grid-cols-4">
-            <button onClick={() => setSaveOpen(true)} className="rounded-lg border-[1.5px] border-accent bg-card px-3 py-3 text-center text-[15px] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground">Save This Trial</button>
+            <button onClick={onSave} disabled={saveState === "saving"} className="rounded-lg border-[1.5px] border-accent bg-card px-3 py-3 text-center text-[15px] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-60">{saveState === "saved" ? "✓ Saved" : saveState === "saving" ? "Saving…" : "Save This Trial"}</button>
             <button onClick={() => setEmailOpen((v) => !v)} className="rounded-lg border-[1.5px] border-accent bg-card px-3 py-3 text-center text-[15px] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground">Email to myself</button>
             <button onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="rounded-lg border-[1.5px] border-accent bg-card px-3 py-3 text-center text-[15px] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-50">Download as PDF</button>
             <button onClick={copy} className="rounded-lg border-[1.5px] border-accent bg-card px-3 py-3 text-center text-[15px] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground">Copy link to this trial</button>
           </div>
           {copied && <p className="text-center text-primary sm:text-left" role="status">Link copied!</p>}
+          {saveState === "saved" && <p className="text-primary" role="status">Trial saved. <Link to="/saved" className="underline">View your saved trials</Link></p>}
+          {saveState === "error" && <p className="text-destructive" role="alert">We couldn't save this trial. Please try again.</p>}
           {emailOpen && (
             emailSent ? <p className="text-primary" role="status">✅ Questions sent! Check your inbox.</p> : (
               <form onSubmit={sendEmail} className="flex flex-col gap-3 print:hidden sm:flex-row">
@@ -235,13 +280,20 @@ function TrialPage() {
       {saveOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4" onClick={() => setSaveOpen(false)}>
           <div className="w-full max-w-md rounded-2xl bg-card p-6" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <h2 className={h2}>Create a free account to save trials</h2>
-            <p className="mt-2 text-muted-foreground">We'll email you a sign-in link. Account saving is coming soon.</p>
-            <form onSubmit={(e) => { e.preventDefault(); setSaveOpen(false); }} className="mt-4 space-y-3">
-              <input type="email" required placeholder="you@example.com" aria-label="Your email" className="w-full rounded-lg border border-border bg-background px-4 py-2" />
-              <button className="w-full rounded-lg bg-primary px-5 py-3 font-medium text-primary-foreground">Send sign-in link</button>
-            </form>
-            <button onClick={() => setSaveOpen(false)} className="mt-3 w-full text-muted-foreground">Cancel</button>
+            <h2 className={h2}>Sign in to save trials</h2>
+            {linkSent ? (
+              <p className="mt-3 text-primary" role="status">Check your inbox — click the link and we'll save this trial for you.</p>
+            ) : (
+              <>
+                <p className="mt-2 text-muted-foreground">Create a free account with just your email. We'll send you a sign-in link — no password needed.</p>
+                <form onSubmit={requestLink} className="mt-4 space-y-3">
+                  <input name="email" type="email" required placeholder="you@example.com" aria-label="Your email" className="w-full rounded-lg border border-border bg-background px-4 py-2" />
+                  <button disabled={linkBusy} className="w-full rounded-lg bg-primary px-5 py-3 font-medium text-primary-foreground disabled:opacity-50">{linkBusy ? "Sending…" : "Send sign-in link"}</button>
+                </form>
+                {linkErr && <p className="mt-2 text-destructive" role="alert">We couldn't send the link. Please try again.</p>}
+              </>
+            )}
+            <button onClick={() => setSaveOpen(false)} className="mt-3 w-full text-muted-foreground">Close</button>
           </div>
         </div>
       )}
