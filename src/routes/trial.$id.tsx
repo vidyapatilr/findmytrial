@@ -230,7 +230,7 @@ function TrialPage() {
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
       doc.setTextColor(150, 150, 150);
-      doc.text("FindMyTrial — This app does not provide medical advice. Always consult your care team. Data from ClinicalTrials.gov.", M, H - 24);
+      doc.text("FindMyTrial — Data from ClinicalTrials.gov.", M, H - 24);
     }
 
     doc.save(`FindMyTrial-${id}.pdf`);
