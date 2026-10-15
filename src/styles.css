@@ -40,6 +40,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-gold: var(--gold);
+  --color-ink: var(--ink);
+
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -82,6 +84,8 @@
   --muted-foreground: #8A8480;
   --accent: #4A8C8C;
   --gold: #B8963E;
+  --ink: #1A1A1A;
+
   --accent-foreground: #FFFFFF;
   --tag: #EDF4EF;
   --tag-foreground: #4A7A5A;
@@ -108,6 +112,8 @@
 .dark {
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
+  --ink: #F5F2EC;
+
   --card: oklch(0.208 0.042 265.755);
   --card-foreground: oklch(0.984 0.003 247.858);
   --popover: oklch(0.208 0.042 265.755);
