@@ -9,11 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as ResultsRouteImport } from './routes/results'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as TrialIdRouteImport } from './routes/trial.$id'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResultsRoute = ResultsRouteImport.update({
   id: '/results',
   path: '/results',
@@ -36,12 +42,14 @@ const TrialIdRoute = TrialIdRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof IndexRoute
   '/results': typeof ResultsRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/trial/$id': typeof TrialIdRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/results': typeof ResultsRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
@@ -49,6 +57,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/results': typeof ResultsRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
@@ -56,13 +65,14 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/results' | '/saved' | '/search' | '/trial/$id'
+  fullPaths: '/' | '/results' | '/saved' | '/search' | '/trial/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/results' | '/saved' | '/search' | '/trial/$id'
-  id: '__root__' | '/results' | '/saved' | '/search' | '/trial/$id'
+  to: '/' | '/results' | '/saved' | '/search' | '/trial/$id'
+  id: '__root__' | '/' | '/results' | '/saved' | '/search' | '/trial/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   ResultsRoute: typeof ResultsRoute
   SavedRoute: typeof SavedRoute
   SearchRoute: typeof SearchRoute
@@ -71,6 +81,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/results': {
       id: '/results'
       path: '/results'
@@ -103,6 +120,7 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   ResultsRoute: ResultsRoute,
   SavedRoute: SavedRoute,
   SearchRoute: SearchRoute,
