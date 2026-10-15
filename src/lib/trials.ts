@@ -3,7 +3,6 @@ export type SearchParams = {
   zip: string;
   age?: number | undefined;
   gender?: "Any" | "Male" | "Female" | undefined;
-  type?: "Drug" | "Observational" | "Any" | undefined;
 };
 
 export type Trial = {
@@ -71,8 +70,6 @@ export async function searchTrials(p: SearchParams): Promise<Trial[]> {
     fields: FIELDS,
     pageSize: "100",
   });
-  if (p.type === "Drug") q.set("filter.advanced", "AREA[StudyType]INTERVENTIONAL");
-  if (p.type === "Observational") q.set("filter.advanced", "AREA[StudyType]OBSERVATIONAL");
   const res = await fetch(`https://clinicaltrials.gov/api/v2/studies?${q}`);
   if (!res.ok) throw new Error("Trial listings are unavailable right now. Please try again.");
   const data = await res.json();

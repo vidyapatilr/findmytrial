@@ -25,7 +25,6 @@ function SearchPage() {
   const [zip, setZip] = useState("");
   const [age, setAge] = useState("");
   const [gender, setGender] = useState("Any");
-  const [type, setType] = useState("Any");
   const [errors, setErrors] = useState<{ cond?: string; zip?: string }>({});
 
   useEffect(() => {
@@ -35,7 +34,6 @@ function SearchPage() {
     setZip(s.zip);
     setAge(s.age ? String(s.age) : "");
     setGender(s.gender ?? "Any");
-    setType(s.type ?? "Any");
   }, []);
 
   function submit(e: FormEvent) {
@@ -50,7 +48,6 @@ function SearchPage() {
       zip: zip.trim(),
       age: age ? Number(age) : undefined,
       gender: gender as "Any",
-      type: type as "Any",
     });
     navigate({ to: "/results" });
   }
@@ -84,17 +81,6 @@ function SearchPage() {
             </select>
           </div>
         </div>
-        <fieldset>
-          <legend className="mb-2 text-muted-foreground">Study type (optional)</legend>
-          <div className="flex flex-wrap gap-3">
-            {([["Drug", "Drug Trial"], ["Observational", "Observational"], ["Any", "Any"]] as const).map(([v, l]) => (
-              <label key={v} className={`cursor-pointer rounded-full border px-4 py-2 ${type === v ? "border-accent bg-tag text-tag-foreground" : "border-border"}`}>
-                <input type="radio" name="type" value={v} checked={type === v} onChange={() => setType(v)} className="sr-only" />
-                {l}
-              </label>
-            ))}
-          </div>
-        </fieldset>
         <button type="submit" className="w-full rounded-lg bg-primary px-6 py-4 text-lg font-medium text-primary-foreground transition hover:opacity-90">
           Find Trials
         </button>
