@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -116,6 +117,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -124,7 +126,9 @@ function RootComponent() {
         <header className="border-b border-border bg-card">
           <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
             <Link to="/" className="leading-tight"><span className="block font-display text-3xl text-foreground">FindMyTrial</span><span className="block text-sm text-muted-foreground">Clinical trials in plain English</span></Link>
-            <Link to="/saved" className="font-medium text-accent hover:underline">Saved Trials</Link>
+            {pathname !== "/" && (
+              <Link to="/saved" className="font-medium text-accent hover:underline">Saved Trials</Link>
+            )}
           </div>
         </header>
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8"><Outlet /></main>
