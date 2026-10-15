@@ -22,6 +22,8 @@
 - [x] /whats-next spacing: 32px top, 16px everywhere else (heading to cards, card rows, inside cards, cards to closing line) and the button gap trimmed — page now fits one screen exactly
 - [x] /whats-next type + spacing: heading 1.8rem, subheading 1rem, card titles 0.95rem/600, card body 0.85rem, closing line 1rem italic, all gaps cut ~40% to 10px; nav logo up to 24px bold, links stay 15px/600 — still fits one screen
 - [x] /whats-next: removed the "Find a Trial Near You →" button — the page now ends with the closing line
+- [x] /whats-next layout: content container full width at max 900px (grid stretches to fill), closing line centered with 48px above and 80px below it
+
 
 
 
