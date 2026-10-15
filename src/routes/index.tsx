@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Heart } from "lucide-react";
 
 const TITLE = "FindMyTrial — Clinical trials in plain English";
 const DESC = "Because hope should not require a medical degree. Find recruiting clinical trials near you, explained in plain English.";
@@ -47,7 +46,7 @@ function Landing() {
       </section>
 
       {/* How it works */}
-      <section className="mx-auto max-w-6xl px-5 py-6">
+      <section className="mx-auto max-w-6xl px-5 pt-6 pb-8">
         <h2 className="text-center font-display text-2xl text-foreground">How it works</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {steps.map((s, i) => (
@@ -59,18 +58,6 @@ function Landing() {
           ))}
         </div>
       </section>
-
-      {/* Bottom bar */}
-      <div className="border-y border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-2 text-sm">
-          <span className="flex items-center gap-1.5 font-semibold text-foreground"><Heart className="h-5 w-5 fill-accent text-accent" />Lovable</span>
-          <span className="h-8 w-px bg-border" />
-          <span className="leading-tight"><span className="block font-bold text-foreground">SheBuilds</span><span className="block text-[10px] tracking-[0.16em] text-gold">SEASON 04</span></span>
-          <span className="hidden h-8 w-px bg-border sm:block" />
-          <span className="text-xs text-muted-foreground sm:ml-auto">Built by Women. Backed by Community. Shaping What's Next.</span>
-          <span className="text-xs font-medium text-foreground">Built by Vidya Patil</span>
-        </div>
-      </div>
     </div>
   );
 }
