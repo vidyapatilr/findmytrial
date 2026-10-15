@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ageFits, genderFits, loadSearch, searchTrials, type SearchParams, type Trial } from "@/lib/trials";
+import { ageFits, genderFits, loadResults, loadSearch, searchTrials, type SearchParams, type Trial } from "@/lib/trials";
 
 export const Route = createFileRoute("/results")({
   head: () => ({
@@ -28,6 +28,8 @@ function ResultsPage() {
     const p = loadSearch();
     setParams(p);
     if (!p) return;
+    const cached = loadResults(p);
+    if (cached) return setTrials(cached);
     searchTrials(p).then(setTrials).catch((e) => setError(e.message));
   }, []);
 
@@ -97,14 +99,13 @@ function ResultsPage() {
                   {t.city ? `${t.city}${t.state ? `, ${t.state}` : ""}` : "Location not listed"}
                   {Number.isFinite(t.distance) && ` · about ${Math.round(t.distance)} mi away`}
                 </p>
-                <a
-                  href={`https://clinicaltrials.gov/study/${t.id}`}
-                  target="_blank"
-                  rel="noreferrer"
+                <Link
+                  to="/trial/$id"
+                  params={{ id: t.id }}
                   className="mt-4 inline-block rounded-lg bg-accent px-5 py-2.5 font-medium text-accent-foreground hover:opacity-90"
                 >
                   Learn More
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

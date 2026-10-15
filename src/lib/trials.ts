@@ -18,10 +18,23 @@ export type Trial = {
   minAge?: number | undefined;
   maxAge?: number | undefined;
   sex?: string | undefined;
+  status?: string | undefined;
+  summary?: string | undefined;
+  eligibility?: string | undefined;
+  locations: TrialLocation[];
+};
+
+export type TrialLocation = {
+  facility?: string | undefined;
+  city?: string | undefined;
+  state?: string | undefined;
+  contactName?: string | undefined;
+  contactPhone?: string | undefined;
+  distance: number;
 };
 
 const FIELDS =
-  "NCTId,BriefTitle,OverallStatus,BriefSummary,EligibilityCriteria,MinimumAge,MaximumAge,Sex,LocationFacility,LocationCity,LocationState,LocationZip,LocationContactName,LocationContactPhone,LocationGeoPoint,Phase,StudyType,StartDate";
+  "NCTId,BriefTitle,OverallStatus,BriefSummary,EligibilityCriteria,MinimumAge,MaximumAge,Sex,LocationFacility,LocationCity,LocationState,LocationZip,LocationContactName,LocationContactPhone,LocationContactRole,LocationGeoPoint,Phase,StudyType,StartDate";
 
 export function isValidZip(zip: string) {
   return /^[0-9]{5}$/.test(zip);
@@ -74,7 +87,14 @@ export async function searchTrials(p: SearchParams): Promise<Trial[]> {
   if (!res.ok) throw new Error("Trial listings are unavailable right now. Please try again.");
   const data = await res.json();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (data.studies ?? []).map((s: any): Trial => {
+  const list = (data.studies ?? []).map((s: any) => mapStudy(s, lat, lon));
+  saveResults(p, list);
+  return list;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function mapStudy(s: any, lat?: number, lon?: number): Trial {
+  {
     const ps = s.protocolSection ?? {};
     const elig = ps.eligibilityModule ?? {};
     const phases: string[] = ps.designModule?.phases ?? [];
@@ -83,9 +103,12 @@ export async function searchTrials(p: SearchParams): Promise<Trial[]> {
     const rank = known.length ? Math.min(...known.map((x) => PHASE_LABEL[x]![1])) : 99;
     const group = known.length ? `Phase ${Math.max(1, rank)}` : "Other";
     let best: { city?: string | undefined; state?: string | undefined; distance: number } = { distance: Infinity };
+    const locations: TrialLocation[] = [];
     for (const l of ps.contactsLocationsModule?.locations ?? []) {
       const g = l.geoPoint;
-      const d = g ? haversine(lat, lon, g.lat, g.lon) : Infinity;
+      const d = g && lat !== undefined && lon !== undefined ? haversine(lat, lon, g.lat, g.lon) : Infinity;
+      const c = (l.contacts ?? [])[0] ?? {};
+      locations.push({ facility: l.facility, city: l.city, state: l.state, contactName: c.name, contactPhone: c.phone, distance: d });
       if (d < best.distance || best.city === undefined) best = { city: l.city, state: l.state, distance: d };
     }
     return {
@@ -101,8 +124,35 @@ export async function searchTrials(p: SearchParams): Promise<Trial[]> {
       minAge: parseAge(elig.minimumAge),
       maxAge: parseAge(elig.maximumAge),
       sex: elig.sex,
+      status: ps.statusModule?.overallStatus,
+      summary: ps.descriptionModule?.briefSummary,
+      eligibility: elig.eligibilityCriteria,
+      locations: locations.sort((a, b) => a.distance - b.distance),
     };
-  });
+  }
+}
+
+export async function fetchTrial(id: string): Promise<Trial> {
+  const res = await fetch(`https://clinicaltrials.gov/api/v2/studies/${encodeURIComponent(id)}?fields=${FIELDS},OverallStatus`);
+  if (!res.ok) throw new Error("We couldn't load this trial. Please try again.");
+  return mapStudy(await res.json());
+}
+
+const RKEY = "fmt-results";
+function saveResults(p: SearchParams, trials: Trial[]) {
+  try { sessionStorage.setItem(RKEY, JSON.stringify({ key: JSON.stringify(p), trials })); } catch { /* quota */ }
+}
+export function loadResults(p: SearchParams): Trial[] | null {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(RKEY) ?? "null");
+    return r && r.key === JSON.stringify(p) ? r.trials : null;
+  } catch { return null; }
+}
+export function findCachedTrial(id: string): Trial | null {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(RKEY) ?? "null");
+    return r?.trials?.find((t: Trial) => t.id === id) ?? null;
+  } catch { return null; }
 }
 
 export function ageFits(t: Trial, age: number) {
