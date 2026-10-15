@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Search, FileText, MessageCircle, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 
 const TITLE = "FindMyTrial — Clinical trials in plain English";
 const DESC = "Because hope should not require a medical degree. Find recruiting clinical trials near you, explained in plain English.";
@@ -18,11 +18,6 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
-const features = [
-  { icon: Search, text: "Search by condition + location" },
-  { icon: FileText, text: "Plain-English summaries of every trial" },
-  { icon: MessageCircle, text: "Questions to bring to your care team" },
-];
 
 const steps = [
   { t: "Search by condition + location", d: "Type any condition and your zip code. Trials within 50 miles, sorted by distance." },
@@ -39,15 +34,7 @@ function Landing() {
         <h1 className="mt-2 font-display leading-none text-primary" style={{ fontSize: "clamp(44px, 8vw, 72px)" }}>FindMyTrial</h1>
         <h2 className="mt-3 font-display text-[28px] leading-tight text-foreground sm:text-[34px]">Clinical trials in plain English</h2>
         <p className="mt-2 max-w-2xl text-lg italic text-accent">Because hope should not require a medical degree.</p>
-        <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
-          {features.map(({ icon: I, text }) => (
-            <li key={text} className="flex items-center gap-3 text-foreground">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tag text-tag-foreground"><I className="h-4 w-4" /></span>
-              {text}
-            </li>
-          ))}
-        </ul>
-        <Link to="/search" className="mt-7 inline-block rounded-xl bg-primary px-7 py-3.5 text-lg font-semibold text-primary-foreground shadow-md transition hover:bg-accent hover:shadow-lg">
+        <Link to="/search" className="mt-8 inline-block rounded-xl bg-primary px-7 py-3.5 text-lg font-semibold text-primary-foreground shadow-md transition hover:bg-accent hover:shadow-lg">
           Find a Trial Near You →
         </Link>
       </section>
