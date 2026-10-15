@@ -47,37 +47,53 @@ const plans = [
 function WhatsNext() {
   return (
     <div className="relative -my-8 left-1/2 w-screen -translate-x-1/2">
-      <div className="mx-auto w-full max-w-[900px] px-5 pt-8">
-        <h1 className="font-display text-[1.8rem] leading-tight text-primary">
+      <div className="mx-auto w-full max-w-[980px] px-5 pt-[44px] pb-12">
+        <h1 className="font-display text-[2rem] leading-tight text-sage-deep">
           Where FindMyTrial is Going
         </h1>
-        <p className="mt-[5px] text-[1rem] italic text-accent">
+        <p className="mt-1 italic text-accent">
           Built in 72 hours. Designed to grow.
         </p>
 
-        <div className="mt-[10px] grid gap-[10px] sm:grid-cols-2">
-          {plans.map(({ icon: I, t, d }) => (
-            <div
+        <ol className="relative mt-14 grid gap-8 min-[760px]:grid-cols-4 min-[760px]:gap-5">
+          {/* dashed connector: horizontal on desktop, vertical on mobile */}
+          <span
+            aria-hidden
+            className="absolute hidden top-[22px] border-dashed border-primary min-[760px]:block min-[760px]:left-[22px] min-[760px]:right-[calc((100%-60px)/4-22px)] min-[760px]:border-l-0 min-[760px]:border-t-2"
+          />
+          {plans.map(({ icon: I, t, d }, i) => (
+            <li
               key={t}
-              className="rounded-2xl border border-border bg-card p-[10px] transition hover:shadow-md"
+              className="relative flex gap-4 min-[760px]:block"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-tag text-accent">
-                <I className="h-4 w-4" />
+              {i < plans.length - 1 && (
+                <span
+                  aria-hidden
+                  className="absolute left-[21px] top-[22px] h-[calc(100%+2rem-22px)] border-l-2 border-dashed border-primary min-[760px]:hidden"
+                />
+              )}
+              <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-card text-sage-deep">
+                <I size={22} strokeWidth={1.7} />
               </span>
-              <h2 className="mt-[8px] text-[0.95rem] font-semibold text-foreground">
-                {t}
-              </h2>
-              <p className="mt-[5px] text-[0.85rem] leading-[1.4] text-muted">
-                {d}
-              </p>
-            </div>
+              <div>
+                <h2 className="text-[1.02rem] font-semibold text-foreground min-[760px]:mt-4">
+                  {t}
+                </h2>
+                <p className="mt-1 text-[0.9rem] leading-[1.5] text-muted-deep">
+                  {d}
+                </p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
 
-        <p className="mt-12 mb-20 text-center font-display text-[1rem] italic leading-snug text-foreground">
-          FindMyTrial was built for one family. The goal is to reach every
-          family.
-        </p>
+        <div className="mt-12 flex items-center gap-4">
+          <span aria-hidden className="h-0.5 w-10 shrink-0 bg-primary" />
+          <p className="font-display text-[1.3rem] leading-snug text-foreground">
+            FindMyTrial was built for one family. The goal is to reach every
+            family.
+          </p>
+        </div>
       </div>
     </div>
   );
