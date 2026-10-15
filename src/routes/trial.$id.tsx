@@ -192,25 +192,23 @@ function TrialPage() {
             <h2 className={h2}>Questions to Ask Your Care Team</h2>
             {body(sum?.questions, "Loading...")}
             {sum?.note && <p className="mt-4 text-sm italic text-muted-foreground">{sum.note}</p>}
-            <div className="mt-5 flex flex-wrap gap-3 print:hidden">
-              <button onClick={() => setEmailOpen((v) => !v)} className="rounded-lg border border-border bg-background px-4 py-2 font-medium hover:bg-muted">📧 Email to myself</button>
-              <button onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="rounded-lg border border-border bg-background px-4 py-2 font-medium hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50">⬇️ Download as PDF</button>
-            </div>
-            {emailOpen && (
-              emailSent ? <p className="mt-4 text-primary">Thanks! Email sending is coming soon.</p> : (
-                <form onSubmit={sendEmail} className="mt-4 flex flex-col gap-3 sm:flex-row print:hidden">
-                  <input type="email" required placeholder="you@example.com" aria-label="Your email" className="flex-1 rounded-lg border border-border bg-card px-4 py-2" />
-                  <button className="rounded-lg bg-accent px-5 py-2 font-medium text-accent-foreground">Send</button>
-                </form>
-              )
-            )}
           </section>
 
-          <div className="flex flex-col gap-3 sm:flex-row print:hidden">
-            <button onClick={() => setSaveOpen(true)} className="rounded-lg bg-primary px-6 py-3 text-lg font-medium text-primary-foreground hover:opacity-90">💾 Save This Trial</button>
-            <button onClick={copy} className="rounded-lg border-2 border-accent px-6 py-3 text-lg font-medium text-accent hover:bg-tag">🔗 Copy link to this trial</button>
-            {copied && <span className="self-center text-primary" role="status">Link copied!</span>}
+          <div className="grid grid-cols-2 gap-3 print:hidden sm:grid-cols-4">
+            <button onClick={() => setSaveOpen(true)} className="rounded-lg bg-accent px-3 py-3 text-center text-[15px] font-medium text-accent-foreground hover:opacity-90">Save This Trial</button>
+            <button onClick={() => setEmailOpen((v) => !v)} className="rounded-lg border border-accent px-3 py-3 text-center text-[15px] font-medium text-accent hover:bg-tag">Email to myself</button>
+            <button onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="rounded-lg border border-accent px-3 py-3 text-center text-[15px] font-medium text-accent hover:bg-tag disabled:cursor-not-allowed disabled:opacity-50">Download as PDF</button>
+            <button onClick={copy} className="rounded-lg border border-accent px-3 py-3 text-center text-[15px] font-medium text-accent hover:bg-tag">Copy link to this trial</button>
           </div>
+          {copied && <p className="text-center text-primary sm:text-left" role="status">Link copied!</p>}
+          {emailOpen && (
+            emailSent ? <p className="text-primary">Thanks! Email sending is coming soon.</p> : (
+              <form onSubmit={sendEmail} className="flex flex-col gap-3 print:hidden sm:flex-row">
+                <input type="email" required placeholder="you@example.com" aria-label="Your email" className="flex-1 rounded-lg border border-border bg-card px-4 py-2" />
+                <button className="rounded-lg bg-accent px-5 py-2 font-medium text-accent-foreground">Send</button>
+              </form>
+            )
+          )}
 
           <a href={url} target="_blank" rel="noreferrer" className="inline-block text-accent underline">View full listing on ClinicalTrials.gov</a>
         </>
