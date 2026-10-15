@@ -139,7 +139,7 @@ function RootComponent() {
             </nav>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8"><Outlet /></main>
+        <main className={`mx-auto w-full max-w-3xl px-4 py-8 ${whatsNextActive ? "" : "flex-1"}`}><Outlet /></main>
         <footer className="border-t border-border bg-card">
           <div className="mx-auto max-w-3xl space-y-0.5 px-4 py-3 text-[13px] text-muted-foreground">
             <p>Data from ClinicalTrials.gov. This app does not provide medical advice.</p>
