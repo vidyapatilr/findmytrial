@@ -96,7 +96,8 @@ export function SignInForm() {
     e.preventDefault();
     setBusy(true); setErr(false);
     try {
-      await sendMagicLink(new FormData(e.currentTarget).get("email") as string, window.location.pathname + window.location.search);
+      // Always land on Saved Trials after signing in, wherever the link was requested from.
+      await sendMagicLink(new FormData(e.currentTarget).get("email") as string, "/saved");
       setSent(true);
     } catch { setErr(true); }
     finally { setBusy(false); }
