@@ -87,8 +87,7 @@ function WhatsNext() {
           ))}
         </ol>
 
-        <div className="mt-12 flex items-center gap-4">
-          <span aria-hidden className="h-0.5 w-10 shrink-0 bg-primary" />
+        <div className="mt-12">
           <p className="font-display text-[1.3rem] leading-snug text-foreground">
             FindMyTrial was built for one family. The goal is to reach every
             family.
