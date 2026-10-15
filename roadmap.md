@@ -17,3 +17,5 @@
 - [x] Persistent nav bar on every page (app name + Welcome / Search / What's Next, active = sage + underline); /whats-next rebuilt with the four roadmap items and the closing line
 - [x] Landing hero: removed the large "FindMyTrial" heading and the "SheBuilds Season 04" label (the name now lives in the nav bar); tagline, italic line and the green button stay
 - [x] Nav typography: logo 20px bold dark (#2D2D2D); nav links dark (#2D2D2D) with the active one sage + underline; hero heading trimmed to 1.7rem so it reads as a tagline
+- [x] Landing story body: replaced with Vidya's own one-paragraph version (friend's husband, hard search, plain-English summary of what the app does); pull quote unchanged
+
