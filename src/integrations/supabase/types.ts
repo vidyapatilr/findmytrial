@@ -14,7 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      saved_trials: {
+        Row: {
+          id: string
+          nct_id: string
+          phase: string | null
+          saved_at: string
+          trial_name: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          nct_id: string
+          phase?: string | null
+          saved_at?: string
+          trial_name: string
+          user_id?: string
+        }
+        Update: {
+          id?: string
+          nct_id?: string
+          phase?: string | null
+          saved_at?: string
+          trial_name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
