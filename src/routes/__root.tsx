@@ -123,7 +123,7 @@ function RootComponent() {
       <div className="flex min-h-screen flex-col">
         <header className="border-b border-border bg-card">
           <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
-            <Link to="/" className="leading-tight"><span className="block font-display text-3xl text-foreground">FindMyTrial</span><span className="block text-sm text-muted-foreground">Clinical trials, in plain English</span></Link>
+            <Link to="/" className="leading-tight"><span className="block font-display text-3xl text-foreground">FindMyTrial</span><span className="block text-sm text-muted-foreground">Clinical trials in plain English</span></Link>
             <Link to="/saved" className="font-medium text-accent hover:underline">Saved Trials</Link>
           </div>
         </header>
