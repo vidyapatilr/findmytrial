@@ -86,7 +86,7 @@ function SavedPage() {
           {rows === null ? (
             <p className="animate-pulse text-muted-foreground">Loading…</p>
           ) : rows.length === 0 ? (
-            <p className="text-muted-foreground">No saved trials yet. <Link to="/" className="text-accent underline">Start a search</Link>.</p>
+            <p className="text-muted-foreground">No saved trials yet. <Link to="/search" className="text-accent underline">Start a search</Link>.</p>
           ) : (
             <ul className="space-y-4">
               {rows.map((r) => (

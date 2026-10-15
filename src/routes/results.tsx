@@ -53,7 +53,7 @@ function ResultsPage() {
 
   return (
     <div>
-      <Link to="/" className="inline-block rounded-lg border border-accent px-4 py-2 font-medium text-accent hover:bg-tag">
+      <Link to="/search" className="inline-block rounded-lg border border-accent px-4 py-2 font-medium text-accent hover:bg-tag">
         ← Back to search
       </Link>
       {params === null && <p className="mt-6 text-lg">Start a new search to see trials.</p>}

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ResultsRouteImport } from './routes/results'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as SearchRouteImport } from './routes/search'
 import { Route as TrialIdRouteImport } from './routes/trial.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const SavedRoute = SavedRouteImport.update({
   path: '/saved',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrialIdRoute = TrialIdRouteImport.update({
   id: '/trial/$id',
   path: '/trial/$id',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/results': typeof ResultsRoute
   '/saved': typeof SavedRoute
+  '/search': typeof SearchRoute
   '/trial/$id': typeof TrialIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/results': typeof ResultsRoute
   '/saved': typeof SavedRoute
+  '/search': typeof SearchRoute
   '/trial/$id': typeof TrialIdRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/results': typeof ResultsRoute
   '/saved': typeof SavedRoute
+  '/search': typeof SearchRoute
   '/trial/$id': typeof TrialIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/results' | '/saved' | '/trial/$id'
+  fullPaths: '/' | '/results' | '/saved' | '/search' | '/trial/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/results' | '/saved' | '/trial/$id'
-  id: '__root__' | '/' | '/results' | '/saved' | '/trial/$id'
+  to: '/' | '/results' | '/saved' | '/search' | '/trial/$id'
+  id: '__root__' | '/' | '/results' | '/saved' | '/search' | '/trial/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ResultsRoute: typeof ResultsRoute
   SavedRoute: typeof SavedRoute
+  SearchRoute: typeof SearchRoute
   TrialIdRoute: typeof TrialIdRoute
 }
 
@@ -92,6 +102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SavedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/trial/$id': {
       id: '/trial/$id'
       path: '/trial/$id'
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ResultsRoute: ResultsRoute,
   SavedRoute: SavedRoute,
+  SearchRoute: SearchRoute,
   TrialIdRoute: TrialIdRoute,
 }
 export const routeTree = rootRouteImport
