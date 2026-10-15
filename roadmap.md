@@ -12,3 +12,4 @@
 - [x] Landing: hero text-only (illustration removed), tagline + pull quote fixes, one-family story (no second family / international search)
 - [x] Landing nav: no "Saved Trials" on "/" (shows from /search onward); roadmap bullets moved off the landing page to a new /whats-next page; no imagery anywhere on the landing page
 - [x] Landing: tighter vertical spacing (~2 screens -> ~1.5); SheBuilds/Lovable credit bar moved from mid-page to the bottom of the page
+- [x] Landing hero: removed the three duplicate feature bullets; the "How it works" numbered cards are now the only place the steps are explained
