@@ -30,9 +30,7 @@ function Landing() {
     <div className="relative left-1/2 -my-8 w-screen -translate-x-1/2">
       {/* Hero */}
       <section className="mx-auto max-w-6xl px-5 py-9 md:py-12">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">SheBuilds Season 04</p>
-        <h1 className="mt-2 font-display leading-none text-primary" style={{ fontSize: "clamp(44px, 8vw, 72px)" }}>FindMyTrial</h1>
-        <h2 className="mt-3 font-display text-[28px] leading-tight text-foreground sm:text-[34px]">Clinical trials in plain English</h2>
+        <h1 className="font-display text-[28px] leading-tight text-foreground sm:text-[34px]">Clinical trials in plain English</h1>
         <p className="mt-2 max-w-2xl text-lg italic text-accent">Because hope should not require a medical degree.</p>
         <Link to="/search" className="mt-8 inline-block rounded-xl bg-primary px-7 py-3.5 text-lg font-semibold text-primary-foreground shadow-md transition hover:bg-accent hover:shadow-lg">
           Find a Trial Near You →

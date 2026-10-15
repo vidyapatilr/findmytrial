@@ -119,16 +119,24 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
+  const welcomeActive = pathname === "/";
+  const searchActive = ["/search", "/results", "/trial", "/saved"].some((p) => pathname.startsWith(p));
+  const whatsNextActive = pathname.startsWith("/whats-next");
+  const navCls = (active: boolean) =>
+    `text-[13px] sm:text-sm transition-colors ${active ? "text-primary underline decoration-1 underline-offset-[6px]" : "text-muted-foreground hover:text-foreground"}`;
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="flex min-h-screen flex-col">
-        <header className="border-b border-border bg-card">
-          <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
-            <Link to="/" className="leading-tight"><span className="block font-display text-3xl text-foreground">FindMyTrial</span><span className="block text-sm text-muted-foreground">Clinical trials in plain English</span></Link>
-            {pathname !== "/" && (
-              <Link to="/saved" className="font-medium text-accent hover:underline">Saved Trials</Link>
-            )}
+        <header className="border-b border-border bg-background">
+          <div className="flex h-14 items-center justify-between px-4 sm:px-8">
+            <Link to="/" className="font-display text-xl leading-none text-primary transition-colors hover:text-accent">FindMyTrial</Link>
+            <nav className="flex items-center gap-4 sm:gap-7">
+              <Link to="/" className={navCls(welcomeActive)}>Welcome</Link>
+              <Link to="/search" className={navCls(searchActive)}>Search</Link>
+              <Link to="/whats-next" className={navCls(whatsNextActive)}>What's Next</Link>
+            </nav>
           </div>
         </header>
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8"><Outlet /></main>
