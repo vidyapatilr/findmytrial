@@ -42,7 +42,7 @@ function Landing() {
       {/* Story */}
       <section className="bg-tag/40">
         <div className="mx-auto max-w-[640px] px-5 py-[18px]">
-          <blockquote className="font-display text-[1.75rem] italic leading-snug text-foreground">One family. One diagnosis. The same impossible search.</blockquote>
+          <blockquote className="font-display text-[1.75rem] italic leading-snug text-foreground text-balance">One family. One diagnosis. The same impossible search.</blockquote>
           <p className="mt-4 text-[0.95rem] leading-[1.6] text-foreground">A best friend's husband was diagnosed with cancer. His doctors had tried everything, and eventually told the family there was nothing more they could do. The only hope left was a clinical trial — but finding one felt impossible. The websites were written for researchers, not for a family in the hardest moment of their lives.</p>
           <p className="mt-2.5 text-[0.95rem] leading-[1.6] text-foreground">The information existed. The trials were out there. The barrier should not be a wall of words. FindMyTrial was built for that family — and for every family facing the same wall.</p>
         </div>
