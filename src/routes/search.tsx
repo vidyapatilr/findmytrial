@@ -17,7 +17,7 @@ export const Route = createFileRoute("/search")({
 });
 
 const input =
-  "w-full rounded-lg border border-border bg-card px-4 py-2.5 text-[0.95rem] text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-ring/30";
+  "h-11 w-full rounded-lg border border-border bg-card px-4 text-[0.95rem] text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-ring/30";
 
 function SearchPage() {
   const navigate = useNavigate();
@@ -53,35 +53,35 @@ function SearchPage() {
   }
 
   return (
-    <div className="max-w-xl">
-      <h1 className="font-display text-[1.6rem] font-normal leading-[1.25]">Find a clinical trial near you — in plain English</h1>
+    <div className="mx-auto w-full max-w-[560px] px-6 py-10">
+      <h1 className="font-display text-[1.6rem] font-normal leading-[1.25]">Find clinical trials near you in plain English</h1>
       <p className="mt-3 text-[0.95rem] leading-[1.6] text-muted-deep">
         We search public listings on ClinicalTrials.gov and show studies currently looking for volunteers.
       </p>
-      <form onSubmit={submit} className="mt-6 space-y-5 rounded-[14px] border border-border bg-card p-5 text-[0.95rem]" noValidate>
+      <form onSubmit={submit} className="mt-6 space-y-5 rounded-[14px] border border-border bg-card p-6 text-[0.95rem]" noValidate>
         <div>
-          <label htmlFor="cond" className="mb-2 block font-medium">Type of condition</label>
+          <label htmlFor="cond" className="mb-2 block text-[0.9rem] font-medium">Type of condition</label>
           <input id="cond" className={input} placeholder="e.g. lung cancer, ALS, Parkinson's" value={cond} onChange={(e) => setCond(e.target.value)} />
           {errors.cond && <p className="mt-2 text-destructive">{errors.cond}</p>}
         </div>
         <div>
-          <label htmlFor="zip" className="mb-2 block font-medium">Zip code</label>
+          <label htmlFor="zip" className="mb-2 block text-[0.9rem] font-medium">Zip code</label>
           <input id="zip" inputMode="numeric" maxLength={5} className={input} placeholder="e.g. 94110" value={zip} onChange={(e) => setZip(e.target.value)} />
           {errors.zip && <p className="mt-2 text-destructive">{errors.zip}</p>}
         </div>
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="age" className="mb-2 block text-muted-foreground">Age (optional)</label>
+            <label htmlFor="age" className="mb-2 block text-[0.9rem] font-medium text-muted-foreground">Age (optional)</label>
             <input id="age" type="number" min={0} max={120} className={input} value={age} onChange={(e) => setAge(e.target.value)} />
           </div>
           <div>
-            <label htmlFor="gender" className="mb-2 block text-muted-foreground">Gender (optional)</label>
+            <label htmlFor="gender" className="mb-2 block text-[0.9rem] font-medium text-muted-foreground">Gender (optional)</label>
             <select id="gender" className={input} value={gender} onChange={(e) => setGender(e.target.value)}>
               <option>Any</option><option>Male</option><option>Female</option>
             </select>
           </div>
         </div>
-        <button type="submit" className="w-full rounded-lg bg-primary px-4 py-2.5 text-[0.9rem] font-medium text-primary-foreground transition hover:opacity-90">
+        <button type="submit" className="h-11 w-full rounded-lg bg-primary px-4 text-[0.95rem] font-medium text-primary-foreground transition hover:opacity-90">
           Find Trials
         </button>
       </form>
