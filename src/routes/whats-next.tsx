@@ -69,7 +69,7 @@ function WhatsNext() {
               {i < plans.length - 1 && (
                 <span
                   aria-hidden
-                  className="absolute left-[21px] top-[22px] h-[calc(100%+2rem)] border-l-2 border-dashed border-primary min-[760px]:hidden"
+                  className="absolute left-[21px] top-[22px] h-[calc(100%+2rem-22px)] border-l-2 border-dashed border-primary min-[760px]:hidden"
                 />
               )}
               <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-card text-sage-deep">
