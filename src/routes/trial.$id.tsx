@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getTrialSummary, splitSummary, type SummarySections } from "@/lib/summary.functions";
+import { sendTrialQuestions } from "@/lib/email.functions";
 import { fetchTrial, findCachedTrial, type Trial } from "@/lib/trials";
 
 export const Route = createFileRoute("/trial/$id")({
@@ -27,6 +28,8 @@ function TrialPage() {
   const [error, setError] = useState<string | null>(null);
   const [emailOpen, setEmailOpen] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const [emailErr, setEmailErr] = useState(false);
+  const [emailBusy, setEmailBusy] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [sum, setSum] = useState<SummarySections | null>(null);
@@ -59,9 +62,23 @@ function TrialPage() {
     setTimeout(() => setCopied(false), 2000);
   }
 
-  function sendEmail(e: FormEvent) {
+  async function sendEmail(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setEmailSent(true);
+    if (!trial || emailBusy) return;
+    const toEmail = new FormData(e.currentTarget).get("email") as string;
+    setEmailBusy(true);
+    setEmailErr(false);
+    try {
+      const r = await sendTrialQuestions({
+        data: { toEmail, trialName: trial.title, questions: sum?.questions ?? "" },
+      });
+      if (r.success) setEmailSent(true);
+      else setEmailErr(true);
+    } catch {
+      setEmailErr(true);
+    } finally {
+      setEmailBusy(false);
+    }
   }
 
   async function downloadPdf() {
@@ -202,13 +219,14 @@ function TrialPage() {
           </div>
           {copied && <p className="text-center text-primary sm:text-left" role="status">Link copied!</p>}
           {emailOpen && (
-            emailSent ? <p className="text-primary">Thanks! Email sending is coming soon.</p> : (
+            emailSent ? <p className="text-primary" role="status">✅ Questions sent! Check your inbox.</p> : (
               <form onSubmit={sendEmail} className="flex flex-col gap-3 print:hidden sm:flex-row">
-                <input type="email" required placeholder="you@example.com" aria-label="Your email" className="flex-1 rounded-lg border border-border bg-card px-4 py-2" />
-                <button className="rounded-lg bg-accent px-5 py-2 font-medium text-accent-foreground">Send</button>
+                <input name="email" type="email" required placeholder="you@example.com" aria-label="Your email" className="flex-1 rounded-lg border border-border bg-card px-4 py-2" />
+                <button disabled={emailBusy || !sum} className="rounded-lg bg-accent px-5 py-2 font-medium text-accent-foreground disabled:opacity-50">{emailBusy ? "Sending…" : "Send"}</button>
               </form>
             )
           )}
+          {emailErr && <p className="text-destructive" role="alert">Unable to send email. Please try again or use the Download as PDF option.</p>}
 
           <a href={url} target="_blank" rel="noreferrer" className="inline-block text-accent underline">View full listing on ClinicalTrials.gov</a>
         </>
