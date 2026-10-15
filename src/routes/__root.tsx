@@ -123,14 +123,14 @@ function RootComponent() {
       <div className="flex min-h-screen flex-col">
         <header className="border-b border-border bg-card">
           <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
-            <Link to="/" className="font-display text-3xl text-foreground">FindMyTrial</Link>
+            <Link to="/" className="leading-tight"><span className="block font-display text-3xl text-foreground">FindMyTrial</span><span className="block text-sm text-muted-foreground">Clinical trials, in plain English</span></Link>
             <Link to="/saved" className="font-medium text-accent hover:underline">Saved Trials</Link>
           </div>
         </header>
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8"><Outlet /></main>
         <footer className="border-t border-border bg-card">
           <div className="mx-auto max-w-3xl space-y-1 px-4 py-5 text-sm text-muted-foreground">
-            <p>Data from ClinicalTrials.gov.</p>
+            <p>Data from ClinicalTrials.gov. This app does not provide medical advice.</p>
             <p className="font-medium text-foreground">If you are in crisis or need immediate help, call 911 or go to your nearest emergency room.</p>
           </div>
         </footer>
