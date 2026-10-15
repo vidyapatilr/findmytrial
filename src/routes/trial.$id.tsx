@@ -281,27 +281,6 @@ function TrialPage() {
           <a href={url} target="_blank" rel="noreferrer" className="inline-block text-accent underline">View full listing on ClinicalTrials.gov</a>
         </>
       )}
-
-      {saveOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4" onClick={() => setSaveOpen(false)}>
-          <div className="w-full max-w-md rounded-2xl bg-card p-6" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <h2 className={h2}>Sign in to save trials</h2>
-            {linkSent ? (
-              <p className="mt-3 text-primary" role="status">Check your inbox — click the link and we'll save this trial for you.</p>
-            ) : (
-              <>
-                <p className="mt-2 text-muted-foreground">Create a free account with just your email. We'll send you a sign-in link — no password needed.</p>
-                <form onSubmit={requestLink} className="mt-4 space-y-3">
-                  <input name="email" type="email" required placeholder="you@example.com" aria-label="Your email" className="w-full rounded-lg border border-border bg-background px-4 py-2" />
-                  <button disabled={linkBusy} className="w-full rounded-lg bg-primary px-5 py-3 font-medium text-primary-foreground disabled:opacity-50">{linkBusy ? "Sending…" : "Send sign-in link"}</button>
-                </form>
-                {linkErr && <p className="mt-2 text-destructive" role="alert">We couldn't send the link. Please try again.</p>}
-              </>
-            )}
-            <button onClick={() => setSaveOpen(false)} className="mt-3 w-full text-muted-foreground">Close</button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

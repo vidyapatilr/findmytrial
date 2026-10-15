@@ -14,6 +14,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Heart } from "lucide-react";
+import { Toaster } from "@/components/ui/sonner";
+import { AuthProvider, useAuth } from "@/lib/auth";
 
 function NotFoundComponent() {
   return (
@@ -121,14 +123,15 @@ function RootComponent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const welcomeActive = pathname === "/";
-  const searchActive = ["/search", "/results", "/trial", "/saved"].some((p) => pathname.startsWith(p));
-  const appPage = searchActive;
+  const searchActive = ["/search", "/results", "/trial"].some((p) => pathname.startsWith(p));
+  const appPage = searchActive || pathname.startsWith("/saved");
   const whatsNextActive = pathname.startsWith("/whats-next");
   const navCls = (active: boolean) =>
     `text-[15px] font-semibold text-foreground transition-colors hover:text-accent ${active ? "text-primary underline decoration-1 underline-offset-[6px]" : ""}`;
 
   return (
     <QueryClientProvider client={queryClient}>
+      <AuthProvider>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="flex min-h-screen flex-col">
         <header className="border-b border-border bg-background">
@@ -138,6 +141,7 @@ function RootComponent() {
               <Link to="/" className={navCls(welcomeActive)}>Welcome</Link>
               <Link to="/search" className={navCls(searchActive)}>Search</Link>
               <Link to="/whats-next" className={navCls(whatsNextActive)}>What's Next</Link>
+              <AuthLinks navCls={navCls} savedActive={pathname.startsWith("/saved")} />
             </nav>
           </div>
         </header>
@@ -159,6 +163,20 @@ function RootComponent() {
           </div>
         </footer>
       </div>
+      <Toaster />
+      </AuthProvider>
     </QueryClientProvider>
+  );
+}
+
+function AuthLinks({ navCls, savedActive }: { navCls: (a: boolean) => string; savedActive: boolean }) {
+  const { user, ready, openSignIn, signOut } = useAuth();
+  if (!ready) return null;
+  if (!user) return <button type="button" onClick={openSignIn} className={navCls(false)}>Sign in</button>;
+  return (
+    <>
+      <Link to="/saved" className={navCls(savedActive)}>Saved Trials</Link>
+      <button type="button" onClick={signOut} className={navCls(false)}>Sign out</button>
+    </>
   );
 }
