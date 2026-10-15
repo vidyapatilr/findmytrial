@@ -11,3 +11,4 @@
 - [x] Email: diagnosed — not a bug; the failed send used an address other than the sandbox owner's, so it was rejected. Re-tested with the owner's address and it delivered.
 - [x] Landing: hero text-only (illustration removed), tagline + pull quote fixes, one-family story (no second family / international search)
 - [x] Landing nav: no "Saved Trials" on "/" (shows from /search onward); roadmap bullets moved off the landing page to a new /whats-next page; no imagery anywhere on the landing page
+- [x] Landing: tighter vertical spacing (~2 screens -> ~1.5); SheBuilds/Lovable credit bar moved from mid-page to the bottom of the page
