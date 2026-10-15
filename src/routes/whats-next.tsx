@@ -59,13 +59,19 @@ function WhatsNext() {
           {/* dashed connector: horizontal on desktop, vertical on mobile */}
           <span
             aria-hidden
-            className="absolute left-[21px] top-[22px] bottom-[22px] border-l-2 border-dashed border-primary min-[760px]:bottom-auto min-[760px]:left-[22px] min-[760px]:right-[calc((100%-60px)/4-22px)] min-[760px]:border-l-0 min-[760px]:border-t-2"
+            className="absolute hidden top-[22px] border-dashed border-primary min-[760px]:block min-[760px]:left-[22px] min-[760px]:right-[calc((100%-60px)/4-22px)] min-[760px]:border-l-0 min-[760px]:border-t-2"
           />
-          {plans.map(({ icon: I, t, d }) => (
+          {plans.map(({ icon: I, t, d }, i) => (
             <li
               key={t}
               className="relative flex gap-4 min-[760px]:block"
             >
+              {i < plans.length - 1 && (
+                <span
+                  aria-hidden
+                  className="absolute left-[21px] top-[22px] h-[calc(100%+2rem)] border-l-2 border-dashed border-primary min-[760px]:hidden"
+                />
+              )}
               <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-card text-sage-deep">
                 <I size={22} strokeWidth={1.7} />
               </span>
