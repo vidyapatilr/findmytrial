@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Globe, Map, Bell, Users } from "lucide-react";
 
 const TITLE = "What's Next — FindMyTrial";
@@ -40,9 +40,6 @@ function WhatsNext() {
         ))}
       </div>
       <p className="mt-[10px] font-display text-[1rem] italic leading-snug text-foreground">FindMyTrial was built for one family. The goal is to reach every family.</p>
-      <Link to="/search" className="mt-[14px] inline-block rounded-xl bg-primary px-6 py-2 font-semibold text-primary-foreground transition hover:bg-accent">
-        Find a Trial Near You →
-      </Link>
     </div>
   );
 }
