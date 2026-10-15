@@ -58,3 +58,17 @@ export function splitSummary(text: string): SummarySections {
     note,
   };
 }
+
+export type RenderLine = { text: string; bullet: boolean };
+
+// Turns "1. foo", "- foo", "* foo", "• foo" into bullet rows; plain prose stays prose.
+export function toRenderLines(text: string): RenderLine[] {
+  return (text || "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const m = l.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+      return m ? { text: m[1]!.trim(), bullet: true } : { text: l, bullet: false };
+    });
+}

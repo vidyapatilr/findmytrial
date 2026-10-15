@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { toRenderLines } from "@/lib/summary.functions";
 
 type Input = {
   toEmail: string;
@@ -18,21 +19,25 @@ function escapeHtml(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function lines(text: string) {
-  return text
-    .split("\n")
-    .map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").trim())
-    .filter(Boolean);
-}
-
 function section(title: string, text: string) {
-  const items = lines(text);
-  const body = items.length > 1
-    ? `<ul style="margin:0;padding-left:20px;line-height:1.7">${items.map((q) => `<li style="margin-bottom:8px">${escapeHtml(q)}</li>`).join("")}</ul>`
-    : `<p style="margin:0;line-height:1.7">${escapeHtml(items[0] ?? text.trim() ?? "") || "Not clearly stated in the listing."}</p>`;
+  const rows = toRenderLines(text);
+  if (!rows.length) rows.push({ text: "Not clearly stated in the listing.", bullet: false });
+  const out: string[] = [];
+  let bullets: string[] = [];
+  const flush = () => {
+    if (!bullets.length) return;
+    out.push(`<ul style="margin:0 0 8px;padding-left:20px;line-height:1.7">${bullets.map((q) => `<li style="margin-bottom:8px">${escapeHtml(q)}</li>`).join("")}</ul>`);
+    bullets = [];
+  };
+  for (const r of rows) {
+    if (r.bullet) { bullets.push(r.text); continue; }
+    flush();
+    out.push(`<p style="margin:0 0 8px;line-height:1.7">${escapeHtml(r.text)}</p>`);
+  }
+  flush();
   return `
     <h2 style="margin:28px 0 8px;font-size:17px;color:#2D5A4A">${escapeHtml(title)}</h2>
-    ${body}`;
+    ${out.join("")}`;
 }
 
 export const sendTrialQuestions = createServerFn({ method: "POST" })

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { getTrialSummary, splitSummary, type SummarySections } from "@/lib/summary.functions";
+import { getTrialSummary, splitSummary, toRenderLines, type SummarySections } from "@/lib/summary.functions";
 import { sendTrialQuestions } from "@/lib/email.functions";
 import { fetchTrial, findCachedTrial, type Trial } from "@/lib/trials";
 import { supabase } from "@/integrations/supabase/client";
@@ -94,10 +94,26 @@ function TrialPage() {
       .catch(() => setSumErr(true));
   }, [trial, summarize]);
 
-  const body = (text: string | undefined, placeholder: string) =>
-    sumErr ? <p className="mt-3 text-muted-foreground">We couldn't create a plain-English summary right now. Please use the full listing below.</p>
-    : !sum ? <p className="mt-3 animate-pulse text-muted-foreground">{placeholder}</p>
-    : <div className="mt-3 whitespace-pre-line leading-relaxed">{text?.replace(/^\s*[-*•]\s+/gm, "• ") || "Not clearly stated in the listing."}</div>;
+  const body = (text: string | undefined, placeholder: string) => {
+    if (sumErr) return <p className="mt-3 text-muted-foreground">We couldn't create a plain-English summary right now. Please use the full listing below.</p>;
+    if (!sum) return <p className="mt-3 animate-pulse text-muted-foreground">{placeholder}</p>;
+    const rows = toRenderLines(text ?? "");
+    if (!rows.length) return <p className="mt-3 text-muted-foreground">Not clearly stated in the listing.</p>;
+    return (
+      <div className="mt-3">
+        {rows.map((r, i) =>
+          r.bullet ? (
+            <div key={i} className="mt-2 flex gap-2.5 leading-relaxed first:mt-0">
+              <span aria-hidden="true" className="text-accent">•</span>
+              <span className="flex-1">{r.text}</span>
+            </div>
+          ) : (
+            <p key={i} className="mt-2 leading-relaxed first:mt-0">{r.text}</p>
+          ),
+        )}
+      </div>
+    );
+  };
 
   async function copy() {
     await navigator.clipboard.writeText(url);
@@ -161,12 +177,17 @@ function TrialPage() {
       doc.setFont("helvetica", "normal");
       doc.setFontSize(11);
       doc.setTextColor(40, 40, 40);
-      const clean = (text || fallback).replace(/^\s*[-*•]\s+/gm, "• ");
-      const lines = doc.splitTextToSize(clean, W - 2 * M);
-      for (const line of lines) {
-        if (y + 15 > H - M) { doc.addPage(); y = M; }
-        doc.text(line, M, y);
-        y += 15;
+      const rows = toRenderLines(text ?? "");
+      const items = rows.length ? rows : [{ text: fallback, bullet: false }];
+      for (const item of items) {
+        const indent = item.bullet ? 16 : 0;
+        const lines = doc.splitTextToSize(item.text, W - 2 * M - indent) as string[];
+        lines.forEach((line, idx) => {
+          if (y + 15 > H - M) { doc.addPage(); y = M; }
+          doc.text(item.bullet && idx === 0 ? `•  ${line}` : line, M + indent, y);
+          y += 15;
+        });
+        y += item.bullet ? 5 : 2;
       }
     };
 
