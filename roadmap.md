@@ -25,7 +25,7 @@
 - [x] /whats-next layout: content container full width at max 900px (grid stretches to fill), closing line centered with 48px above and 80px below it
 - [x] /whats-next: removed the short sage rule in front of the closing line (plain text now)
 - [x] /whats-next journey enlarged: 1120px column with the same left edge, 60px badges with 28px icons, titles 1.25rem/600 with 20px above, descriptions 1.05rem/1.6 in #5A544F, 28px column gap, 64px between subheading and the row, dashed line stops at the centre of the last badge, closing line 1.5rem with 56px above
-- [ ] /results: full-width page (32px side padding, 24px top) with everything left-aligned to the logo, 2-column card grid on desktop (16px gap, equal row heights, Learn More pinned to the card bottom), plus the requested font sizes for the back button, heading, phase chips, sort row, card titles, badges, location line and Learn More
+- [x] /results: full-width page (32px side padding, 24px top) with everything left-aligned to the logo, 2-column card grid from 900px up (16px gap, equal row heights, Learn More pinned to the card bottom), plus the requested font sizes for the back button, heading, phase chips, sort row, card titles (3-line clamp + ellipsis), badges, location line and Learn More
 
 
 
