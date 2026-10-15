@@ -59,7 +59,7 @@ function WhatsNext() {
           {/* dashed connector: horizontal on desktop, vertical on mobile */}
           <span
             aria-hidden
-            className="absolute hidden top-[22px] border-dashed border-primary min-[760px]:block min-[760px]:left-[22px] min-[760px]:right-[calc((100%-60px)/4-22px)] min-[760px]:border-l-0 min-[760px]:border-t-2"
+            className="absolute hidden top-[22px] border-dashed border-primary min-[760px]:block min-[760px]:left-[22px] min-[760px]:right-[2%] min-[760px]:border-l-0 min-[760px]:border-t-2"
           />
           {plans.map(({ icon: I, t, d }, i) => (
             <li
