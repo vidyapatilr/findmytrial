@@ -4,3 +4,4 @@
 - [x] Trial Detail page (layout, locations+contacts, copy link, print)
 - [ ] Save trial with magic-link sign-in + email questions (needs Lovable Cloud, awaiting go-ahead)
 - [x] AI plain-English summaries (OpenRouter)
+- [x] Remove stray dashes under care-team questions

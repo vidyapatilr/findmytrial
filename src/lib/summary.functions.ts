@@ -49,12 +49,12 @@ export function splitSummary(text: string): SummarySections {
   let q = parts["QUESTIONS TO ASK YOUR CARE TEAM"] ?? "";
   let note = "";
   const ni = q.search(/This summary is for informational/i);
-  if (ni >= 0) { note = q.slice(ni).replace(/^['"]|['"]$/g, "").trim(); q = q.slice(0, ni).trim(); }
+  if (ni >= 0) { note = q.slice(ni).replace(/[*_'"]+\s*$/g, "").trim(); q = q.slice(0, ni).trim(); }
   return {
     testing: parts["WHAT THIS STUDY IS TESTING"] ?? (marks.length ? "" : clean),
     for: parts["WHO THIS MIGHT BE FOR"] ?? "",
     cannot: parts["WHO CANNOT JOIN"] ?? "",
-    questions: q.replace(/\n-{3,}\s*$/, "").trim(),
+    questions: q.replace(/(\s*(-{3,}|\*+|_+)\s*)+$/, "").trim(),
     note,
   };
 }
