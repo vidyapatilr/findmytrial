@@ -1,9 +1,9 @@
 export type SearchParams = {
   cond: string;
   zip: string;
-  age?: number;
-  gender?: "Any" | "Male" | "Female";
-  type?: "Drug" | "Observational" | "Any";
+  age?: number | undefined;
+  gender?: "Any" | "Male" | "Female" | undefined;
+  type?: "Drug" | "Observational" | "Any" | undefined;
 };
 
 export type Trial = {
@@ -12,13 +12,13 @@ export type Trial = {
   phase: string;
   phaseRank: number;
   phaseGroup: string;
-  city?: string;
-  state?: string;
+  city?: string | undefined;
+  state?: string | undefined;
   distance: number;
-  startDate?: string;
-  minAge?: number;
-  maxAge?: number;
-  sex?: string;
+  startDate?: string | undefined;
+  minAge?: number | undefined;
+  maxAge?: number | undefined;
+  sex?: string | undefined;
 };
 
 const FIELDS =
@@ -29,11 +29,11 @@ export function isValidZip(zip: string) {
 }
 
 function parseAge(s?: string): number | undefined {
-  if (!s) return undefined;
+  if (!s) return undefined | undefined;
   const m = s.match(/(\d+(?:\.\d+)?)\s*(year|month|week|day)/i);
   if (!m) return undefined;
-  const n = parseFloat(m[1]);
-  const u = m[2].toLowerCase();
+  const n = parseFloat(m[1] ?? "0");
+  const u = (m[2] ?? "year").toLowerCase();
   return u === "year" ? n : u === "month" ? n / 12 : u === "week" ? n / 52 : n / 365;
 }
 
@@ -82,10 +82,10 @@ export async function searchTrials(p: SearchParams): Promise<Trial[]> {
     const elig = ps.eligibilityModule ?? {};
     const phases: string[] = ps.designModule?.phases ?? [];
     const known = phases.filter((x) => PHASE_LABEL[x]);
-    const phase = known.length ? known.map((x) => PHASE_LABEL[x][0]).join(" / ") : "N/A";
-    const rank = known.length ? Math.min(...known.map((x) => PHASE_LABEL[x][1])) : 99;
+    const phase = known.length ? known.map((x) => PHASE_LABEL[x]![0]).join(" / ") : "N/A";
+    const rank = known.length ? Math.min(...known.map((x) => PHASE_LABEL[x]![1])) : 99;
     const group = known.length ? `Phase ${Math.max(1, rank)}` : "Other";
-    let best: { city?: string; state?: string; distance: number } = { distance: Infinity };
+    let best: { city?: string | undefined; state?: string | undefined; distance: number } = { distance: Infinity };
     for (const l of ps.contactsLocationsModule?.locations ?? []) {
       const g = l.geoPoint;
       const d = g ? haversine(lat, lon, g.lat, g.lon) : Infinity;
