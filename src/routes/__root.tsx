@@ -122,8 +122,9 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="flex min-h-screen flex-col">
         <header className="border-b border-border bg-card">
-          <div className="mx-auto max-w-3xl px-4 py-4">
+          <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
             <Link to="/" className="font-display text-3xl text-foreground">FindMyTrial</Link>
+            <Link to="/saved" className="font-medium text-accent hover:underline">Saved Trials</Link>
           </div>
         </header>
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8"><Outlet /></main>
