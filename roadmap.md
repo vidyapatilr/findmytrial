@@ -15,3 +15,4 @@
 - [x] Landing hero: removed the three duplicate feature bullets; the "How it works" numbered cards are now the only place the steps are explained
 - [x] Landing story section: smaller italic pull quote (1.75rem, no quote marks, balanced across two lines), 640px centered column, half the vertical padding, paragraphs at 0.95rem / 1.6 line-height
 - [x] Persistent nav bar on every page (app name + Welcome / Search / What's Next, active = sage + underline); /whats-next rebuilt with the four roadmap items and the closing line
+- [x] Landing hero: removed the large "FindMyTrial" heading and the "SheBuilds Season 04" label (the name now lives in the nav bar); tagline, italic line and the green button stay
