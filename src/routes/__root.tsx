@@ -123,7 +123,7 @@ function RootComponent() {
   const searchActive = ["/search", "/results", "/trial", "/saved"].some((p) => pathname.startsWith(p));
   const whatsNextActive = pathname.startsWith("/whats-next");
   const navCls = (active: boolean) =>
-    `text-[13px] sm:text-sm transition-colors ${active ? "text-primary underline decoration-1 underline-offset-[6px]" : "text-muted-foreground hover:text-foreground"}`;
+    `text-[13px] sm:text-sm font-medium text-foreground transition-colors hover:text-accent ${active ? "text-primary underline decoration-1 underline-offset-[6px]" : ""}`;
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -131,7 +131,7 @@ function RootComponent() {
       <div className="flex min-h-screen flex-col">
         <header className="border-b border-border bg-background">
           <div className="flex h-12 items-center justify-between px-4 sm:px-8">
-            <Link to="/" className="font-display text-xl leading-none text-foreground transition-colors hover:text-accent">FindMyTrial</Link>
+            <Link to="/" className="font-display text-[20px] font-bold leading-none text-foreground transition-colors hover:text-accent">FindMyTrial</Link>
             <nav className="flex items-center gap-4 sm:gap-7">
               <Link to="/" className={navCls(welcomeActive)}>Welcome</Link>
               <Link to="/search" className={navCls(searchActive)}>Search</Link>
