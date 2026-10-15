@@ -21,7 +21,7 @@
 - [x] Nav type: logo 22px bold #1A1A1A (new --ink token), links 15px semibold #2D2D2D with the active one sage + underline; hero tagline heading down to 1.25rem/400 so it reads smaller than the logo
 - [x] /whats-next spacing: 32px top, 16px everywhere else (heading to cards, card rows, inside cards, cards to closing line) and the button gap trimmed — page now fits one screen exactly
 - [x] /whats-next type + spacing: heading 1.8rem, subheading 1rem, card titles 0.95rem/600, card body 0.85rem, closing line 1rem italic, all gaps cut ~40% to 10px; nav logo up to 24px bold, links stay 15px/600 — still fits one screen
-- [ ] /whats-next: remove the "Find a Trial Near You →" button so the page ends with the closing line
+- [x] /whats-next: removed the "Find a Trial Near You →" button — the page now ends with the closing line
 
 
 
