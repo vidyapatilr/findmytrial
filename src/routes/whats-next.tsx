@@ -27,7 +27,9 @@ const plans = [
 
 function WhatsNext() {
   return (
-    <div className="mx-auto max-w-3xl px-5">
+    <div className="relative -my-8 left-1/2 w-screen -translate-x-1/2">
+      <div className="mx-auto max-w-[900px] px-5 pt-8 pb-12">
+
       <h1 className="font-display text-[1.8rem] leading-tight text-primary">Where FindMyTrial is Going</h1>
       <p className="mt-[5px] text-[1rem] italic text-accent">Built in 72 hours. Designed to grow.</p>
       <div className="mt-[10px] grid gap-[10px] sm:grid-cols-2">
@@ -40,6 +42,8 @@ function WhatsNext() {
         ))}
       </div>
       <p className="mt-[10px] font-display text-[1rem] italic leading-snug text-foreground">FindMyTrial was built for one family. The goal is to reach every family.</p>
+      </div>
     </div>
+
   );
 }
