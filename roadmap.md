@@ -18,4 +18,6 @@
 - [x] Landing hero: removed the large "FindMyTrial" heading and the "SheBuilds Season 04" label (the name now lives in the nav bar); tagline, italic line and the green button stay
 - [x] Nav typography: logo 20px bold dark (#2D2D2D); nav links dark (#2D2D2D) with the active one sage + underline; hero heading trimmed to 1.7rem so it reads as a tagline
 - [x] Landing story body: replaced with Vidya's own one-paragraph version (friend's husband, hard search, plain-English summary of what the app does); pull quote unchanged
+- [x] Nav type: logo 22px bold #1A1A1A (new --ink token), links 15px semibold #2D2D2D with the active one sage + underline; hero tagline heading down to 1.25rem/400 so it reads smaller than the logo
+
 
