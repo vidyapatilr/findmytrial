@@ -130,7 +130,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="flex min-h-screen flex-col">
         <header className="border-b border-border bg-background">
-          <div className="flex h-14 items-center justify-between px-4 sm:px-8">
+          <div className="flex h-12 items-center justify-between px-4 sm:px-8">
             <Link to="/" className="font-display text-xl leading-none text-foreground transition-colors hover:text-accent">FindMyTrial</Link>
             <nav className="flex items-center gap-4 sm:gap-7">
               <Link to="/" className={navCls(welcomeActive)}>Welcome</Link>
@@ -141,7 +141,7 @@ function RootComponent() {
         </header>
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8"><Outlet /></main>
         <footer className="border-t border-border bg-card">
-          <div className="mx-auto max-w-3xl space-y-1 px-4 py-5 text-sm text-muted-foreground">
+          <div className="mx-auto max-w-3xl space-y-0.5 px-4 py-3 text-[13px] text-muted-foreground">
             <p>Data from ClinicalTrials.gov. This app does not provide medical advice.</p>
             <p className="font-medium text-foreground">If you are in crisis or need immediate help, call 911 or go to your nearest emergency room.</p>
           </div>

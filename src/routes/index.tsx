@@ -30,19 +30,19 @@ function Landing() {
     <div className="relative left-1/2 -my-8 w-screen -translate-x-1/2">
       {/* Hero */}
       <section className="mx-auto max-w-6xl px-5 py-6">
-        <h1 className="font-display text-[28px] leading-tight text-foreground sm:text-[34px]">Clinical trials in plain English</h1>
-        <p className="mt-3 max-w-2xl text-lg italic text-accent">Because hope should not require a medical degree.</p>
-        <Link to="/search" className="mt-3 inline-block rounded-xl bg-primary px-7 py-3 text-lg font-semibold text-primary-foreground shadow-md transition hover:bg-accent hover:shadow-lg">
+        <h1 className="font-display text-[26px] leading-tight text-foreground sm:text-[30px]">Clinical trials in plain English</h1>
+        <p className="mt-3 max-w-2xl text-base italic text-accent">Because hope should not require a medical degree.</p>
+        <Link to="/search" className="mt-3 inline-block rounded-xl bg-primary px-7 py-2.5 text-lg font-semibold text-primary-foreground shadow-md transition hover:bg-accent hover:shadow-lg">
           Find a Trial Near You →
         </Link>
       </section>
 
       {/* Story */}
       <section className="bg-tag/40">
-        <div className="mx-auto max-w-[640px] px-5 py-[18px]">
-          <blockquote className="font-display text-[1.75rem] italic leading-snug text-foreground text-balance">One family. One diagnosis. The same impossible search.</blockquote>
-          <p className="mt-4 text-[0.95rem] leading-[1.6] text-foreground">A best friend's husband was diagnosed with cancer. His doctors had tried everything, and eventually told the family there was nothing more they could do. The only hope left was a clinical trial — but finding one felt impossible. The websites were written for researchers, not for a family in the hardest moment of their lives.</p>
-          <p className="mt-2.5 text-[0.95rem] leading-[1.6] text-foreground">The information existed. The trials were out there. The barrier should not be a wall of words. FindMyTrial was built for that family — and for every family facing the same wall.</p>
+        <div className="mx-auto max-w-[720px] px-5 py-3">
+          <blockquote className="font-display text-[1.5rem] italic leading-snug text-foreground text-balance">One family. One diagnosis. The same impossible search.</blockquote>
+          <p className="mt-2.5 text-[0.9rem] leading-[1.5] text-foreground">A best friend's husband was diagnosed with cancer. His doctors had tried everything, and eventually told the family there was nothing more they could do. The only hope left was a clinical trial — but finding one felt impossible. The websites were written for researchers, not for a family in the hardest moment of their lives.</p>
+          <p className="mt-2 text-[0.9rem] leading-[1.5] text-foreground">The information existed. The trials were out there. The barrier should not be a wall of words. FindMyTrial was built for that family — and for every family facing the same wall.</p>
         </div>
       </section>
 
@@ -52,9 +52,9 @@ function Landing() {
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {steps.map((s, i) => (
             <div key={s.t} className="rounded-2xl border border-border bg-card p-4">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">{i + 1}</span>
-              <h3 className="mt-3 text-lg font-semibold text-foreground">{s.t}</h3>
-              <p className="mt-2 text-muted-foreground">{s.d}</p>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">{i + 1}</span>
+              <h3 className="mt-2 text-base font-semibold text-foreground">{s.t}</h3>
+              <p className="mt-1.5 text-sm leading-snug text-muted-foreground">{s.d}</p>
             </div>
           ))}
         </div>
@@ -62,7 +62,7 @@ function Landing() {
 
       {/* Bottom bar */}
       <div className="border-y border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3 text-sm">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-2 text-sm">
           <span className="flex items-center gap-1.5 font-semibold text-foreground"><Heart className="h-5 w-5 fill-accent text-accent" />Lovable</span>
           <span className="h-8 w-px bg-border" />
           <span className="leading-tight"><span className="block font-bold text-foreground">SheBuilds</span><span className="block text-[10px] tracking-[0.16em] text-gold">SEASON 04</span></span>
