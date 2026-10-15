@@ -46,7 +46,7 @@ const plans = [
 
 function WhatsNext() {
   return (
-    <div className="relative -my-8 left-1/2 flex min-h-full w-screen -translate-x-1/2">
+    <div className="relative -my-8 left-1/2 flex min-h-[calc(100vh-115px)] w-screen -translate-x-1/2">
       <div className="mx-auto flex w-full max-w-[900px] flex-col justify-between px-5 pt-8 pb-12">
         <div>
           <h1 className="font-display text-[1.8rem] leading-tight text-primary">
