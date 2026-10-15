@@ -32,7 +32,6 @@ const steps = [
 
 const future = [
   "Multi-language support for families worldwide",
-  "International trial search beyond US zip codes",
   "Email alerts when new recruiting trials open",
   "Care team sharing — one click to send a shortlist to a provider",
 ];
@@ -75,8 +74,8 @@ function Landing() {
       <section className="bg-tag/40">
         <div className="mx-auto max-w-3xl px-5 py-14">
           <blockquote className="font-display text-2xl italic leading-snug text-foreground sm:text-3xl">"One family. One diagnosis. The same impossible search."</blockquote>
-          <p className="mt-6 leading-relaxed text-foreground">A best friend's husband was diagnosed with cancer. His doctors had tried everything. The only hope left was a clinical trial — but finding one felt impossible. Around the same time, a family abroad was facing something even more desperate: their daughter had cancer, doctors had given up, and they wondered if a trial in the United States might save her life. Both families hit the same wall — websites full of jargon, listings written for researchers, not for people in the hardest moments of their lives.</p>
-          <p className="mt-4 leading-relaxed text-foreground">FindMyTrial was built for families in that moment. Type a condition and a zip code. Get plain-English summaries of what each trial is testing, who can join, and what to ask your care team. No medical degree required.</p>
+          <p className="mt-6 leading-relaxed text-foreground">A best friend's husband was diagnosed with cancer. His doctors had tried everything, and eventually told the family there was nothing more they could do. The only hope left was a clinical trial — but finding one felt impossible. The websites were written for researchers, not for a family in the hardest moment of their lives.</p>
+          <p className="mt-4 leading-relaxed text-foreground">The information existed. The trials were out there. The barrier should not be a wall of words. FindMyTrial was built for that family — and for every family facing the same wall.</p>
         </div>
       </section>
 
