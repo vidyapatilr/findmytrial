@@ -29,10 +29,10 @@ function Landing() {
   return (
     <div className="relative left-1/2 -my-8 w-screen -translate-x-1/2">
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-5 py-9 md:py-12">
+      <section className="mx-auto max-w-6xl px-5 py-6">
         <h1 className="font-display text-[28px] leading-tight text-foreground sm:text-[34px]">Clinical trials in plain English</h1>
-        <p className="mt-2 max-w-2xl text-lg italic text-accent">Because hope should not require a medical degree.</p>
-        <Link to="/search" className="mt-8 inline-block rounded-xl bg-primary px-7 py-3.5 text-lg font-semibold text-primary-foreground shadow-md transition hover:bg-accent hover:shadow-lg">
+        <p className="mt-3 max-w-2xl text-lg italic text-accent">Because hope should not require a medical degree.</p>
+        <Link to="/search" className="mt-3 inline-block rounded-xl bg-primary px-7 py-3 text-lg font-semibold text-primary-foreground shadow-md transition hover:bg-accent hover:shadow-lg">
           Find a Trial Near You →
         </Link>
       </section>
@@ -47,11 +47,11 @@ function Landing() {
       </section>
 
       {/* How it works */}
-      <section className="mx-auto max-w-6xl px-5 py-9">
-        <h2 className="text-center font-display text-3xl text-foreground">How it works</h2>
-        <div className="mt-6 grid gap-5 md:grid-cols-3">
+      <section className="mx-auto max-w-6xl px-5 py-6">
+        <h2 className="text-center font-display text-2xl text-foreground">How it works</h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
           {steps.map((s, i) => (
-            <div key={s.t} className="rounded-2xl border border-border bg-card p-5">
+            <div key={s.t} className="rounded-2xl border border-border bg-card p-4">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">{i + 1}</span>
               <h3 className="mt-3 text-lg font-semibold text-foreground">{s.t}</h3>
               <p className="mt-2 text-muted-foreground">{s.d}</p>
