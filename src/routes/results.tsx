@@ -1,0 +1,115 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { ageFits, genderFits, loadSearch, searchTrials, type SearchParams, type Trial } from "@/lib/trials";
+
+export const Route = createFileRoute("/results")({
+  head: () => ({
+    meta: [
+      { title: "Trial results — FindMyTrial" },
+      { name: "description", content: "Recruiting clinical trials near you, sorted by distance, phase, or start date." },
+      { property: "og:title", content: "Trial results — FindMyTrial" },
+      { property: "og:description", content: "Recruiting clinical trials near you, sorted by distance, phase, or start date." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: ResultsPage,
+});
+
+type Sort = "near" | "phase" | "recent";
+
+function ResultsPage() {
+  const [params, setParams] = useState<SearchParams | null | undefined>(undefined);
+  const [trials, setTrials] = useState<Trial[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [sort, setSort] = useState<Sort>("near");
+
+  useEffect(() => {
+    const p = loadSearch();
+    setParams(p);
+    if (!p) return;
+    searchTrials(p).then(setTrials).catch((e) => setError(e.message));
+  }, []);
+
+  const visible = useMemo(() => {
+    if (!trials || !params) return [];
+    let list = params.age !== undefined ? trials.filter((t) => ageFits(t, params.age!)) : trials;
+    list = [...list];
+    if (sort === "near") list.sort((a, b) => a.distance - b.distance);
+    if (sort === "phase") list.sort((a, b) => a.phaseRank - b.phaseRank);
+    if (sort === "recent") list.sort((a, b) => (b.startDate ?? "").localeCompare(a.startDate ?? ""));
+    return list;
+  }, [trials, params, sort]);
+
+  const counts = useMemo(() => {
+    const c: Record<string, number> = {};
+    for (const t of visible) c[t.phaseGroup] = (c[t.phaseGroup] ?? 0) + 1;
+    return ["Phase 1", "Phase 2", "Phase 3", "Phase 4", "Other"].filter((k) => c[k]).map((k) => [k, c[k]] as const);
+  }, [visible]);
+
+  const showBadge = params?.age !== undefined && params?.gender && params.gender !== "Any";
+
+  return (
+    <div>
+      <Link to="/" className="inline-block rounded-lg border border-accent px-4 py-2 font-medium text-accent hover:bg-tag">
+        ← Back to search
+      </Link>
+      {params === null && <p className="mt-6 text-lg">Start a new search to see trials.</p>}
+      {params && (
+        <h1 className="mt-6 font-display text-3xl">
+          Trials for “{params.cond}” near {params.zip}
+        </h1>
+      )}
+      {params && !trials && !error && <p className="mt-6 text-lg text-muted-foreground">Searching recruiting trials…</p>}
+      {error && <p className="mt-6 rounded-lg border border-border bg-card p-4 text-destructive">{error}</p>}
+      {trials && visible.length === 0 && (
+        <p className="mt-6 rounded-2xl border border-border bg-card p-6 text-lg">
+          No trials found near you — try a broader condition name (e.g. 'cancer' instead of 'lung adenocarcinoma')
+        </p>
+      )}
+      {visible.length > 0 && (
+        <>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {counts.map(([k, n]) => (
+              <span key={k} className="rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground">{k} ({n})</span>
+            ))}
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <label htmlFor="sort" className="text-muted-foreground">Sort by</label>
+            <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="rounded-lg border border-border bg-card px-3 py-2">
+              <option value="near">Nearest location</option>
+              <option value="phase">Phase</option>
+              <option value="recent">Most recent</option>
+            </select>
+            <span className="text-muted-foreground">{visible.length} trials</span>
+          </div>
+          <ul className="mt-6 space-y-4">
+            {visible.map((t) => (
+              <li key={t.id} className="rounded-2xl border border-border bg-card p-6">
+                <div className="flex flex-wrap gap-2">
+                  <span className="rounded-full bg-tag px-3 py-1 text-sm font-medium text-tag-foreground">{t.phase}</span>
+                  {showBadge && ageFits(t, params!.age!) && genderFits(t, params!.gender!) && (
+                    <span className="rounded-full bg-primary px-3 py-1 text-sm font-medium text-primary-foreground">✓ Matches your profile</span>
+                  )}
+                </div>
+                <h2 className="mt-3 text-xl font-semibold leading-snug">{t.title}</h2>
+                <p className="mt-2 text-muted-foreground">
+                  {t.city ? `${t.city}${t.state ? `, ${t.state}` : ""}` : "Location not listed"}
+                  {Number.isFinite(t.distance) && ` · about ${Math.round(t.distance)} mi away`}
+                </p>
+                <a
+                  href={`https://clinicaltrials.gov/study/${t.id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 inline-block rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:opacity-90"
+                >
+                  Learn More
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}

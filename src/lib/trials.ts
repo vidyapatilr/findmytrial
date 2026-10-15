@@ -1,0 +1,129 @@
+export type SearchParams = {
+  cond: string;
+  zip: string;
+  age?: number;
+  gender?: "Any" | "Male" | "Female";
+  type?: "Drug" | "Observational" | "Any";
+};
+
+export type Trial = {
+  id: string;
+  title: string;
+  phase: string;
+  phaseRank: number;
+  phaseGroup: string;
+  city?: string;
+  state?: string;
+  distance: number;
+  startDate?: string;
+  minAge?: number;
+  maxAge?: number;
+  sex?: string;
+};
+
+const FIELDS =
+  "NCTId,BriefTitle,OverallStatus,BriefSummary,EligibilityCriteria,MinimumAge,MaximumAge,Sex,LocationFacility,LocationCity,LocationState,LocationZip,LocationContactName,LocationContactPhone,LocationGeoPoint,Phase,StudyType,StartDate";
+
+export function isValidZip(zip: string) {
+  return /^[0-9]{5}$/.test(zip);
+}
+
+function parseAge(s?: string): number | undefined {
+  if (!s) return undefined;
+  const m = s.match(/(\d+(?:\.\d+)?)\s*(year|month|week|day)/i);
+  if (!m) return undefined;
+  const n = parseFloat(m[1]);
+  const u = m[2].toLowerCase();
+  return u === "year" ? n : u === "month" ? n / 12 : u === "week" ? n / 52 : n / 365;
+}
+
+function haversine(a: number, b: number, c: number, d: number) {
+  const r = (x: number) => (x * Math.PI) / 180;
+  const dLat = r(c - a), dLon = r(d - b);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(dLon / 2) ** 2;
+  return 3958.8 * 2 * Math.asin(Math.sqrt(h));
+}
+
+const PHASE_LABEL: Record<string, [string, number]> = {
+  EARLY_PHASE1: ["Early Phase 1", 0],
+  PHASE1: ["Phase 1", 1],
+  PHASE2: ["Phase 2", 2],
+  PHASE3: ["Phase 3", 3],
+  PHASE4: ["Phase 4", 4],
+};
+
+export async function geocodeZip(zip: string) {
+  const res = await fetch(
+    `https://nominatim.openstreetmap.org/search?postalcode=${zip}&country=US&format=json`,
+  );
+  if (!res.ok) throw new Error("Could not look up that zip code. Please try again.");
+  const data = await res.json();
+  if (!data.length) throw new Error("We couldn't find that zip code. Please check it and try again.");
+  return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+}
+
+export async function searchTrials(p: SearchParams): Promise<Trial[]> {
+  const { lat, lon } = await geocodeZip(p.zip);
+  const q = new URLSearchParams({
+    "query.cond": p.cond,
+    "filter.overallStatus": "RECRUITING",
+    "filter.geo": `distance(${lat},${lon},50mi)`,
+    fields: FIELDS,
+    pageSize: "100",
+  });
+  if (p.type === "Drug") q.set("filter.advanced", "AREA[StudyType]INTERVENTIONAL");
+  if (p.type === "Observational") q.set("filter.advanced", "AREA[StudyType]OBSERVATIONAL");
+  const res = await fetch(`https://clinicaltrials.gov/api/v2/studies?${q}`);
+  if (!res.ok) throw new Error("Trial listings are unavailable right now. Please try again.");
+  const data = await res.json();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (data.studies ?? []).map((s: any): Trial => {
+    const ps = s.protocolSection ?? {};
+    const elig = ps.eligibilityModule ?? {};
+    const phases: string[] = ps.designModule?.phases ?? [];
+    const known = phases.filter((x) => PHASE_LABEL[x]);
+    const phase = known.length ? known.map((x) => PHASE_LABEL[x][0]).join(" / ") : "N/A";
+    const rank = known.length ? Math.min(...known.map((x) => PHASE_LABEL[x][1])) : 99;
+    const group = known.length ? `Phase ${Math.max(1, rank)}` : "Other";
+    let best: { city?: string; state?: string; distance: number } = { distance: Infinity };
+    for (const l of ps.contactsLocationsModule?.locations ?? []) {
+      const g = l.geoPoint;
+      const d = g ? haversine(lat, lon, g.lat, g.lon) : Infinity;
+      if (d < best.distance || best.city === undefined) best = { city: l.city, state: l.state, distance: d };
+    }
+    return {
+      id: ps.identificationModule?.nctId,
+      title: ps.identificationModule?.briefTitle ?? "Untitled study",
+      phase,
+      phaseRank: rank,
+      phaseGroup: group,
+      city: best.city,
+      state: best.state,
+      distance: best.distance,
+      startDate: ps.statusModule?.startDateStruct?.date,
+      minAge: parseAge(elig.minimumAge),
+      maxAge: parseAge(elig.maximumAge),
+      sex: elig.sex,
+    };
+  });
+}
+
+export function ageFits(t: Trial, age: number) {
+  return (t.minAge === undefined || age >= t.minAge) && (t.maxAge === undefined || age <= t.maxAge);
+}
+
+export function genderFits(t: Trial, g: string) {
+  return !t.sex || t.sex === "ALL" || t.sex.toLowerCase() === g.toLowerCase();
+}
+
+const KEY = "fmt-search";
+export function saveSearch(p: SearchParams) {
+  sessionStorage.setItem(KEY, JSON.stringify(p));
+}
+export function loadSearch(): SearchParams | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(KEY) ?? "null");
+  } catch {
+    return null;
+  }
+}
