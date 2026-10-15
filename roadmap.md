@@ -8,4 +8,4 @@
 - [x] Email care-team questions via Resend (sandbox sender; delivers to Resend account owner only until a domain is verified)
 - [x] Bullets everywhere (page, PDF, email) instead of numbered questions
 - [x] Footer: dropped the repeated medical-advice line, kept "Data from ClinicalTrials.gov"
-- [ ] Email: user reports no delivery this time — diagnose (log shows a Resend 403 for a non-owner recipient)
+- [x] Email: diagnosed — not a bug; the failed send used an address other than the sandbox owner's, so it was rejected. Re-tested with the owner's address and it delivered.
