@@ -112,8 +112,22 @@ function TrialPage() {
     setEmailBusy(true);
     setEmailErr(false);
     try {
+      const nearest = trial.locations?.[0];
+      const location = nearest
+        ? [nearest.facility, [nearest.city, nearest.state].filter(Boolean).join(", "), nearest.contactPhone].filter(Boolean).join(" · ")
+        : "";
       const r = await sendTrialQuestions({
-        data: { toEmail, trialName: trial.title, questions: sum?.questions ?? "" },
+        data: {
+          toEmail,
+          trialName: trial.title,
+          phase: trial.phase,
+          status: trial.status === "RECRUITING" || !trial.status ? "Recruiting" : trial.status.replace(/_/g, " ").toLowerCase(),
+          location,
+          testing: sum?.testing ?? "",
+          forWhom: sum?.for ?? "",
+          cannot: sum?.cannot ?? "",
+          questions: sum?.questions ?? "",
+        },
       });
       if (r.success) setEmailSent(true);
       else setEmailErr(true);
