@@ -17,7 +17,7 @@ export const Route = createFileRoute("/search")({
 });
 
 const input =
-  "w-full rounded-lg border border-border bg-card px-4 py-3 text-lg text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-ring/30";
+  "w-full rounded-lg border border-border bg-card px-4 py-2.5 text-[0.95rem] text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-ring/30";
 
 function SearchPage() {
   const navigate = useNavigate();
@@ -53,12 +53,12 @@ function SearchPage() {
   }
 
   return (
-    <div className="mx-auto max-w-xl text-center">
-      <h1 className="font-display text-3xl leading-tight sm:text-4xl">Find a clinical trial near you — in plain English</h1>
-      <p className="mt-3 text-lg text-muted-foreground">
+    <div className="max-w-xl">
+      <h1 className="font-display text-[1.6rem] font-normal leading-[1.25]">Find a clinical trial near you — in plain English</h1>
+      <p className="mt-3 text-[0.95rem] leading-[1.6] text-muted-deep">
         We search public listings on ClinicalTrials.gov and show studies currently looking for volunteers.
       </p>
-      <form onSubmit={submit} className="mt-8 space-y-6 rounded-2xl text-left border border-border bg-card p-6 sm:p-8" noValidate>
+      <form onSubmit={submit} className="mt-6 space-y-5 rounded-[14px] border border-border bg-card p-5 text-[0.95rem]" noValidate>
         <div>
           <label htmlFor="cond" className="mb-2 block font-medium">Type of condition</label>
           <input id="cond" className={input} placeholder="e.g. lung cancer, ALS, Parkinson's" value={cond} onChange={(e) => setCond(e.target.value)} />
@@ -81,7 +81,7 @@ function SearchPage() {
             </select>
           </div>
         </div>
-        <button type="submit" className="w-full rounded-lg bg-primary px-6 py-4 text-lg font-medium text-primary-foreground transition hover:opacity-90">
+        <button type="submit" className="w-full rounded-lg bg-primary px-4 py-2.5 text-[0.9rem] font-medium text-primary-foreground transition hover:opacity-90">
           Find Trials
         </button>
       </form>

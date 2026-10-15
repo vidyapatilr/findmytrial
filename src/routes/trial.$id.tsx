@@ -21,8 +21,8 @@ export const Route = createFileRoute("/trial/$id")({
   component: TrialPage,
 });
 
-const card = "rounded-2xl border border-border bg-card p-5 sm:p-6";
-const h2 = "font-display text-xl sm:text-2xl";
+const card = "rounded-[14px] border border-border bg-card p-5";
+const h2 = "font-display text-[1.2rem] font-normal";
 
 function TrialPage() {
   const { id } = Route.useParams();
@@ -100,15 +100,15 @@ function TrialPage() {
     const rows = toRenderLines(text ?? "");
     if (!rows.length) return <p className="mt-3 text-muted-foreground">Not clearly stated in the listing.</p>;
     return (
-      <div className="mt-3">
+      <div className="mt-3 text-[0.95rem] leading-[1.6]">
         {rows.map((r, i) =>
           r.bullet ? (
-            <div key={i} className="mt-2 flex gap-2.5 leading-relaxed first:mt-0">
+            <div key={i} className="mt-2 flex gap-2.5 leading-[1.6] first:mt-0">
               <span aria-hidden="true" className="text-accent">•</span>
               <span className="flex-1">{r.text}</span>
             </div>
           ) : (
-            <p key={i} className="mt-2 leading-relaxed first:mt-0">{r.text}</p>
+            <p key={i} className="mt-2 leading-[1.6] first:mt-0">{r.text}</p>
           ),
         )}
       </div>
@@ -237,8 +237,8 @@ function TrialPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <Link to="/results" className="inline-block rounded-lg border border-accent px-4 py-2 font-medium text-accent hover:bg-tag print:hidden">
+    <div className="space-y-4">
+      <Link to="/results" className="inline-block rounded-lg border border-accent px-4 py-2 text-[0.9rem] font-medium text-accent hover:bg-tag print:hidden">
         ← Back to Results
       </Link>
       {error && <p className="rounded-lg border border-border bg-card p-4 text-destructive">{error}</p>}
@@ -250,10 +250,10 @@ function TrialPage() {
       )}
       {trial && (
         <>
-          <h1 className="font-display text-3xl leading-tight break-words sm:text-4xl">{trial.title}</h1>
-          <div className="flex flex-wrap gap-2">
-            <span className="rounded-full bg-tag px-3 py-1 text-sm font-medium text-tag-foreground">{trial.phase}</span>
-            <span className="rounded-full bg-primary px-3 py-1 text-sm font-medium text-primary-foreground">
+          <h1 className="max-w-[900px] font-display text-[1.6rem] font-normal leading-[1.25] break-words">{trial.title}</h1>
+          <div className="-mt-1 flex flex-wrap gap-2">
+            <span className="rounded-full bg-tag px-3 py-1 text-[0.8rem] font-medium text-tag-foreground">{trial.phase}</span>
+            <span className="rounded-full bg-primary px-3 py-1 text-[0.8rem] font-medium text-primary-foreground">
               {trial.status === "RECRUITING" || !trial.status ? "Recruiting" : trial.status.replace(/_/g, " ").toLowerCase()}
             </span>
           </div>
@@ -264,13 +264,13 @@ function TrialPage() {
               <ul className="mt-4 max-h-96 space-y-3 overflow-auto">
                 {trial.locations.map((l, i) => (
                   <li key={i} className="border-b border-border pb-3 last:border-0">
-                    <p className="font-medium">
+                    <p className="text-[0.95rem] font-medium">
                       {[l.city, l.state].filter(Boolean).join(", ") || "Location not listed"}
-                      {Number.isFinite(l.distance) && <span className="font-normal text-muted-foreground"> · about {Math.round(l.distance)} mi</span>}
+                      {Number.isFinite(l.distance) && <span className="font-normal text-muted-deep"> · about {Math.round(l.distance)} mi</span>}
                     </p>
-                    {l.facility && <p className="text-sm text-muted-foreground">{l.facility}</p>}
+                    {l.facility && <p className="text-[0.85rem] text-muted-deep">{l.facility}</p>}
                     {(l.contactName || l.contactPhone) && (
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-[0.85rem] text-muted-deep">
                         Contact: {[l.contactName, l.contactPhone].filter(Boolean).join(" · ")}
                       </p>
                     )}
@@ -289,11 +289,11 @@ function TrialPage() {
             {sum?.note && <p className="mt-4 text-sm italic text-muted-foreground">{sum.note}</p>}
           </section>
 
-          <div className="grid grid-cols-2 gap-3 print:hidden sm:grid-cols-4">
-            <button onClick={onSave} disabled={saveState === "saving"} className="rounded-lg border-[1.5px] border-accent bg-card px-3 py-3 text-center text-[15px] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-60">{saveState === "saved" ? "✓ Saved" : saveState === "saving" ? "Saving…" : "Save This Trial"}</button>
-            <button onClick={() => setEmailOpen((v) => !v)} className="rounded-lg border-[1.5px] border-accent bg-card px-3 py-3 text-center text-[15px] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground">Email to myself</button>
-            <button onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="rounded-lg border-[1.5px] border-accent bg-card px-3 py-3 text-center text-[15px] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-50">Download as PDF</button>
-            <button onClick={copy} className="rounded-lg border-[1.5px] border-accent bg-card px-3 py-3 text-center text-[15px] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground">Copy link to this trial</button>
+          <div className="flex flex-wrap gap-3 print:hidden">
+            <button onClick={onSave} disabled={saveState === "saving"} className="rounded-lg border-[1.5px] border-accent bg-card px-4 py-2 text-center text-[0.9rem] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-60">{saveState === "saved" ? "✓ Saved" : saveState === "saving" ? "Saving…" : "Save This Trial"}</button>
+            <button onClick={() => setEmailOpen((v) => !v)} className="rounded-lg border-[1.5px] border-accent bg-card px-4 py-2 text-center text-[0.9rem] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground">Email to myself</button>
+            <button onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="rounded-lg border-[1.5px] border-accent bg-card px-4 py-2 text-center text-[0.9rem] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-50">Download as PDF</button>
+            <button onClick={copy} className="rounded-lg border-[1.5px] border-accent bg-card px-4 py-2 text-center text-[0.9rem] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground">Copy link to this trial</button>
           </div>
           {copied && <p className="text-center text-primary sm:text-left" role="status">Link copied!</p>}
           {saveState === "saved" && <p className="text-primary" role="status">Trial saved. <Link to="/saved" className="underline">View your saved trials</Link></p>}
