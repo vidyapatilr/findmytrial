@@ -30,7 +30,7 @@ function ResultsPage() {
     if (!p) return;
     const cached = loadResults(p);
     if (cached) return setTrials(cached);
-    searchTrials(p).then(setTrials).catch((e) => setError(e.message));
+    searchTrials(p).then(setTrials).catch(() => setError("Unable to load trials right now. Please try again."));
   }, []);
 
   const visible = useMemo(() => {

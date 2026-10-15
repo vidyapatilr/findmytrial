@@ -46,7 +46,7 @@ function TrialPage() {
   useEffect(() => {
     const c = findCachedTrial(id);
     if (c) return setTrial(c);
-    fetchTrial(id).then(setTrial).catch((e) => setError(e.message));
+    fetchTrial(id).then(setTrial).catch(() => setError("Unable to load trials right now. Please try again."));
   }, [id]);
 
   async function doSave(p: PendingSave) {
@@ -95,7 +95,7 @@ function TrialPage() {
   }, [trial, summarize]);
 
   const body = (text: string | undefined, placeholder: string) => {
-    if (sumErr) return <p className="mt-3 text-muted-foreground">We couldn't create a plain-English summary right now. Please use the full listing below.</p>;
+    if (sumErr) return <p className="mt-3 text-muted-foreground">Plain-English summary unavailable for this trial. Please use the full listing below.</p>;
     if (!sum) return <p className="mt-3 animate-pulse text-muted-foreground">{placeholder}</p>;
     const rows = toRenderLines(text ?? "");
     if (!rows.length) return <p className="mt-3 text-muted-foreground">Not clearly stated in the listing.</p>;
