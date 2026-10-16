@@ -1,7 +1,7 @@
 const SPROUT = (
   <svg
     aria-hidden="true"
-    className="pointer-events-none absolute left-1/2 top-[-0.40em] h-[0.7em] w-[0.7em] -translate-x-1/2 overflow-visible"
+    className="pointer-events-none absolute left-1/2 top-[-0.38em] h-[0.7em] w-[0.7em] -translate-x-1/2 overflow-visible"
     viewBox="0 0 24 24"
   >
     <path d="M12 14C12 8.5 8 6.5 3 6.5c0 5.5 3.5 8 9 7.5z" fill="#3D9A67" />
