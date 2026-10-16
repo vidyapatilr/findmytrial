@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,6 +29,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [dialog, setDialog] = useState(false);
+  const queryClient = useQueryClient();
+  const router = useRouter();
 
   const loadSaved = useCallback(async () => {
     const { data } = await supabase.from("saved_trials").select("nct_id");
