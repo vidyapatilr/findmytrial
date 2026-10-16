@@ -146,20 +146,23 @@ function TrialPage() {
     const M = 56;
     let y = M;
 
+    const GREEN: [number, number, number] = [47, 90, 67];
+    const TEXT: [number, number, number] = [45, 45, 45];
+    const SOFT: [number, number, number] = [74, 69, 64];
     const heading = (text: string) => {
       y += 26;
       doc.setFont("times", "bold");
       doc.setFontSize(15);
-      doc.setTextColor(79, 127, 99);
+      doc.setTextColor(...GREEN);
       const lines = doc.splitTextToSize(text, W - 2 * M);
       if (y + lines.length * 19 > H - M) { doc.addPage(); y = M; }
       doc.text(lines, M, y);
       y += lines.length * 19 + 4;
     };
-    const para = (text: string | undefined, fallback = "Not clearly stated in the listing.") => {
-      doc.setFont("helvetica", "normal");
+    const para = (text: string | undefined, fallback = "Not clearly stated in the listing.", opts: { color?: [number, number, number]; bold?: boolean } = {}) => {
+      doc.setFont("helvetica", opts.bold ? "bold" : "normal");
       doc.setFontSize(11);
-      doc.setTextColor(40, 40, 40);
+      doc.setTextColor(...(opts.color ?? TEXT));
       const rows = toRenderLines(text ?? "");
       const items = rows.length ? rows : [{ text: fallback, bullet: false }];
       for (const item of items) {
@@ -176,33 +179,19 @@ function TrialPage() {
 
     doc.setFont("times", "bold");
     doc.setFontSize(20);
-    doc.setTextColor(79, 127, 99);
+    doc.setTextColor(...GREEN);
     const titleLines = doc.splitTextToSize(trial.title, W - 2 * M);
     doc.text(titleLines, M, y);
     y += titleLines.length * 24 + 6;
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
-    doc.setTextColor(90, 90, 90);
+    doc.setTextColor(...SOFT);
     doc.text(`${trial.phase} · ${trial.status === "RECRUITING" || !trial.status ? "Recruiting" : trial.status.replace(/_/g, " ").toLowerCase()} · ${id}`, M, y);
-
-    heading("Nearby Locations");
-    if (usesCentralContact) para(CONTACT_FALLBACK_NOTE);
-    if (!trial.locations.length) para("No locations listed.");
-    trial.locations.forEach((location, index) => {
-      para([location.city, location.state].filter(Boolean).join(", ") || "Location not listed");
-      if (location.facility) para(location.facility);
-      const row = contactRows[index];
-      if (row?.central) para("Study team contact for this trial");
-      row?.contacts.forEach((contact) => {
-        para([contact.name, contact.role].filter(Boolean).join(", "));
-        if (contact.phone) para(contactPhoneLabel(contact));
-        if (contact.email) para(contact.email);
-      });
-      if (row?.noContact) para(NO_CONTACT);
-      y += 6;
-    });
-    para(CONTACT_SOURCE_NOTE);
+    y += 12;
+    doc.setDrawColor(79, 127, 99);
+    doc.setLineWidth(1.5);
+    doc.line(M, y, W - M, y);
 
     heading("In Plain English");
     para(sum?.testing, "Summary not available yet — please try again in a moment.");
@@ -216,7 +205,7 @@ function TrialPage() {
       y += 10;
       doc.setFont("helvetica", "italic");
       doc.setFontSize(9);
-      doc.setTextColor(120, 120, 120);
+      doc.setTextColor(...SOFT);
       const noteLines = doc.splitTextToSize(sum.note, W - 2 * M);
       for (const line of noteLines) {
         if (y + 12 > H - M) { doc.addPage(); y = M; }
@@ -225,12 +214,40 @@ function TrialPage() {
       }
     }
 
+    doc.addPage();
+    y = M - 26;
+    heading(`Nearby Locations (${trial.locations.length})`);
+    if (usesCentralContact) para(CONTACT_FALLBACK_NOTE, undefined, { color: SOFT });
+    if (!trial.locations.length) para("No locations listed.");
+    trial.locations.forEach((location, index) => {
+      if (index > 0) {
+        if (y + 110 > H - M) { doc.addPage(); y = M; }
+        doc.setDrawColor(232, 226, 218);
+        doc.setLineWidth(0.75);
+        doc.line(M, y, W - M, y);
+        y += 16;
+      } else y += 4;
+      para([location.city, location.state].filter(Boolean).join(", ") || "Location not listed", undefined, { bold: true });
+      if (location.facility) para(location.facility, undefined, { color: SOFT });
+      const row = contactRows[index];
+      if (row?.central) para("Study team contact for this trial", undefined, { color: GREEN, bold: true });
+      row?.contacts.forEach((contact) => {
+        para([contact.name, contact.role].filter(Boolean).join(", "));
+        if (contact.phone) para(contactPhoneLabel(contact));
+        if (contact.email) para(contact.email);
+      });
+      if (row?.noContact) para(NO_CONTACT, undefined, { color: SOFT });
+      y += 4;
+    });
+    y += 8;
+    para(CONTACT_SOURCE_NOTE, undefined, { color: SOFT });
+
     const pages = doc.getNumberOfPages();
     for (let i = 1; i <= pages; i++) {
       doc.setPage(i);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
-      doc.setTextColor(150, 150, 150);
+      doc.setTextColor(...SOFT);
       doc.text("FindMyTrial — Data from ClinicalTrials.gov.", M, H - 24);
     }
 
