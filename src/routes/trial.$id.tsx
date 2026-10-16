@@ -1,3 +1,5 @@
+import { StatusLabel, PhaseLabel } from "@/components/TrialLabels";
+import { statusLabel } from "@/lib/trial-status";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { splitSummary, toRenderLines, type SummarySections } from "@/lib/summary.functions";
@@ -192,8 +194,7 @@ function TrialPage() {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
     doc.setTextColor(...SOFT);
-    const statusLabel = trial.status === "NOT_YET_RECRUITING" ? "Opening soon" : "Accepting participants";
-    doc.text(`${trial.phase} · ${statusLabel} · ${id}`, M, y);
+    doc.text(`${statusLabel(trial.status).label} · ${trial.phase} · ${id}`, M, y);
     y += 10;
     doc.setDrawColor(79, 127, 99);
     doc.setLineWidth(1.5);
@@ -302,11 +303,9 @@ function TrialPage() {
         <>
           <header>
           <h1 className="max-w-[900px] font-display text-[1.6rem] font-normal leading-[1.3] break-words">{trial.title}</h1>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <span className="rounded-full bg-tag px-3 py-1 text-[0.8rem] font-medium text-tag-foreground">{trial.phase}</span>
-            <span className={`rounded-full px-3 py-1 text-[0.8rem] font-medium ${trial.status === "NOT_YET_RECRUITING" ? "bg-tag text-tag-foreground" : "bg-primary text-primary-foreground"}`}>
-              {trial.status === "NOT_YET_RECRUITING" ? "Opening soon" : "Accepting participants"}
-            </span>
+          <div className="mt-3 flex flex-wrap items-center gap-x-[10px] gap-y-2">
+            <StatusLabel status={trial.status} />
+            <PhaseLabel>{trial.phase}</PhaseLabel>
           </div>
           {trial.status === "NOT_YET_RECRUITING" && (
             <p className="mt-2 text-[0.85rem] text-muted-foreground">Not yet recruiting trials cannot enroll people yet. Ask your care team about timing.</p>
