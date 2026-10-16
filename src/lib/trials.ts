@@ -3,7 +3,7 @@ export type SearchParams = {
   zip: string;
   age?: number | undefined;
   gender?: "Any" | "Male" | "Female" | undefined;
-  place?: { city?: string; state?: string } | undefined;
+  place?: { city?: string | undefined; state?: string | undefined } | undefined;
 };
 
 export type Trial = {
