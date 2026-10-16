@@ -282,7 +282,7 @@ function SearchPage() {
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="age" className="mb-2 block text-[0.9rem] font-medium text-muted-foreground">Age (optional)</label>
+            <label htmlFor="age" className="mb-2 block text-[0.9rem] font-medium">Age (optional)</label>
             <input
               id="age"
               ref={ageRef}
@@ -296,7 +296,7 @@ function SearchPage() {
             {errors.age && <p className={errMsg}>{errors.age}</p>}
           </div>
           <div>
-            <label htmlFor="gender" className="mb-2 block text-[0.9rem] font-medium text-muted-foreground">Gender (optional)</label>
+            <label htmlFor="gender" className="mb-2 block text-[0.9rem] font-medium">Gender (optional)</label>
             <select id="gender" className={input} value={gender} onChange={(e) => setGender(e.target.value)}>
               <option>Any</option><option>Male</option><option>Female</option>
             </select>
