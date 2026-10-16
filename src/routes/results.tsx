@@ -140,9 +140,9 @@ function ResultsPage() {
               <li key={t.id} className="flex h-full flex-col rounded-[14px] border border-border bg-card p-5">
                 <div className="flex flex-wrap gap-2">
                   {t.status === "NOT_YET_RECRUITING" ? (
-                    <span className="rounded-full bg-tag px-3 py-1 text-[0.8rem] font-medium text-tag-foreground">Not yet recruiting</span>
+                    <span className="rounded-full bg-tag px-3 py-1 text-[0.8rem] font-medium text-tag-foreground">Opening soon</span>
                   ) : (
-                    <span className="rounded-full bg-primary px-3 py-1 text-[0.8rem] font-medium text-primary-foreground">Recruiting</span>
+                    <span className="rounded-full bg-primary px-3 py-1 text-[0.8rem] font-medium text-primary-foreground">Accepting participants</span>
                   )}
                   <span className="rounded-full bg-tag px-3 py-1 text-[0.8rem] font-medium text-tag-foreground">{t.phase}</span>
                   {showBadge && ageFits(t, params!.age!) && genderFits(t, params!.gender!) && (
