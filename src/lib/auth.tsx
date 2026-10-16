@@ -138,7 +138,7 @@ export function SignInForm() {
     <>
       <p className="mt-2 text-muted-foreground">Create a free account with just your email. We'll send you a sign-in link — no password needed.</p>
       <form onSubmit={submitEmail} className="mt-4 space-y-3">
-        <input name="email" type="email" required placeholder="you@example.com" aria-label="Your email" className="w-full rounded-lg border border-border bg-background px-4 py-2" />
+        <input name="email" type="email" required placeholder="you@example.com" aria-label="Your email" className="w-full rounded-lg border border-border bg-background px-4 py-2 placeholder:text-placeholder" />
         <button disabled={busy} className="btn-solid w-full rounded-lg px-5 py-3">{busy ? "Sending…" : "Send sign-in link"}</button>
       </form>
       {err && <p className="mt-2 text-destructive" role="alert">{err}</p>}
