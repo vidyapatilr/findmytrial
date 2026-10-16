@@ -69,7 +69,7 @@ export type GeoPlace = { lat: number; lon: number; city?: string | undefined; st
 
 export async function geocodeZip(zip: string): Promise<GeoPlace | null> {
   const res = await fetch(
-    `https://nominatim.openstreetmap.org/search?postalcode=${zip}&country=US&format=json`,
+    `https://nominatim.openstreetmap.org/search?postalcode=${zip}&country=US&format=json&addressdetails=1`,
   );
   if (!res.ok) throw new Error("Could not look up that zip code. Please try again.");
   const data = await res.json();
