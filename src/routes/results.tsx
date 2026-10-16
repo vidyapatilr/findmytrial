@@ -79,7 +79,7 @@ function ResultsPage() {
     <div className="">
       <Link
         to="/search"
-        className="inline-block rounded-lg border-[1.5px] border-accent px-4 py-2 text-[0.9rem] font-medium text-accent hover:bg-accent hover:text-accent-foreground"
+        className="inline-block rounded-lg btn-outline px-4 py-2 text-[0.9rem]"
       >
         ← Back to search
       </Link>
@@ -119,14 +119,14 @@ function ResultsPage() {
                 type="button"
                 disabled={widening}
                 onClick={() => widen()}
-                className="rounded-lg border-[1.5px] border-accent px-4 py-2 text-[0.9rem] font-medium text-accent transition hover:bg-accent hover:text-accent-foreground disabled:opacity-60"
+                className="rounded-lg btn-outline px-4 py-2 text-[0.9rem] disabled:opacity-60"
               >
                 Anywhere in the US
               </button>
             )}
             <Link
               to="/search"
-              className="rounded-lg border-[1.5px] border-accent px-4 py-2 text-[0.9rem] font-medium text-accent hover:bg-accent hover:text-accent-foreground"
+              className="rounded-lg btn-outline px-4 py-2 text-[0.9rem]"
             >
               Back to search
             </Link>
@@ -171,7 +171,7 @@ function ResultsPage() {
                 <Link
                   to="/trial/$id"
                   params={{ id: t.id }}
-                  className="mt-auto inline-block self-start rounded-lg bg-accent px-4 py-2 text-[0.9rem] font-medium text-accent-foreground hover:bg-primary-hover"
+                  className="mt-auto inline-block self-start rounded-lg btn-solid px-4 py-2 text-[0.9rem]"
                 >
                   Learn More
                 </Link>
