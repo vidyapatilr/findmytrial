@@ -23,6 +23,16 @@ export const Route = createFileRoute("/whats-next")({
 
 const plans = [
   {
+    icon: Mail,
+    t: "Email a trial to yourself or your care team",
+    d: "Send the plain English summary of any trial to your own inbox or to your doctor, so nothing gets lost between appointments.",
+  },
+  {
+    icon: Bell,
+    t: "Email alerts",
+    d: "Notify families when new trials start accepting participants for their condition.",
+  },
+  {
     icon: Globe,
     t: "Multi-language support",
     d: "So families worldwide can search in their own language.",
@@ -31,16 +41,6 @@ const plans = [
     icon: Map,
     t: "International trial search",
     d: "Expanding beyond US zip codes to trials around the world.",
-  },
-  {
-    icon: Bell,
-    t: "Email alerts",
-    d: "Notify families when new recruiting trials open for their condition.",
-  },
-  {
-    icon: Mail,
-    t: "Email a trial to yourself or your care team",
-    d: "Send the plain English summary of any trial straight to your own inbox or to your doctor, so nothing gets lost between appointments.",
   },
 ];
 
