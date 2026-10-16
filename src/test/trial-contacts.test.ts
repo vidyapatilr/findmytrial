@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { cleanContact, contactPhoneHref, locationContactRows } from "@/lib/trial-contacts";
+import { cleanContact, contactPhoneHref, locationContactRows, visibleLocations } from "@/lib/trial-contacts";
 
 describe("Trial contacts", () => {
+  it("initially shows only the five nearest locations in their distance order", () => {
+    expect(visibleLocations([1, 2, 3, 4, 5, 6, 7], false)).toEqual([1, 2, 3, 4, 5]);
+  });
+  it("shows every location when expanded", () => {
+    expect(visibleLocations([1, 2, 3, 4, 5, 6, 7], true)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
   it("hides repeated-digit phones", () => {
     expect(cleanContact({ phone: "111-111-1111" })).toBeNull();
     expect(cleanContact({ phone: "000-000-0000" })).toBeNull();

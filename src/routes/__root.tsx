@@ -145,7 +145,7 @@ function RootComponent() {
             </nav>
           </div>
         </header>
-        <main className={appPage ? `w-full max-w-[1264px] flex-1 ${pathname.startsWith("/search") ? "mx-auto" : "px-8 pt-6 pb-10"}` : "mx-auto w-full max-w-3xl flex-1 px-4 py-8"}><Outlet /></main>
+        <main className={appPage ? `w-full ${pathname.startsWith("/trial/") ? "max-w-[1280px]" : "max-w-[1264px]"} flex-1 ${pathname.startsWith("/search") ? "mx-auto" : "px-8 pt-6 pb-10"}` : "mx-auto w-full max-w-3xl flex-1 px-4 py-8"}><Outlet /></main>
         <footer className="mt-auto border-t border-border bg-card">
           {pathname === "/" && (
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-[14px] text-sm">
