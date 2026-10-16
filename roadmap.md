@@ -49,6 +49,7 @@
 - [x] Darker green text: new shared tokens --green-text #2F5A43 and --green-text-soft #3F6B52 — /whats-next heading, the active nav link and text links (View full listing, Wrong email?, the condition nudge's names) now #2F5A43, and the italic subheading #3F6B52 at weight 500; buttons, badges, numbered/icon circles, the dashed line and the 2px nav underline stay #4F7F63
 - [x] Sign-in uses the standard email link (final state): the real-email test showed the free Lovable sender's email contains ONLY a link — a 6-digit code in the email requires a verified sender domain, which Vidya cannot have
 - [x] Sign-in dialog: email → "Check your email for a sign-in link" state; the tab updates itself via onAuthStateChange when the link is completed, and a pending trial auto-saves
+- [x] Vidya's final choice: keep email-link sign-in (two tabs accepted) and preserve the existing Resend credential unchanged; both confirmed present
 - [x] Resend removed: "Email to myself" button + sendTrialQuestions server function deleted (no domain = no app emails); RESEND_API_KEY kept in secrets at Vidya's choice
 - [ ] Refund request for the $25 Pro plan (mistake, she assumed it was for email): subscription fees are non-refundable except where required by law — directed to Lovable support (support@lovable.dev); cannot process from here
 
