@@ -14,29 +14,33 @@ import {
 interface MagicLinkEmailProps {
   siteName: string
   confirmationUrl: string
+  token?: string
 }
 
 export const MagicLinkEmail = ({
   siteName,
   confirmationUrl,
+  token,
 }: MagicLinkEmailProps) => (
   <Html lang="en" dir="ltr">
-    <Head>
-      <style>{darkModeCss}</style>
-    </Head>
-    <Preview>Your login link for {siteName}</Preview>
+    <Head />
+    <Preview>Your sign-in code for {siteName}</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>Your login link</Heading>
+        <Heading style={h1}>Your sign-in code</Heading>
         <Text style={text}>
-          Click the button below to log in to {siteName}. This link will expire
-          shortly.
+          Enter this code on the {siteName} page you already have open. It
+          expires shortly, and no new tab is needed.
         </Text>
-        <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Log In
+        {token ? <Text style={code}>{token}</Text> : null}
+        <Text style={text}>
+          Prefer a link? You can also click the button below to sign in.
+        </Text>
+        <Button style={button} href={confirmationUrl}>
+          Sign In
         </Button>
         <Text style={footer}>
-          If you didn't request this link, you can safely ignore this email.
+          If you didn't request this code, you can safely ignore this email.
         </Text>
       </Container>
     </Body>
@@ -45,35 +49,37 @@ export const MagicLinkEmail = ({
 
 export default MagicLinkEmail
 
-const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
-const container = { padding: '20px 25px' }
+const main = { backgroundColor: '#FAF7F2', fontFamily: 'Arial, sans-serif' }
+const container = { padding: '20px 25px', backgroundColor: '#ffffff' }
 const h1 = {
   fontSize: '22px',
   fontWeight: 'bold' as const,
-  color: '#000000',
+  color: '#2D2D2D',
   margin: '0 0 20px',
 }
 const text = {
   fontSize: '14px',
-  color: '#55575d',
+  color: '#6B6560',
   lineHeight: '1.5',
   margin: '0 0 25px',
 }
+const code = {
+  fontSize: '32px',
+  fontWeight: 'bold' as const,
+  letterSpacing: '8px',
+  color: '#2F5A43',
+  backgroundColor: '#EAF1EC',
+  borderRadius: '8px',
+  padding: '16px 20px',
+  textAlign: 'center' as const,
+  margin: '0 0 25px',
+}
 const button = {
-  backgroundColor: '#000000',
+  backgroundColor: '#4F7F63',
   color: '#ffffff',
   fontSize: '14px',
-  border: '1px solid #000000',
   borderRadius: '8px',
   padding: '12px 20px',
   textDecoration: 'none',
 }
 const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }
-// Rendered as a text child, which React may HTML-escape: keep this CSS free of >, &, and quotes.
-const darkModeCss = `
-  @media (prefers-color-scheme: dark) {
-    .dm-btn { background-color: #ffffff !important; color: #000000 !important; }
-  }
-  [data-ogsc] .dm-btn { background-color: #ffffff !important; color: #000000 !important; }
-  [data-ogsb] .dm-btn { background-color: #ffffff !important; color: #000000 !important; }
-`
