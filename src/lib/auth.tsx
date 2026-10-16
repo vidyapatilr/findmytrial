@@ -74,7 +74,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     toast.success("Removed from saved trials");
   };
 
-  const signOut = async () => { await supabase.auth.signOut(); };
+  // Sign out cleanly: stop in-flight queries, drop cached saved-trial data,
+  // clear the session, then leave the page on the Welcome screen.
+  const signOut = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    setSavedIds(new Set());
+    await supabase.auth.signOut();
+    router.navigate({ to: "/", replace: true });
+  };
 
   return (
     <Ctx.Provider value={{ user, ready, savedIds, openSignIn: () => setDialog(true), signOut, save, unsave }}>
