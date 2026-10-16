@@ -39,7 +39,7 @@ function Landing() {
       <section className="bg-tag/40">
         <div className="mx-auto max-w-[720px] px-5 py-2">
           <blockquote className="font-display text-[1.5rem] italic leading-snug text-foreground text-balance">A trial should be one search away.</blockquote>
-          <p className="mt-2.5 text-[0.9rem] leading-[1.5] text-foreground">When my best friend’s husband was diagnosed with cancer, a trial became their only hope. They found one only because their care team mentioned it — the listings online were full of words no family could make sense of. That’s why FindMyTrial exists. Give it a condition, a place, and an age, and it shows you recruiting trials nearby in plain English.</p>
+          <p className="mt-2.5 text-[0.9rem] leading-[1.5] text-foreground">When my best friend’s husband was diagnosed with cancer, a trial became their only hope. They found one only because their care team mentioned it. The listings online were full of words no family could make sense of. That’s why FindMyTrial exists. Give it a condition and a place, and an age if you like, and it shows you recruiting trials nearby in plain English.</p>
 
         </div>
       </section>
