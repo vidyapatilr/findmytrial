@@ -52,6 +52,8 @@ export const Route = createFileRoute("/api/public/summary/$id")({
         let full = "";
         const stream = new ReadableStream<Uint8Array>({
           async pull(controller) {
+           // Keep reading until we pass on some text, or the stream stalls.
+           for (;;) {
             const { done, value } = await reader.read();
             if (done) {
               if (full.trim().length > 200) {
@@ -60,6 +62,7 @@ export const Route = createFileRoute("/api/public/summary/$id")({
               controller.close();
               return;
             }
+            let sent = false;
             buf += decoder.decode(value, { stream: true });
             const lines = buf.split("\n");
             buf = lines.pop() ?? "";
@@ -73,11 +76,14 @@ export const Route = createFileRoute("/api/public/summary/$id")({
                 if (piece) {
                   full += piece;
                   controller.enqueue(encoder.encode(piece));
+                  sent = true;
                 }
               } catch {
                 /* keep-alive comments */
               }
             }
+            if (sent) return;
+           }
           },
           cancel() {
             reader.cancel();
