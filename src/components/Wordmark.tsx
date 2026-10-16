@@ -1,12 +1,12 @@
 const SPROUT = (
   <svg
     aria-hidden="true"
-    className="pointer-events-none absolute left-1/2 top-[-0.2em] h-[0.52em] w-[0.52em] -translate-x-1/2 overflow-visible"
+    className="pointer-events-none absolute left-1/2 top-[-0.38em] h-[0.7em] w-[0.7em] -translate-x-1/2 overflow-visible"
     viewBox="0 0 24 24"
   >
-    <path d="M12 14C12 8.5 8 6.5 3 6.5c0 5.5 3.5 8 9 7.5z" fill="#4F7F63" />
-    <path d="M12 12C12 6.5 15.5 3.5 21 3.5c0 5.5-3.5 9-9 8.5z" fill="#4F7F63" />
-    <rect x="11" y="11" width="2" height="11" rx="1" fill="#4F7F63" />
+    <path d="M12 14C12 8.5 8 6.5 3 6.5c0 5.5 3.5 8 9 7.5z" fill="#3F6B52" />
+    <path d="M12 12C12 6.5 15.5 3.5 21 3.5c0 5.5-3.5 9-9 8.5z" fill="#3F6B52" />
+    <rect x="10.6" y="11" width="2.8" height="11" rx="1.4" fill="#3F6B52" />
   </svg>
 );
 
