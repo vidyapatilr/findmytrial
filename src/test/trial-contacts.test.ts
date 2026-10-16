@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanContact, contactPhoneHref, locationContactRows, visibleLocations, studyTeamContact, pdfLocationNote } from "@/lib/trial-contacts";
+import { displayContact, contactPhoneHref, locationContactRows, visibleLocations, studyTeamContact, pdfLocationNote } from "@/lib/trial-contacts";
 
 describe("Trial contacts", () => {
   it("initially shows only the five nearest locations in their distance order", () => {
@@ -9,21 +9,36 @@ describe("Trial contacts", () => {
     expect(visibleLocations([1, 2, 3, 4, 5, 6, 7], true)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
   it("hides repeated-digit phones", () => {
-    expect(cleanContact({ phone: "111-111-1111" })).toBeNull();
-    expect(cleanContact({ phone: "000-000-0000" })).toBeNull();
+    expect(displayContact({ phone: "111-111-1111" })).toBeNull();
+    expect(displayContact({ phone: "000-000-0000" })).toBeNull();
   });
   it("hides phones with fewer than ten digits", () => {
-    expect(cleanContact({ phone: "212-555-123" })).toBeNull();
-    expect(cleanContact({ phone: "212-555-1234" })?.phone).toBe("212-555-1234");
+    expect(displayContact({ phone: "212-555-123" })).toBeNull();
+    expect(displayContact({ phone: "212-555-1234" })?.phone).toBe("212-555-1234");
   });
-  it("replaces a numbered Site name when usable details remain", () => {
-    expect(cleanContact({ name: "Site 0366", phone: "212-555-1234" })?.name).toBe("Site contact");
-    expect(cleanContact({ name: "Site 0366" })).toBeNull();
-    expect(cleanContact({ name: "Jane Smith" })?.name).toBe("Jane Smith");
+  it("drops a numbered Site name and never invents Site contact", () => {
+    const c = displayContact({ name: "Site 0366", phone: "212-555-1234" });
+    expect(c?.name).toBeUndefined();
+    expect(c?.phone).toBe("212-555-1234");
+    expect(displayContact({ name: "Site 0366" })).toBeNull();
+    expect(displayContact({ name: "Jane Smith" })?.name).toBe("Jane Smith");
+  });
+  it("never shows the word Contact as a role", () => {
+    expect(displayContact({ name: "Jane Smith", role: "CONTACT" })?.role).toBeUndefined();
+    expect(displayContact({ name: "Jane Smith", role: "PRINCIPAL_INVESTIGATOR" })?.role).toBe("Principal investigator");
+  });
+  it("shows a sentence-like name as a plain note, not a name", () => {
+    const c = displayContact({ name: "Trial questions or participation questions: 1-877-285-4559", phone: "1-877-285-4559" });
+    expect(c?.name).toBeUndefined();
+    expect(c?.note).toBe("Trial questions or participation questions: 1-877-285-4559");
+    expect(c?.phone).toBeUndefined();
+  });
+  it("keeps a real call center name as a name", () => {
+    expect(displayContact({ name: "Pfizer CT.gov Call Center" })?.name).toBe("Pfizer CT.gov Call Center");
   });
   it("hides emails without an at sign", () => {
-    expect(cleanContact({ email: "not-an-email" })).toBeNull();
-    expect(cleanContact({ email: "team@example.org" })?.email).toBe("team@example.org");
+    expect(displayContact({ email: "not-an-email" })).toBeNull();
+    expect(displayContact({ email: "team@example.org" })?.email).toBe("team@example.org");
   });
   it("retains extensions in tap-to-call links", () => {
     expect(contactPhoneHref({ phone: "+1 (212) 555-1234", phoneExt: "42" })).toBe("tel:+12125551234;ext=42");
