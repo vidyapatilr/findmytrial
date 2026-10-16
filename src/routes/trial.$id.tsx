@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getTrialSummary, splitSummary, toRenderLines, type SummarySections } from "@/lib/summary.functions";
-import { sendTrialQuestions } from "@/lib/email.functions";
 import { fetchTrial, findCachedTrial, type Trial } from "@/lib/trials";
 import { toast } from "sonner";
 import { setPendingSave } from "@/lib/saved";
@@ -29,10 +28,6 @@ function TrialPage() {
   const { id } = Route.useParams();
   const [trial, setTrial] = useState<Trial | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [emailOpen, setEmailOpen] = useState(false);
-  const [emailSent, setEmailSent] = useState(false);
-  const [emailErr, setEmailErr] = useState(false);
-  const [emailBusy, setEmailBusy] = useState(false);
   const { user, savedIds, openSignIn, save, unsave } = useAuth();
   const isSaved = savedIds.has(id);
   const [saveBusy, setSaveBusy] = useState(false);
@@ -91,39 +86,6 @@ function TrialPage() {
     await navigator.clipboard.writeText(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-  }
-
-  async function sendEmail(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!trial || emailBusy) return;
-    const toEmail = new FormData(e.currentTarget).get("email") as string;
-    setEmailBusy(true);
-    setEmailErr(false);
-    try {
-      const nearest = trial.locations?.[0];
-      const location = nearest
-        ? [nearest.facility, [nearest.city, nearest.state].filter(Boolean).join(", "), nearest.contactPhone].filter(Boolean).join(" · ")
-        : "";
-      const r = await sendTrialQuestions({
-        data: {
-          toEmail,
-          trialName: trial.title,
-          phase: trial.phase,
-          status: trial.status === "RECRUITING" || !trial.status ? "Recruiting" : trial.status.replace(/_/g, " ").toLowerCase(),
-          location,
-          testing: sum?.testing ?? "",
-          forWhom: sum?.for ?? "",
-          cannot: sum?.cannot ?? "",
-          questions: sum?.questions ?? "",
-        },
-      });
-      if (r.success) setEmailSent(true);
-      else setEmailErr(true);
-    } catch {
-      setEmailErr(true);
-    } finally {
-      setEmailBusy(false);
-    }
   }
 
   async function downloadPdf() {
@@ -263,20 +225,10 @@ function TrialPage() {
 
           <div className="flex flex-wrap gap-3 print:hidden">
             <button onClick={onSave} disabled={saveBusy} className={user && isSaved ? "rounded-lg btn-solid px-4 py-2 text-center text-[0.9rem] disabled:opacity-60" : "rounded-lg btn-outline px-4 py-2 text-center text-[0.9rem] disabled:opacity-60"}>{saveBusy ? "Saving…" : user && isSaved ? "✓ Saved" : "Save This Trial"}</button>
-            <button onClick={() => setEmailOpen((v) => !v)} className="rounded-lg btn-outline px-4 py-2 text-center text-[0.9rem]">Email to myself</button>
             <button onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="rounded-lg btn-outline px-4 py-2 text-center text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-50">Download as PDF</button>
             <button onClick={copy} className="rounded-lg btn-outline px-4 py-2 text-center text-[0.9rem]">Copy link to this trial</button>
           </div>
           {copied && <p className="text-center text-primary sm:text-left" role="status">Link copied!</p>}
-          {emailOpen && (
-            emailSent ? <p className="text-primary" role="status">✅ Questions sent! Check your inbox.</p> : (
-              <form onSubmit={sendEmail} className="flex flex-col gap-3 print:hidden sm:flex-row">
-                <input name="email" type="email" required placeholder="you@example.com" aria-label="Your email" className="flex-1 rounded-lg border border-border bg-card px-4 py-2" />
-                <button disabled={emailBusy || !sum} className="rounded-lg bg-accent px-5 py-2 font-medium text-accent-foreground disabled:opacity-50">{emailBusy ? "Sending…" : "Send"}</button>
-              </form>
-            )
-          )}
-          {emailErr && <p className="text-destructive" role="alert">Unable to send email. Please try again or use the Download as PDF option.</p>}
 
           <a href={url} target="_blank" rel="noreferrer" className="inline-block text-green-text underline">View full listing on ClinicalTrials.gov</a>
         </>

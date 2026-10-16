@@ -101,41 +101,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Sign-in uses the standard email link from the free Lovable sender. A 6-digit
+// code in the email needs a verified sender domain, which this project doesn't
+// have — so no code entry here. When the person completes sign-in in the tab
+// the email link opens, the session syncs across tabs and the SIGNED_IN event
+// above closes this dialog and auto-saves any pending trial.
 export function SignInForm() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState(false);
+  const [err, setErr] = useState("");
 
-  async function submit(e: FormEvent<HTMLFormElement>) {
+  async function submitEmail(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setBusy(true); setErr(false);
+    setBusy(true); setErr("");
     try {
       const addr = new FormData(e.currentTarget).get("email") as string;
       await sendMagicLink(addr, "/saved");
       setSent(true);
-    } catch { setErr(true); }
-    finally { setBusy(false); }
+    } catch {
+      setErr("We couldn't send the sign-in link. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
-
-
-
 
   if (sent) {
     return (
-      <div className="mt-3 space-y-2">
-        <p className="text-primary">Check your email for a sign-in link. After you click it, you can close this tab.</p>
-        <button type="button" onClick={() => { setSent(false); setErr(false); }} className="text-[0.9rem] text-green-text underline">Wrong email? Use a different one.</button>
+      <div className="mt-3 space-y-3">
+        <p className="text-primary">Check your email for a sign-in link. Open it in this browser and you're signed in.</p>
+        <p className="text-[0.9rem] text-muted-foreground">You can leave this page open — it will update on its own once you've signed in, and this trial will be saved automatically.</p>
+        <button type="button" onClick={() => { setSent(false); setErr(""); }} className="text-[0.9rem] text-green-text underline">Wrong email? Use a different one.</button>
       </div>
     );
   }
   return (
     <>
       <p className="mt-2 text-muted-foreground">Create a free account with just your email. We'll send you a sign-in link — no password needed.</p>
-      <form onSubmit={submit} className="mt-4 space-y-3">
+      <form onSubmit={submitEmail} className="mt-4 space-y-3">
         <input name="email" type="email" required placeholder="you@example.com" aria-label="Your email" className="w-full rounded-lg border border-border bg-background px-4 py-2" />
-        <button disabled={busy} className="w-full rounded-lg bg-accent px-5 py-3 font-medium text-accent-foreground hover:bg-primary-hover disabled:opacity-50">{busy ? "Sending…" : "Send sign-in link"}</button>
+        <button disabled={busy} className="btn-solid w-full rounded-lg px-5 py-3">{busy ? "Sending…" : "Send sign-in link"}</button>
       </form>
-      {err && <p className="mt-2 text-destructive" role="alert">We couldn't send the link. Please try again.</p>}
+      {err && <p className="mt-2 text-destructive" role="alert">{err}</p>}
     </>
   );
 }
