@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { splitSummary, toRenderLines, type SummarySections } from "@/lib/summary.functions";
 import { fetchTrial, findCachedTrial, type Trial } from "@/lib/trials";
 import { toast } from "sonner";

@@ -10,7 +10,10 @@ export const Route = createFileRoute("/api/public/summary/$id")({
       GET: async ({ params }) => {
         const id = params.id.toUpperCase();
         if (!/^NCT\d{8}$/.test(id)) return new Response("Invalid trial ID", { status: 400 });
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+        // trial_summaries is newer than the generated types.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const supabaseAdmin = admin as any;
 
         const { data: hit } = await supabaseAdmin.from("trial_summaries").select("summary").eq("nct_id", id).maybeSingle();
         if (hit?.summary) {
