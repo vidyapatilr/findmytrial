@@ -49,6 +49,9 @@
 - [x] Darker green text: new shared tokens --green-text #2F5A43 and --green-text-soft #3F6B52 — /whats-next heading, the active nav link and text links (View full listing, Wrong email?, the condition nudge's names) now #2F5A43, and the italic subheading #3F6B52 at weight 500; buttons, badges, numbered/icon circles, the dashed line and the 2px nav underline stay #4F7F63
 - [x] Sign-in back to the free standard sign-in link (6-digit code needs an owned domain; Vidya has none) — later corrected: the 6-digit code does NOT need a domain
 - [x] 6-digit code sign-in restored at no cost: sign-in dialog asks for email, sends a one-time code, then verifies it on the same page (verifyOtp type "email") — no new tab, no domain needed
+- [ ] Verify the full 6-digit code flow end-to-end (send → code arrives → verifyOtp signs in); placeholder addresses like example.com are rejected by the sender
+- [ ] Refund request for the $25 Pro plan (mistake, she assumed it was for email): subscription fees are non-refundable except where required by law — directed to Lovable support (support@lovable.dev); cannot process from here
+- [ ] Remove Resend wiring from src/lib/email.functions.ts (Vidya asked to drop it; superseded by Lovable-managed sending)
 
 
 
