@@ -4,9 +4,9 @@ const SPROUT = (
     className="pointer-events-none absolute left-1/2 top-[-0.40em] h-[0.7em] w-[0.7em] -translate-x-1/2 overflow-visible"
     viewBox="0 0 24 24"
   >
-    <path d="M12 14C12 8.5 8 6.5 3 6.5c0 5.5 3.5 8 9 7.5z" fill="#3F6B52" />
-    <path d="M12 12C12 6.5 15.5 3.5 21 3.5c0 5.5-3.5 9-9 8.5z" fill="#3F6B52" />
-    <rect x="10.6" y="11" width="2.8" height="11" rx="1.4" fill="#3F6B52" />
+    <path d="M12 14C12 8.5 8 6.5 3 6.5c0 5.5 3.5 8 9 7.5z" fill="#3D9A67" />
+    <path d="M12 12C12 6.5 15.5 3.5 21 3.5c0 5.5-3.5 9-9 8.5z" fill="#3D9A67" />
+    <rect x="10.6" y="11" width="2.8" height="11" rx="1.4" fill="#3D9A67" />
   </svg>
 );
 
