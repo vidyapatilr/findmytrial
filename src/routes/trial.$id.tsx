@@ -7,7 +7,7 @@ import { setPendingSave } from "@/lib/saved";
 import { useAuth } from "@/lib/auth";
 import { Check, X, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CONTACT_FALLBACK_NOTE, CONTACT_SOURCE_NOTE, NO_CONTACT, contactPhoneHref, contactPhoneLabel, locationContactRows, visibleLocations } from "@/lib/trial-contacts";
+import { CONTACT_FALLBACK_NOTE, CONTACT_SOURCE_NOTE, NO_CONTACT, contactPhoneHref, contactPhoneLabel, locationContactRows, studyTeamContact, PDF_LOCATION_LIMIT, pdfLocationNote, visibleLocations } from "@/lib/trial-contacts";
 
 export const Route = createFileRoute("/trial/$id")({
   head: ({ params }) => ({
@@ -39,7 +39,7 @@ function TrialPage() {
   const [sumErr, setSumErr] = useState(false);
   const url = `https://clinicaltrials.gov/study/${id}`;
   const contactRows = locationContactRows(trial?.locations ?? [], trial?.centralContacts);
-  const usesCentralContact = contactRows.some((row) => row.central);
+  const teamContact = studyTeamContact(trial?.centralContacts);
 
   useEffect(() => {
     setLocationsExpanded(false);
@@ -149,98 +149,130 @@ function TrialPage() {
     const GREEN: [number, number, number] = [47, 90, 67];
     const TEXT: [number, number, number] = [45, 45, 45];
     const SOFT: [number, number, number] = [74, 69, 64];
-    const heading = (text: string) => {
-      y += 26;
+    const heading = (text: string, gap = 20) => {
+      y += gap;
       doc.setFont("times", "bold");
       doc.setFontSize(15);
       doc.setTextColor(...GREEN);
       const lines = doc.splitTextToSize(text, W - 2 * M);
-      if (y + lines.length * 19 > H - M) { doc.addPage(); y = M; }
+      // keep heading with at least two lines of its section
+      if (y + lines.length * 19 + 34 > H - M) { doc.addPage(); y = M; }
       doc.text(lines, M, y);
-      y += lines.length * 19 + 4;
+      y += lines.length * 19;
     };
-    const para = (text: string | undefined, fallback = "Not clearly stated in the listing.", opts: { color?: [number, number, number]; bold?: boolean } = {}) => {
+    const LH = 14;
+    const para = (text: string | undefined, fallback = "Not clearly stated in the listing.", opts: { color?: [number, number, number]; bold?: boolean; size?: number; lh?: number } = {}) => {
       doc.setFont("helvetica", opts.bold ? "bold" : "normal");
-      doc.setFontSize(11);
+      doc.setFontSize(opts.size ?? 11);
       doc.setTextColor(...(opts.color ?? TEXT));
-      const rows = toRenderLines(text ?? "");
-      const items = rows.length ? rows : [{ text: fallback, bullet: false }];
+      const lh = opts.lh ?? LH;
+      const rows = toRenderLines(noDash(text ?? ""));
+      const items = rows.length ? rows : [{ text: noDash(fallback), bullet: false }];
       for (const item of items) {
-        const indent = item.bullet ? 16 : 0;
+        const indent = item.bullet ? 14 : 0;
         const lines = doc.splitTextToSize(item.text, W - 2 * M - indent) as string[];
         lines.forEach((line, idx) => {
-          if (y + 15 > H - M) { doc.addPage(); y = M; }
-          doc.text(item.bullet && idx === 0 ? `•  ${line}` : line, M + indent, y);
-          y += 15;
+          if (y + lh > H - M) { doc.addPage(); y = M; }
+          if (item.bullet && idx === 0) doc.text("•", M, y);
+          doc.text(line, M + indent, y);
+          y += lh;
         });
-        y += item.bullet ? 5 : 2;
+        y += item.bullet ? 3 : 1;
       }
     };
+    const noDash = (t: string) => t.replace(/\s*[—–]\s*/g, ", ");
 
     doc.setFont("times", "bold");
-    doc.setFontSize(20);
+    doc.setFontSize(18);
     doc.setTextColor(...GREEN);
-    const titleLines = doc.splitTextToSize(trial.title, W - 2 * M);
+    const titleLines = doc.splitTextToSize(noDash(trial.title), W - 2 * M);
     doc.text(titleLines, M, y);
-    y += titleLines.length * 24 + 6;
+    y += titleLines.length * 22 + 4;
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
     doc.setTextColor(...SOFT);
-    doc.text(`${trial.phase} · ${trial.status === "RECRUITING" || !trial.status ? "Recruiting" : trial.status.replace(/_/g, " ").toLowerCase()} · ${id}`, M, y);
-    y += 12;
+    const statusLabel = trial.status === "NOT_YET_RECRUITING" ? "Opening soon" : "Accepting participants";
+    doc.text(`${trial.phase} · ${statusLabel} · ${id}`, M, y);
+    y += 10;
     doc.setDrawColor(79, 127, 99);
     doc.setLineWidth(1.5);
     doc.line(M, y, W - M, y);
 
-    heading("In Plain English");
-    para(sum?.testing, "Summary not available yet — please try again in a moment.");
+    heading("In Plain English", 24);
+    para(sum?.testing, "Summary not available yet. Please try again in a moment.");
     heading("Who This Might Be For");
     para(sum?.for);
     heading("Who Cannot Join");
     para(sum?.cannot);
     heading("Questions to Ask Your Care Team");
+    if (sum?.note) {
+      // keep the disclaimer on the same page as the last section
+      doc.setFontSize(11);
+      const qLines = toRenderLines(sum.questions ?? "").reduce((n, r) => n + (doc.splitTextToSize(r.text, W - 2 * M - 14) as string[]).length, 0);
+      doc.setFontSize(9);
+      const nLines = (doc.splitTextToSize(noDash(sum.note), W - 2 * M) as string[]).length;
+      if (y + qLines * LH + nLines * 12 + 40 > H - M && qLines * LH < H / 2) { doc.addPage(); y = M; }
+    }
     para(sum?.questions);
     if (sum?.note) {
-      y += 10;
-      doc.setFont("helvetica", "italic");
-      doc.setFontSize(9);
-      doc.setTextColor(...SOFT);
-      const noteLines = doc.splitTextToSize(sum.note, W - 2 * M);
-      for (const line of noteLines) {
-        if (y + 12 > H - M) { doc.addPage(); y = M; }
-        doc.text(line, M, y);
-        y += 12;
-      }
+      y += 6;
+      para(sum.note, undefined, { color: SOFT, size: 9, lh: 12 });
     }
 
     doc.addPage();
-    y = M - 26;
-    heading(`Nearby Locations (${trial.locations.length})`);
-    if (usesCentralContact) para(CONTACT_FALLBACK_NOTE, undefined, { color: SOFT });
+    y = M;
+    heading(`Nearby Locations (${trial.locations.length})`, 0);
+    if (teamContact) {
+      const lines = [
+        { t: "Study team contact for this trial", bold: true, color: GREEN },
+        { t: [teamContact.name, teamContact.role].filter(Boolean).join(", "), bold: false, color: TEXT },
+        ...(teamContact.phone ? [{ t: contactPhoneLabel(teamContact), bold: false, color: TEXT }] : []),
+        ...(teamContact.email ? [{ t: teamContact.email, bold: false, color: TEXT }] : []),
+      ];
+      const boxH = lines.length * 14 + 12;
+      y += 6;
+      doc.setDrawColor(232, 226, 218);
+      doc.setFillColor(234, 241, 236);
+      doc.setLineWidth(1);
+      doc.roundedRect(M, y, W - 2 * M, boxH, 6, 6, "FD");
+      let by = y + 17;
+      doc.setFontSize(10);
+      for (const l of lines) {
+        doc.setFont("helvetica", l.bold ? "bold" : "normal");
+        doc.setTextColor(...l.color);
+        doc.text(l.t, M + 10, by);
+        by += 14;
+      }
+      y += boxH + 14;
+    } else y += 4;
     if (!trial.locations.length) para("No locations listed.");
-    trial.locations.forEach((location, index) => {
+    const pdfLocations = trial.locations.slice(0, PDF_LOCATION_LIMIT);
+    pdfLocations.forEach((location, index) => {
+      const row = contactRows[index];
+      const need = 26 + (location.facility ? 12 : 0) + (row?.contacts.length ?? 0) * 36;
       if (index > 0) {
-        if (y + 110 > H - M) { doc.addPage(); y = M; }
+        if (y + need > H - M) { doc.addPage(); y = M; }
         doc.setDrawColor(232, 226, 218);
         doc.setLineWidth(0.75);
-        doc.line(M, y, W - M, y);
-        y += 16;
-      } else y += 4;
-      para([location.city, location.state].filter(Boolean).join(", ") || "Location not listed", undefined, { bold: true });
-      if (location.facility) para(location.facility, undefined, { color: SOFT });
-      const row = contactRows[index];
-      if (row?.central) para("Study team contact for this trial", undefined, { color: GREEN, bold: true });
+        doc.line(M, y - 4, W - M, y - 4);
+        y += 8;
+      }
+      const place = [location.city, location.state].filter(Boolean).join(", ") || "Location not listed";
+      const dist = Number.isFinite(location.distance) ? `  ·  about ${Math.round(location.distance)} mi` : "";
+      para(place + dist, undefined, { bold: true, size: 10, lh: 12 });
+      if (location.facility) para(location.facility, undefined, { color: SOFT, size: 9.5, lh: 12 });
       row?.contacts.forEach((contact) => {
-        para([contact.name, contact.role].filter(Boolean).join(", "));
-        if (contact.phone) para(contactPhoneLabel(contact));
-        if (contact.email) para(contact.email);
+        para([contact.name, contact.role].filter(Boolean).join(", "), undefined, { size: 9.5, lh: 12 });
+        if (contact.phone) para(contactPhoneLabel(contact), undefined, { size: 9.5, lh: 12 });
+        if (contact.email) para(contact.email, undefined, { size: 9.5, lh: 12 });
       });
-      if (row?.noContact) para(NO_CONTACT, undefined, { color: SOFT });
-      y += 4;
+      if (row?.noContact) para(NO_CONTACT, undefined, { color: SOFT, size: 9.5, lh: 12 });
+      y += 2;
     });
     y += 8;
-    para(CONTACT_SOURCE_NOTE, undefined, { color: SOFT });
+    if (trial.locations.length > PDF_LOCATION_LIMIT) para(pdfLocationNote(trial.locations.length, id), undefined, { color: SOFT, size: 9.5, lh: 12 });
+    para(CONTACT_SOURCE_NOTE, undefined, { color: SOFT, size: 9.5, lh: 12 });
 
     const pages = doc.getNumberOfPages();
     for (let i = 1; i <= pages; i++) {
@@ -248,7 +280,7 @@ function TrialPage() {
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
       doc.setTextColor(...SOFT);
-      doc.text("FindMyTrial — Data from ClinicalTrials.gov.", M, H - 24);
+      doc.text("FindMyTrial · Data from ClinicalTrials.gov", M, H - 24);
     }
 
     doc.save(`FindMyTrial-${id}.pdf`);
@@ -285,7 +317,15 @@ function TrialPage() {
           <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-1`}><h2 className={h2}>In Plain English</h2>{body(sum?.testing, "Reading this trial for you...")}</section>
           <section className={`${card} min-w-0 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:col-start-2 min-[1000px]:row-start-1 min-[1000px]:row-span-7 min-[1000px]:max-h-[calc(100vh-48px)] min-[1000px]:overflow-y-auto`}>
             <h2 className={h2}>Nearby Locations <span className="font-sans text-[0.85rem] text-location-soft">({trial.locations.length})</span></h2>
-            {usesCentralContact && <p className="mt-3 text-[0.8rem] text-location-soft">{CONTACT_FALLBACK_NOTE}</p>}
+            {teamContact && (
+              <div className="mt-3 space-y-1 rounded-[10px] border border-border bg-tag p-3 text-[0.85rem]">
+                <p className="text-[0.8rem] font-semibold text-green-text">Study team contact for this trial</p>
+                <p><span className="font-semibold">{teamContact.name}</span>{teamContact.role && <span className="text-location-soft">, {teamContact.role}</span>}</p>
+                {teamContact.phone && <a href={contactPhoneHref(teamContact)} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{contactPhoneLabel(teamContact)}</a>}
+                {teamContact.email && <a href={`mailto:${teamContact.email}`} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{teamContact.email}</a>}
+                <p className="pt-1 text-[0.8rem] text-location-soft">{CONTACT_FALLBACK_NOTE}</p>
+              </div>
+            )}
             {trial.locations?.length ? (
               <ul className="mt-4 space-y-3">
                 {visibleLocations(trial.locations, locationsExpanded).map((l, i) => (
@@ -295,7 +335,6 @@ function TrialPage() {
                       {Number.isFinite(l.distance) && <span className="font-normal text-location-soft"> · about {Math.round(l.distance)} mi</span>}
                     </p>
                     {l.facility && <p className="text-[0.85rem] text-location-soft">{l.facility}</p>}
-                    {contactRows[i]?.central && <p className="mt-2 text-[0.8rem] font-semibold text-green-text">Study team contact for this trial</p>}
                     {contactRows[i]?.contacts.map((contact, contactIndex) => (
                       <div key={contactIndex} className="mt-2 space-y-1 text-[0.85rem]">
                         <p><span className="font-semibold">{contact.name}</span>{contact.role && <span className="text-location-soft">, {contact.role}</span>}</p>

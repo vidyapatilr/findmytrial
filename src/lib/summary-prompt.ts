@@ -1,5 +1,5 @@
 // Vidya's exact summary prompt, shared by every summary path.
-export const buildSummaryPrompt = (data: { briefTitle: string; briefSummary: string; eligibilityCriteria: string }) => `You are helping someone understand a clinical trial listing. Rewrite the following information in plain English for someone with no scientific background. Be warm, clear, and honest. Do not give health advice or make any recommendation about whether someone should join a trial.
+export const buildSummaryPrompt = (data: { briefTitle: string; briefSummary: string; eligibilityCriteria: string }) => `You are helping someone understand a clinical trial listing. Rewrite the following information in plain English for someone with no scientific background. Be warm, clear, and honest. Do not give health advice or make any recommendation about whether someone should join a trial. Do not use long dashes or hyphens as punctuation. Use commas or full stops instead.
 TRIAL NAME: ${data.briefTitle}
 WHAT THIS STUDY IS ABOUT: ${data.briefSummary}
 WHO CAN JOIN (raw eligibility criteria): ${data.eligibilityCriteria}
