@@ -226,3 +226,25 @@
     outline-offset: 2px;
   }
 }
+
+/* Trial status dot labels and quiet phase pills */
+@theme inline {
+  --color-status-open-dot: #4F7F63;
+  --color-status-open: #2F5A43;
+  --color-status-soon-dot: #B8963E;
+  --color-status-soon: #7A5F1E;
+  --color-status-other-dot: #6B6560;
+  --color-status-other: #4A4540;
+}
+@utility phase-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background: #F3F0EB;
+  border: 1px solid #E8E2DA;
+  color: #4A4540;
+  font-weight: 600;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  padding: 4px 12px;
+}

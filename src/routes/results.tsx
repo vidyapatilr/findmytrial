@@ -1,3 +1,4 @@
+import { StatusLabel, PhaseLabel } from "@/components/TrialLabels";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { suggestConditions } from "@/lib/conditions";
@@ -123,7 +124,7 @@ function ResultsPage() {
         <>
           <div className="mt-4 flex flex-wrap gap-2">
             {counts.map(([k, n]) => (
-              <span key={k} className="rounded-full bg-muted px-3 py-[6px] text-[0.85rem] text-muted-foreground">{k} ({n})</span>
+              <PhaseLabel key={k}>{k} ({n})</PhaseLabel>
             ))}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-[0.9rem]">
@@ -138,15 +139,11 @@ function ResultsPage() {
           <ul className="mt-4 grid gap-4 min-[900px]:grid-cols-2">
             {visible.map((t) => (
               <li key={t.id} className="flex h-full flex-col rounded-[14px] border border-border bg-card p-5">
-                <div className="flex flex-wrap gap-2">
-                  {t.status === "NOT_YET_RECRUITING" ? (
-                    <span className="rounded-full bg-tag px-3 py-1 text-[0.8rem] font-medium text-tag-foreground">Opening soon</span>
-                  ) : (
-                    <span className="rounded-full bg-primary px-3 py-1 text-[0.8rem] font-medium text-primary-foreground">Accepting participants</span>
-                  )}
-                  <span className="rounded-full bg-tag px-3 py-1 text-[0.8rem] font-medium text-tag-foreground">{t.phase}</span>
+                <div className="flex flex-wrap items-center gap-x-[10px] gap-y-2">
+                  <StatusLabel status={t.status} />
+                  <PhaseLabel>{t.phase}</PhaseLabel>
                   {showBadge && ageFits(t, params!.age!) && genderFits(t, params!.gender!) && (
-                    <span className="rounded-full bg-primary px-3 py-1 text-[0.8rem] font-medium text-primary-foreground">✓ Matches your profile</span>
+                    <span className="text-[0.85rem] font-semibold text-green-text">✓ Matches your profile</span>
                   )}
                 </div>
                 <h2 className="mt-3 line-clamp-3 text-[1rem] font-semibold leading-[1.4]">{t.title}</h2>

@@ -1,3 +1,4 @@
+import { PhaseLabel } from "@/components/TrialLabels";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -48,7 +49,7 @@ function SavedPage() {
           {rows.map((r) => (
             <li key={r.id} className="flex h-full flex-col rounded-[14px] border border-border bg-card p-5">
               <div className="flex flex-wrap gap-2">
-                <span className="rounded-full bg-tag px-3 py-1 text-[0.8rem] font-medium text-tag-foreground">{r.phase || "N/A"}</span>
+                <PhaseLabel>{r.phase || "N/A"}</PhaseLabel>
               </div>
               <h2 className="mt-3 mb-4 line-clamp-3 text-[1rem] font-semibold leading-[1.4]">{r.trial_name}</h2>
               <div className="mt-auto flex items-center gap-4">
