@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { geocodeZip, isValidZip, loadSearch, saveSearch, searchTrials, type SearchParams } from "@/lib/trials";
+import { geocodeZip, isValidUSZip, isValidZip, loadSearch, saveSearch, searchTrials, type SearchParams } from "@/lib/trials";
 
 export const Route = createFileRoute("/search")({
   head: () => ({
@@ -54,6 +54,7 @@ function SearchPage() {
     const errs: FieldErrors = {};
     if (!cond.trim()) errs.cond = "Enter a condition to search for.";
     if (!isValidZip(zip.trim())) errs.zip = "Enter a 5 digit US zip code.";
+    else if (!isValidUSZip(zip.trim())) errs.zip = "That is not a valid US zip code. Please check it and try again.";
     const ageTrim = age.trim();
     if (ageTrim && (!/^\d+$/.test(ageTrim) || Number(ageTrim) < 0 || Number(ageTrim) > 120)) {
       errs.age = "Enter an age between 0 and 120.";
@@ -72,7 +73,7 @@ function SearchPage() {
     try {
       const loc = await geocodeZip(zip.trim());
       if (!loc) {
-        setErrors({ zip: "We could not find that zip code. Please check it and try again." });
+        setErrors({ zip: "That is not a valid US zip code. Please check it and try again." });
         zipRef.current?.focus();
         return;
       }
