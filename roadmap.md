@@ -33,6 +33,7 @@
 - [x] Better invalid zip: instant US 3-digit prefix range check in src/lib/trials.ts (00000/86700 caught with 0 lookups; 99999 caught by the lookup) + shared message "That is not a valid US zip code. Please check it and try again." for both the range check and the lookup miss; 12345 still searches fine
 - [x] Age range decided: keep 0–120 (0 covers babies; trials enforce their own minimum ages)
 - [x] Results: zero-results message "No recruiting trials found for [condition] within 50 miles of [zip]..." with a Back to search button; heading shows the city/state next to the zip (zip lookup moved to api.zippopotam.us — Nominatim mislabels some US zips)
+- [x] Landing story: headline now "A trial should be one search away."; paragraph replaced with Vidya's chosen 58-word version (care team was the only way they found a trial; "That's why FindMyTrial exists") — "medical terms", "diagnosis" and "doctor" dropped from it
 - [ ] Publish, then test magic-link sign-in (user prefers the link open in the current tab; the email client decides, so confirm the session shows up on the published site)
 
 

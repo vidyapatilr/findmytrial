@@ -39,7 +39,7 @@ function Landing() {
       <section className="bg-tag/40">
         <div className="mx-auto max-w-[720px] px-5 py-2">
           <blockquote className="font-display text-[1.5rem] italic leading-snug text-foreground text-balance">A trial should be one search away.</blockquote>
-          <p className="mt-2.5 text-[0.9rem] leading-[1.5] text-foreground">My best friend’s husband was diagnosed with cancer. There came a point where a clinical trial was their only hope, but finding one was incredibly hard. Every listing was full of medical terms no family could decode on their own. That experience never left me. FindMyTrial lets you type in a diagnosis, a location, and an age and shows you recruiting trials nearby, explained in plain English: what the study tests, who can join, and what to ask your doctor.</p>
+          <p className="mt-2.5 text-[0.9rem] leading-[1.5] text-foreground">When my best friend’s husband was diagnosed with cancer, a trial became their only hope. They found one only because their care team mentioned it — the listings online were full of words no family could make sense of. That’s why FindMyTrial exists. Give it a condition, a place, and an age, and it shows you recruiting trials nearby in plain English.</p>
 
         </div>
       </section>
