@@ -39,6 +39,7 @@
 - [x] Search "Type of condition": real condition names drop down as you type (NLM's free list of ~2,400 names, called straight from the browser), pickable by mouse or arrow keys; unrecognised words get a gentle teal nudge with clickable names on the first Find Trials click and the search runs on the second — a lookup hiccup never blocks a search
 - [x] Wider search on no results: when zero trials are found, "Try 100 miles" / "Try 250 miles around [zip]" buttons re-run the same search with a wider radius in place (search form unchanged); the empty message names the distance actually searched, and widened searches are cached separately
 - [x] Anywhere in the US on no results: when zero trials are found, an "Anywhere in the US" button re-runs the search with no distance limit (heading becomes "anywhere in the US", no distances on cards, Most recent sort, nationwide empty message); widened searches are cached separately
+- [x] Search form: Age and Gender labels are the same dark colour as the Zip code label (no longer light grey)
 - [ ] Publish, then test magic-link sign-in (user prefers the link open in the current tab; the email client decides, so confirm the session shows up on the published site)
 
 
