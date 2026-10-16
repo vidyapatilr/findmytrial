@@ -23,7 +23,7 @@ export function cleanContact(contact: TrialContact): TrialContact | null {
   if (!name && !phone && !email) return null;
   return {
     name: name ?? "Site contact",
-    role: contact.role?.trim() || undefined,
+    role: sentenceCase(contact.role),
     phone,
     phoneExt: phone ? contact.phoneExt?.trim() || undefined : undefined,
     email,
@@ -58,4 +58,9 @@ export function locationContactRows(
     }
     return { contacts: [], central: false, noContact: true };
   });
+}
+/** "PRINCIPAL_INVESTIGATOR" -> "Principal investigator". */
+export function sentenceCase(value?: string): string | undefined {
+  const v = value?.replace(/_/g, " ").trim().toLowerCase();
+  return v ? v.charAt(0).toUpperCase() + v.slice(1) : undefined;
 }

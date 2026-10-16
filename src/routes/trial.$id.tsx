@@ -267,32 +267,32 @@ function TrialPage() {
           <div className="grid grid-cols-1 items-start gap-y-4 min-[1000px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[1000px]:gap-x-6">
           <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-1`}><h2 className={h2}>In Plain English</h2>{body(sum?.testing, "Reading this trial for you...")}</section>
           <section className={`${card} min-w-0 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:col-start-2 min-[1000px]:row-start-1 min-[1000px]:row-span-7 min-[1000px]:max-h-[calc(100vh-48px)] min-[1000px]:overflow-y-auto`}>
-            <h2 className={h2}>Nearby Locations <span className="font-sans text-[0.85rem] text-muted-foreground">({trial.locations.length})</span></h2>
-            {usesCentralContact && <p className="mt-3 text-[0.8rem] text-muted-foreground">{CONTACT_FALLBACK_NOTE}</p>}
+            <h2 className={h2}>Nearby Locations <span className="font-sans text-[0.85rem] text-location-soft">({trial.locations.length})</span></h2>
+            {usesCentralContact && <p className="mt-3 text-[0.8rem] text-location-soft">{CONTACT_FALLBACK_NOTE}</p>}
             {trial.locations?.length ? (
               <ul className="mt-4 space-y-3">
                 {visibleLocations(trial.locations, locationsExpanded).map((l, i) => (
                   <li key={i} className="border-b border-border pb-3 last:border-0">
-                    <p className="text-[0.95rem] leading-[1.6]">
+                    <p className="text-[0.95rem] font-semibold leading-[1.6]">
                       {[l.city, l.state].filter(Boolean).join(", ") || "Location not listed"}
-                      {Number.isFinite(l.distance) && <span className="font-normal text-muted-deep"> · about {Math.round(l.distance)} mi</span>}
+                      {Number.isFinite(l.distance) && <span className="font-normal text-location-soft"> · about {Math.round(l.distance)} mi</span>}
                     </p>
-                    {l.facility && <p className="text-[0.85rem] text-muted-deep">{l.facility}</p>}
-                    {contactRows[i]?.central && <p className="mt-2 text-[0.8rem] text-muted-foreground">Study team contact for this trial</p>}
+                    {l.facility && <p className="text-[0.85rem] text-location-soft">{l.facility}</p>}
+                    {contactRows[i]?.central && <p className="mt-2 text-[0.8rem] font-semibold text-green-text">Study team contact for this trial</p>}
                     {contactRows[i]?.contacts.map((contact, contactIndex) => (
                       <div key={contactIndex} className="mt-2 space-y-1 text-[0.85rem]">
-                        <p>{contact.name}{contact.role && <span className="text-muted-foreground">, {contact.role}</span>}</p>
-                        {contact.phone && <a href={contactPhoneHref(contact)} className="flex items-center gap-2 text-green-text break-all"><Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{contactPhoneLabel(contact)}</a>}
-                        {contact.email && <a href={`mailto:${contact.email}`} className="flex items-center gap-2 text-green-text break-all"><Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{contact.email}</a>}
+                        <p><span className="font-semibold">{contact.name}</span>{contact.role && <span className="text-location-soft">, {contact.role}</span>}</p>
+                        {contact.phone && <a href={contactPhoneHref(contact)} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{contactPhoneLabel(contact)}</a>}
+                        {contact.email && <a href={`mailto:${contact.email}`} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{contact.email}</a>}
                       </div>
                     ))}
-                    {contactRows[i]?.noContact && <p className="mt-2 text-[0.85rem] text-muted-foreground">{NO_CONTACT}</p>}
+                    {contactRows[i]?.noContact && <p className="mt-2 text-[0.85rem] text-location-soft">{NO_CONTACT}</p>}
                   </li>
                 ))}
               </ul>
             ) : <p className="mt-3 text-muted-foreground">No locations listed.</p>}
-            {trial.locations.length > 5 && <Button variant="link" onClick={() => setLocationsExpanded((expanded) => !expanded)} aria-expanded={locationsExpanded} className="mt-3 h-auto whitespace-normal p-0 text-[0.85rem] font-semibold text-green-text">{locationsExpanded ? "Show fewer" : `Show all ${trial.locations.length} locations`}</Button>}
-            <p className="mt-3 text-[0.8rem] text-muted-foreground">{CONTACT_SOURCE_NOTE}</p>
+            {trial.locations.length > 5 && <Button variant="link" onClick={() => setLocationsExpanded((expanded) => !expanded)} aria-expanded={locationsExpanded} className="mt-3 h-auto whitespace-normal p-0 text-[0.85rem] font-bold text-green-text">{locationsExpanded ? "Show fewer" : `Show all ${trial.locations.length} locations`}</Button>}
+            <p className="mt-3 text-[0.8rem] text-location-soft">{CONTACT_SOURCE_NOTE}</p>
           </section>
 
           <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-2`}><h2 className={h2}>Who This Might Be For</h2>{body(sum?.for, "Loading...", "check")}</section>

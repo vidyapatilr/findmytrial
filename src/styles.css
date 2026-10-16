@@ -47,6 +47,7 @@
   --color-green-text-soft: var(--green-text-soft);
   --color-exclusion: var(--exclusion);
   --color-muted-deep: var(--muted-deep);
+  --color-location-soft: var(--location-soft);
   --color-muted-ink: var(--muted-ink);
 
   --color-accent-foreground: var(--accent-foreground);
@@ -98,6 +99,7 @@
   --green-text-soft: #3F6B52;
   --exclusion: oklch(0.5780286921 0.0830976389 32.5219986854);
   --muted-deep: #6B6560;
+  --location-soft: #4A4540;
   --muted-ink: #5A544F;
 
   --accent-foreground: #FFFFFF;
@@ -130,6 +132,7 @@
   --ink: #F5F2EC;
   --sage-deep: #9CC4AA;
   --muted-deep: #B5AEA8;
+  --location-soft: #CFC8C2;
   --muted-ink: #C9C3BD;
 
   --card: oklch(0.208 0.042 265.755);
