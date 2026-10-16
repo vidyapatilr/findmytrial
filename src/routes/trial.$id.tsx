@@ -305,7 +305,7 @@ function TrialPage() {
           <div className="mt-3 flex flex-wrap gap-2">
             <span className="rounded-full bg-tag px-3 py-1 text-[0.8rem] font-medium text-tag-foreground">{trial.phase}</span>
             <span className={`rounded-full px-3 py-1 text-[0.8rem] font-medium ${trial.status === "NOT_YET_RECRUITING" ? "bg-tag text-tag-foreground" : "bg-primary text-primary-foreground"}`}>
-              {trial.status === "NOT_YET_RECRUITING" ? "Not yet recruiting" : trial.status === "RECRUITING" || !trial.status ? "Recruiting" : trial.status.replace(/_/g, " ").toLowerCase()}
+              {trial.status === "NOT_YET_RECRUITING" ? "Opening soon" : "Accepting participants"}
             </span>
           </div>
           {trial.status === "NOT_YET_RECRUITING" && (
