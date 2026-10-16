@@ -128,7 +128,7 @@ export function SignInForm() {
       <p className="mt-2 text-muted-foreground">Create a free account with just your email. We'll send you a sign-in link — no password needed.</p>
       <form onSubmit={submit} className="mt-4 space-y-3">
         <input name="email" type="email" required placeholder="you@example.com" aria-label="Your email" className="w-full rounded-lg border border-border bg-background px-4 py-2" />
-        <button disabled={busy} className="w-full rounded-lg bg-accent px-5 py-3 font-medium text-accent-foreground disabled:opacity-50">{busy ? "Sending…" : "Send sign-in link"}</button>
+        <button disabled={busy} className="w-full rounded-lg bg-accent px-5 py-3 font-medium text-accent-foreground hover:bg-primary-hover disabled:opacity-50">{busy ? "Sending…" : "Send sign-in link"}</button>
       </form>
       {err && <p className="mt-2 text-destructive" role="alert">We couldn't send the link. Please try again.</p>}
     </>

@@ -171,7 +171,7 @@ function ResultsPage() {
                 <Link
                   to="/trial/$id"
                   params={{ id: t.id }}
-                  className="mt-auto inline-block self-start rounded-lg bg-accent px-4 py-2 text-[0.9rem] font-medium text-accent-foreground hover:opacity-90"
+                  className="mt-auto inline-block self-start rounded-lg bg-accent px-4 py-2 text-[0.9rem] font-medium text-accent-foreground hover:bg-primary-hover"
                 >
                   Learn More
                 </Link>

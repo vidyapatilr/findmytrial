@@ -52,7 +52,7 @@ function SavedPage() {
               </div>
               <h2 className="mt-3 mb-4 line-clamp-3 text-[1rem] font-semibold leading-[1.4]">{r.trial_name}</h2>
               <div className="mt-auto flex items-center gap-4">
-                <Link to="/trial/$id" params={{ id: r.nct_id }} className="inline-block rounded-lg bg-accent px-4 py-2 text-[0.9rem] font-medium text-accent-foreground hover:opacity-90">Learn More</Link>
+                <Link to="/trial/$id" params={{ id: r.nct_id }} className="inline-block rounded-lg bg-accent px-4 py-2 text-[0.9rem] font-medium text-accent-foreground hover:bg-primary-hover">Learn More</Link>
                 <button onClick={() => unsave(r.nct_id)} className="text-[0.9rem] text-muted-deep underline hover:text-foreground">Remove</button>
               </div>
             </li>
