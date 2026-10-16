@@ -49,6 +49,7 @@
   --color-muted-deep: var(--muted-deep);
   --color-location-soft: var(--location-soft);
   --color-muted-ink: var(--muted-ink);
+  --color-placeholder: var(--placeholder);
 
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -90,7 +91,7 @@
   --secondary: #4F7F63;
   --secondary-foreground: #FFFFFF;
   --muted: #F1ECE5;
-  --muted-foreground: #6B6560;
+  --muted-foreground: #4A4540;
   --accent: #4F7F63;
   --gold: #B8963E;
   --ink: #1A1A1A;
@@ -98,9 +99,10 @@
   --green-text: #2F5A43;
   --green-text-soft: #3F6B52;
   --exclusion: oklch(0.5780286921 0.0830976389 32.5219986854);
-  --muted-deep: #6B6560;
+  --muted-deep: #4A4540;
   --location-soft: #4A4540;
-  --muted-ink: #5A544F;
+  --muted-ink: #4A4540;
+  --placeholder: #6B6560;
 
   --accent-foreground: #FFFFFF;
   --tag: #EAF1EC;
@@ -134,6 +136,7 @@
   --muted-deep: #B5AEA8;
   --location-soft: #CFC8C2;
   --muted-ink: #C9C3BD;
+  --placeholder: #B5AEA8;
 
   --card: oklch(0.208 0.042 265.755);
   --card-foreground: oklch(0.984 0.003 247.858);
