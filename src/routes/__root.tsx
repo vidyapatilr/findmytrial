@@ -153,8 +153,9 @@ function RootComponent() {
               <span className="h-8 w-px bg-border" />
               <span className="leading-tight"><span className="block font-bold text-foreground">SheBuilds</span><span className="block text-[10px] tracking-[0.16em] text-gold">SEASON 04</span></span>
               <span className="hidden h-8 w-px bg-border sm:block" />
-              <span className="text-xs text-muted-foreground sm:ml-auto">Built by Women. Backed by Community. Shaping What's Next.</span>
-              <span className="text-xs font-medium text-foreground">Built by Vidya Patil</span>
+              <span className="text-[0.85rem] font-normal text-muted-foreground sm:ml-auto">Built by Women. Backed by Community. Shaping What's Next.</span>
+              {/* gap-x-5 (20px) + ml-1 (4px) = 24px between the tagline and the credit */}
+              <span className="ml-1 whitespace-nowrap text-[0.95rem]"><span className="font-medium text-muted-foreground">Built by</span>{" "}<span className="font-bold text-green-text">Vidya Patil</span></span>
             </div>
           )}
           <div className={`${pathname === "/" ? "mx-auto max-w-6xl border-t border-border px-5 py-[14px]" : "mx-auto max-w-3xl px-4 py-3"} space-y-0.5 text-[13px] text-muted-foreground`}>
