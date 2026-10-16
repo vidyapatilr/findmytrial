@@ -205,15 +205,15 @@ function TrialPage() {
     para(sum?.for);
     heading("Who Cannot Join");
     para(sum?.cannot);
-    heading("Questions to Ask Your Care Team");
     if (sum?.note) {
       // keep the disclaimer on the same page as the last section
       doc.setFontSize(11);
       const qLines = toRenderLines(sum.questions ?? "").reduce((n, r) => n + (doc.splitTextToSize(r.text, W - 2 * M - 14) as string[]).length, 0);
       doc.setFontSize(9);
       const nLines = (doc.splitTextToSize(noDash(sum.note), W - 2 * M) as string[]).length;
-      if (y + qLines * LH + nLines * 12 + 40 > H - M && qLines * LH < H / 2) { doc.addPage(); y = M; }
+      if (y + 20 + 19 + qLines * LH + qLines * 3 + nLines * 12 + 10 > H - M && qLines * LH < H / 2) { doc.addPage(); y = M - 20; }
     }
+    heading("Questions to Ask Your Care Team");
     para(sum?.questions);
     if (sum?.note) {
       y += 6;
@@ -250,7 +250,7 @@ function TrialPage() {
     const pdfLocations = trial.locations.slice(0, PDF_LOCATION_LIMIT);
     pdfLocations.forEach((location, index) => {
       const row = contactRows[index];
-      const need = 26 + (location.facility ? 12 : 0) + (row?.contacts.length ?? 0) * 36;
+      const need = 22 + (location.facility ? 12 : 0) + (row?.contacts ?? []).reduce((n, c) => n + 12 + (c.phone ? 12 : 0) + (c.email ? 12 : 0), 0);
       if (index > 0) {
         if (y + need > H - M) { doc.addPage(); y = M; }
         doc.setDrawColor(232, 226, 218);
