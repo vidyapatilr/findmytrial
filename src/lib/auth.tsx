@@ -101,11 +101,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Sign-in uses the standard email link from the free Lovable sender. A 6-digit
+// code in the email needs a verified sender domain, which this project doesn't
+// have — so no code entry here. When the person completes sign-in in the tab
+// the email link opens, the session syncs across tabs and the SIGNED_IN event
+// above closes this dialog and auto-saves any pending trial.
 export function SignInForm() {
-  const [step, setStep] = useState<"email" | "code">("email");
+  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [email, setEmail] = useState("");
 
   async function submitEmail(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -113,63 +117,29 @@ export function SignInForm() {
     try {
       const addr = new FormData(e.currentTarget).get("email") as string;
       await sendMagicLink(addr, "/saved");
-      setEmail(addr);
-      setStep("code");
+      setSent(true);
     } catch {
-      setErr("We couldn't send the code. Please try again.");
+      setErr("We couldn't send the sign-in link. Please try again.");
     } finally {
       setBusy(false);
     }
   }
 
-  async function submitCode(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setBusy(true); setErr("");
-    try {
-      const token = (new FormData(e.currentTarget).get("code") as string).replace(/\D/g, "");
-      const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
-      if (error) throw error;
-    } catch {
-      setErr("That code didn't work. Please check it and try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (step === "code") {
+  if (sent) {
     return (
-      <div className="mt-3 space-y-2">
-        <p className="text-primary">Check your email for your 6-digit code, then enter it below — you can stay right on this page.</p>
-        <form onSubmit={submitCode} className="mt-4 space-y-3">
-          <input
-            name="code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9]{6}"
-            maxLength={6}
-            required
-            placeholder="000000"
-            aria-label="6-digit sign-in code"
-            className="w-full rounded-lg border border-border bg-background px-4 py-2 text-center text-[1.3rem] tracking-[0.4em]"
-          />
-          <button
-            disabled={busy}
-            className="btn-solid w-full rounded-lg px-5 py-3"
-          >
-            {busy ? "Checking…" : "Sign in"}
-          </button>
-        </form>
-        {err && <p className="mt-2 text-destructive" role="alert">{err}</p>}
-        <button type="button" onClick={() => { setStep("email"); setErr(""); }} className="text-[0.9rem] text-green-text underline">Wrong email? Use a different one.</button>
+      <div className="mt-3 space-y-3">
+        <p className="text-primary">Check your email for a sign-in link. Open it in this browser and you're signed in.</p>
+        <p className="text-[0.9rem] text-muted-foreground">You can leave this page open — it will update on its own once you've signed in, and this trial will be saved automatically.</p>
+        <button type="button" onClick={() => { setSent(false); setErr(""); }} className="text-[0.9rem] text-green-text underline">Wrong email? Use a different one.</button>
       </div>
     );
   }
   return (
     <>
-      <p className="mt-2 text-muted-foreground">Create a free account with just your email. We'll send you a 6-digit code — no password needed.</p>
+      <p className="mt-2 text-muted-foreground">Create a free account with just your email. We'll send you a sign-in link — no password needed.</p>
       <form onSubmit={submitEmail} className="mt-4 space-y-3">
         <input name="email" type="email" required placeholder="you@example.com" aria-label="Your email" className="w-full rounded-lg border border-border bg-background px-4 py-2" />
-        <button disabled={busy} className="btn-solid w-full rounded-lg px-5 py-3">{busy ? "Sending…" : "Send code"}</button>
+        <button disabled={busy} className="btn-solid w-full rounded-lg px-5 py-3">{busy ? "Sending…" : "Send sign-in link"}</button>
       </form>
       {err && <p className="mt-2 text-destructive" role="alert">{err}</p>}
     </>
