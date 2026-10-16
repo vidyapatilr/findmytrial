@@ -45,6 +45,7 @@
   --color-sage-deep: var(--sage-deep);
   --color-green-text: var(--green-text);
   --color-green-text-soft: var(--green-text-soft);
+  --color-exclusion: var(--exclusion);
   --color-muted-deep: var(--muted-deep);
   --color-muted-ink: var(--muted-ink);
 
@@ -95,6 +96,7 @@
   --sage-deep: #4F7F63;
   --green-text: #2F5A43;
   --green-text-soft: #3F6B52;
+  --exclusion: oklch(0.5780286921 0.0830976389 32.5219986854);
   --muted-deep: #6B6560;
   --muted-ink: #5A544F;
 
@@ -122,6 +124,7 @@
 }
 
 .dark {
+  --exclusion: oklch(0.76 0.082 33.3);
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
   --ink: #F5F2EC;

@@ -1,4 +1,5 @@
 # FindMyTrial roadmap
+- [x] Trial-only redesign: columns, list icons, five nearest locations and expansion, equal action buttons (11 tests passed; loaded trial verified at desktop and 930px; existing narrow-screen nav overflow left unchanged as requested)
 - [x] Trial detail: site contacts, single central fallback, cleanup, tap-to-call/email and PDF location details (contact tests, real trial links and downloaded PDF verified)
 - [ ] Contact details in Email to myself: blocked because app email sending is unavailable without a verified owned sender domain; existing Resend credential stays unchanged
 - [x] Search form (Screen 1) + results (Screen 2)

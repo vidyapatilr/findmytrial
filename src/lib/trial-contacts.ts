@@ -10,6 +10,10 @@ export const CONTACT_FALLBACK_NOTE = "Some sites do not list their own contact. 
 export const CONTACT_SOURCE_NOTE = "Contact details come from ClinicalTrials.gov and are provided by the study team. Confirm with your care team before reaching out.";
 export const NO_CONTACT = "No contact listed. Ask your care team to contact the study team.";
 
+export function visibleLocations<T>(locations: T[], expanded: boolean): T[] {
+  return expanded ? locations : locations.slice(0, 5);
+}
+
 export function cleanContact(contact: TrialContact): TrialContact | null {
   const rawName = contact.name?.trim();
   const name = rawName && !/^site\s*\d+$/i.test(rawName) ? rawName : undefined;
