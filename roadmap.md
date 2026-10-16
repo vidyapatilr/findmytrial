@@ -44,6 +44,7 @@
 - [x] /whats-next type scale brought in line with the other pages: heading 2rem → 1.6rem (same as the Search page title), subheading 0.95rem, stop titles 1.25rem → 1rem/600, descriptions 1.05rem → 0.9rem/1.5, closing line 1.5rem → 1.3rem — layout, badges, connectors and spacing untouched
 - [x] Published at plain-speak-trials.lovable.app
 - [x] Sign-in tested on the published site: the link request returns 200 with redirect_to https://plain-speak-trials.lovable.app/saved, the "Check your email" state shows, and signed in the nav shows Saved Trials + Sign out, /saved lists trials with Learn More + Remove, the detail page shows ✓ Saved, and a pending save auto-saves (test row removed afterwards)
+- [x] Sign out now leaves the page you were on and lands on the Welcome page (history replace, so Back can't return to the signed-in page); cached saved-trial data is cleared at the same time
 
 
 
