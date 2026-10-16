@@ -38,8 +38,8 @@ describe("Trial contacts", () => {
     expect(rows[1]?.noContact).toBe(false);
     expect(studyTeamContact([{ name: "Central team" }])?.name).toBe("Central team");
   });
-  it("PDF note names 15 nearest of the total", () => {
-    expect(pdfLocationNote(40, "NCT1")).toBe("Showing the 15 nearest of 40 locations. See the full list at clinicaltrials.gov/study/NCT1.");
+  it("PDF note names 5 nearest of the total", () => {
+    expect(pdfLocationNote(40, "NCT1")).toBe("Showing the 5 nearest of 40 locations. See the full list at clinicaltrials.gov/study/NCT1.");
   });
   it("marks sites with neither usable site nor central details as missing", () => {
     expect(locationContactRows([{ contacts: [{ name: "Site 0366", phone: "000-000-0000" }] }])[0]?.noContact).toBe(true);

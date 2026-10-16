@@ -58,7 +58,7 @@ export function locationContactRows(
 }
 
 /** PDF lists only the nearest sites. */
-export const PDF_LOCATION_LIMIT = 15;
+export const PDF_LOCATION_LIMIT = 5;
 export function pdfLocationNote(total: number, id: string) {
   return `Showing the ${Math.min(total, PDF_LOCATION_LIMIT)} nearest of ${total} locations. See the full list at clinicaltrials.gov/study/${id}.`;
 }
