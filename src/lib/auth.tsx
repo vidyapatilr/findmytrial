@@ -119,16 +119,6 @@ export function SignInForm() {
     finally { setBusy(false); }
   }
 
-  async function verify(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setBusy(true); setErr(false);
-    try {
-      const token = (new FormData(e.currentTarget).get("code") as string).trim();
-      const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
-      if (error) throw error;
-    } catch { setErr(true); }
-    finally { setBusy(false); }
-  }
 
   if (sent) {
     return (
