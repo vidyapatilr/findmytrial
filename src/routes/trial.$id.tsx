@@ -290,7 +290,7 @@ function TrialPage() {
                   </li>
                 ))}
               </ul>
-            ) : <p className="mt-3 text-muted-foreground">No locations listed.</p>}
+            ) : <p className="mt-3 text-location-soft">No locations listed.</p>}
             {trial.locations.length > 5 && <Button variant="link" onClick={() => setLocationsExpanded((expanded) => !expanded)} aria-expanded={locationsExpanded} className="mt-3 h-auto whitespace-normal p-0 text-[0.85rem] font-bold text-green-text">{locationsExpanded ? "Show fewer" : `Show all ${trial.locations.length} locations`}</Button>}
             <p className="mt-3 text-[0.8rem] text-location-soft">{CONTACT_SOURCE_NOTE}</p>
           </section>
