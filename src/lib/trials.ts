@@ -41,6 +41,27 @@ export function isValidZip(zip: string) {
   return /^[0-9]{5}$/.test(zip);
 }
 
+// Real US 3-digit ZIP prefix ranges (USPS area numbering). Pure client-side
+// check so obviously invalid zips (00000, 99999, unassigned ranges) fail
+// instantly without a network lookup; the zip lookup stays the final authority.
+const ZIP_PREFIX_RANGES: Array<[number, number]> = [
+  [5, 9], [10, 27], [28, 29], [30, 38], [39, 49], [50, 59], [60, 69], [70, 89],
+  [100, 149], [150, 196], [197, 199], [200, 205], [206, 219], [220, 246],
+  [247, 268], [270, 289], [290, 299], [300, 319], [320, 349], [350, 369],
+  [370, 385], [386, 397], [400, 427], [430, 459], [460, 479], [480, 499],
+  [500, 528], [530, 549], [550, 567], [570, 577], [580, 588], [590, 599],
+  [600, 629], [630, 658], [660, 679], [680, 693], [700, 708], [710, 728],
+  [729, 731], [733, 733], [734, 799], [800, 816], [820, 831], [832, 838],
+  [840, 847], [850, 865], [870, 884], [885, 885], [889, 898], [900, 961],
+  [967, 968], [970, 979], [980, 994], [995, 999],
+];
+
+export function isValidUSZip(zip: string) {
+  if (!isValidZip(zip)) return false;
+  const prefix = Number(zip.slice(0, 3));
+  return ZIP_PREFIX_RANGES.some(([from, to]) => prefix >= from && prefix <= to);
+}
+
 function parseAge(s?: string): number | undefined {
   if (!s) return undefined;
   const m = s.match(/(\d+(?:\.\d+)?)\s*(year|month|week|day)/i);
