@@ -82,7 +82,7 @@ export function locationContactRows(
   const hasCentral = studyTeamContact(centralContacts) !== null;
   return locations.map((location) => {
     const raw = location.contacts ?? [{ name: location.contactName, phone: location.contactPhone }];
-    const contacts = raw.map(cleanContact).filter((contact): contact is TrialContact => contact !== null);
+    const contacts = raw.map(displayContact).filter((contact): contact is ContactDisplay => contact !== null);
     return { contacts, noContact: !contacts.length && !hasCentral };
   });
 }
