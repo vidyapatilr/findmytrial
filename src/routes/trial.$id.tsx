@@ -210,7 +210,7 @@ function TrialPage() {
 
   return (
     <div className="space-y-4">
-      <Link to="/results" className="inline-block rounded-lg border border-accent px-4 py-2 text-[0.9rem] font-medium text-accent hover:bg-tag print:hidden">
+      <Link to="/results" className="inline-block rounded-lg border-[1.5px] border-accent px-4 py-2 text-[0.9rem] font-medium text-accent hover:bg-accent hover:text-accent-foreground print:hidden">
         ← Back to Results
       </Link>
       {error && <p className="rounded-lg border border-border bg-card p-4 text-destructive">{error}</p>}
