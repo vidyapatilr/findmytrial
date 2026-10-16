@@ -35,6 +35,7 @@
 - [x] Results: zero-results message "No recruiting trials found for [condition] within 50 miles of [zip]..." with a Back to search button; heading shows the city/state next to the zip (zip lookup moved to api.zippopotam.us — Nominatim mislabels some US zips)
 - [x] Landing story: headline now "A trial should be one search away."; paragraph replaced with Vidya's chosen 58-word version (care team was the only way they found a trial; "That's why FindMyTrial exists") — "medical terms", "diagnosis" and "doctor" dropped from it
 - [x] Landing story paragraph: swapped to Vidya's final wording — "mentioned it." now closes a sentence (the dash is gone), and "Give it a condition and a place, and an age if you like" replaces the older "condition, a place, and an age" phrasing
+- [x] Search page: the description line under the heading ("We search public listings on ClinicalTrials.gov…") is now dark #2D2D2D instead of muted grey, matching the heading
 - [ ] Publish, then test magic-link sign-in (user prefers the link open in the current tab; the email client decides, so confirm the session shows up on the published site)
 
 

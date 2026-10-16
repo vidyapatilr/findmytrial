@@ -97,7 +97,7 @@ function SearchPage() {
   return (
     <div className="mx-auto w-full max-w-[560px] px-6 py-10">
       <h1 className="font-display text-[1.6rem] font-normal leading-[1.25]">Find clinical trials near you in plain English</h1>
-      <p className="mt-3 text-[0.95rem] leading-[1.6] text-muted-deep">
+      <p className="mt-3 text-[0.95rem] leading-[1.6] text-foreground">
         We search public listings on ClinicalTrials.gov and show studies currently looking for volunteers.
       </p>
       <form onSubmit={submit} className="mt-6 space-y-5 rounded-[14px] border border-border bg-card p-6 text-[0.95rem]" noValidate>
