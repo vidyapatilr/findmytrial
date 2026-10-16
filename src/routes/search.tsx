@@ -253,7 +253,7 @@ function SearchPage() {
                       <button
                         type="button"
                         onClick={() => pick(name)}
-                        className="underline underline-offset-2 transition hover:text-foreground"
+                        className="text-green-text underline underline-offset-2 transition hover:text-foreground"
                       >
                         {name}
                       </button>

@@ -121,7 +121,7 @@ export function SignInForm() {
     return (
       <div className="mt-3 space-y-2" role="status">
         <p className="text-primary">Check your email for a sign in link. Open it on this device to finish saving.</p>
-        <button type="button" onClick={() => setSent(false)} className="text-[0.9rem] text-accent underline">Wrong email? Use a different one.</button>
+        <button type="button" onClick={() => setSent(false)} className="text-[0.9rem] text-green-text underline">Wrong email? Use a different one.</button>
       </div>
     );
   }
