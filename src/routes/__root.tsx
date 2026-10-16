@@ -9,6 +9,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
+import { Wordmark } from "@/components/Wordmark";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
@@ -95,7 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
     ],
   }),
   shellComponent: RootShell,
@@ -136,7 +137,9 @@ function RootComponent() {
       <div className="flex min-h-screen flex-col">
         <header className="border-b border-border bg-background">
           <div className="flex h-12 items-center justify-between px-4 sm:px-8">
-            <Link to="/" className="font-display text-[24px] font-bold leading-none text-ink transition-colors hover:text-accent">FindMyTrial</Link>
+            <Link to="/" aria-label="FindMyTrial" className="font-display text-[24px] font-bold leading-none text-ink transition-colors hover:text-accent">
+              <Wordmark />
+            </Link>
             <nav className="flex items-center gap-4 sm:gap-7">
               <Link to="/" className={navCls(welcomeActive)}>Welcome</Link>
               <Link to="/search" className={navCls(searchActive)}>Search</Link>
