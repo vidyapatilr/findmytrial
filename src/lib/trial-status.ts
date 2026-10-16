@@ -1,6 +1,6 @@
 export type StatusTone = "open" | "soon" | "other";
 /** Plain status label shared by pages and the PDF. */
-export function statusLabel(status?: string): { label: string; tone: StatusTone } {
+export function statusLabel(status?: string | undefined): { label: string; tone: StatusTone } {
   if (!status || status === "RECRUITING") return { label: "Accepting participants", tone: "open" };
   if (status === "NOT_YET_RECRUITING") return { label: "Opening soon", tone: "soon" };
   const t = status.replace(/_/g, " ").toLowerCase();

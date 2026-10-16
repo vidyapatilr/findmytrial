@@ -6,7 +6,7 @@ const TONES = {
   other: { dot: "bg-status-other-dot", text: "text-status-other" },
 } as const;
 
-export function StatusLabel({ status }: { status?: string }) {
+export function StatusLabel({ status }: { status?: string | undefined }) {
   const { label, tone } = statusLabel(status);
   return (
     <span className={`inline-flex items-center gap-[7px] font-sans text-[0.85rem] font-semibold ${TONES[tone].text}`}>
