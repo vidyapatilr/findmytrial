@@ -1,3 +1,5 @@
+import type { TrialContact } from "@/lib/trial-contacts";
+
 export type SearchParams = {
   cond: string;
   zip: string;
@@ -27,6 +29,7 @@ export type Trial = {
   summary?: string | undefined;
   eligibility?: string | undefined;
   locations: TrialLocation[];
+  centralContacts?: TrialContact[];
 };
 
 export type TrialLocation = {
@@ -35,11 +38,12 @@ export type TrialLocation = {
   state?: string | undefined;
   contactName?: string | undefined;
   contactPhone?: string | undefined;
+  contacts?: TrialContact[];
   distance: number;
 };
 
 const FIELDS =
-  "NCTId,BriefTitle,OverallStatus,BriefSummary,EligibilityCriteria,MinimumAge,MaximumAge,Sex,LocationFacility,LocationCity,LocationState,LocationZip,LocationContactName,LocationContactPhone,LocationContactRole,LocationGeoPoint,Phase,StudyType,StartDate";
+  "NCTId,BriefTitle,OverallStatus,BriefSummary,EligibilityCriteria,MinimumAge,MaximumAge,Sex,ContactsLocationsModule,Phase,StudyType,StartDate";
 
 export function isValidZip(zip: string) {
   return /^[0-9]{5}$/.test(zip);
@@ -143,9 +147,9 @@ function mapStudy(s: any, lat?: number, lon?: number): Trial {
     const ps = s.protocolSection ?? {};
     const elig = ps.eligibilityModule ?? {};
     const phases: string[] = ps.designModule?.phases ?? [];
-    const known = phases.filter((x) => PHASE_LABEL[x]);
-    const phase = known.length ? known.map((x) => PHASE_LABEL[x]![0]).join(" / ") : "N/A";
-    const rank = known.length ? Math.min(...known.map((x) => PHASE_LABEL[x]![1])) : 99;
+    const known = phases.map((x) => PHASE_LABEL[x]).filter((x): x is [string, number] => x !== undefined);
+    const phase = known.length ? known.map((x) => x[0]).join(" / ") : "N/A";
+    const rank = known.length ? Math.min(...known.map((x) => x[1])) : 99;
     const group = known.length ? `Phase ${Math.max(1, rank)}` : "Other";
     let best: { city?: string | undefined; state?: string | undefined; distance: number } = { distance: Infinity };
     const locations: TrialLocation[] = [];
@@ -153,7 +157,7 @@ function mapStudy(s: any, lat?: number, lon?: number): Trial {
       const g = l.geoPoint;
       const d = g && lat !== undefined && lon !== undefined ? haversine(lat, lon, g.lat, g.lon) : Infinity;
       const c = (l.contacts ?? [])[0] ?? {};
-      locations.push({ facility: l.facility, city: l.city, state: l.state, contactName: c.name, contactPhone: c.phone, distance: d });
+      locations.push({ facility: l.facility, city: l.city, state: l.state, contactName: c.name, contactPhone: c.phone, contacts: l.contacts ?? [], distance: d });
       if (d < best.distance || best.city === undefined) best = { city: l.city, state: l.state, distance: d };
     }
     return {
@@ -173,6 +177,7 @@ function mapStudy(s: any, lat?: number, lon?: number): Trial {
       summary: ps.descriptionModule?.briefSummary,
       eligibility: elig.eligibilityCriteria,
       locations: locations.sort((a, b) => a.distance - b.distance),
+      centralContacts: ps.contactsLocationsModule?.centralContacts ?? [],
     };
   }
 }

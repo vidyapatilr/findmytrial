@@ -1,0 +1,57 @@
+export type TrialContact = {
+  name?: string | undefined;
+  role?: string | undefined;
+  phone?: string | undefined;
+  phoneExt?: string | undefined;
+  email?: string | undefined;
+};
+
+export const CONTACT_FALLBACK_NOTE = "Some sites do not list their own contact. The study team contact applies to all of them.";
+export const CONTACT_SOURCE_NOTE = "Contact details come from ClinicalTrials.gov and are provided by the study team. Confirm with your care team before reaching out.";
+export const NO_CONTACT = "No contact listed. Ask your care team to contact the study team.";
+
+export function cleanContact(contact: TrialContact): TrialContact | null {
+  const rawName = contact.name?.trim();
+  const name = rawName && !/^site\s*\d+$/i.test(rawName) ? rawName : undefined;
+  const digits = contact.phone?.replace(/\D/g, "") ?? "";
+  const phone = digits.length >= 10 && !/^(\d)\1+$/.test(digits) ? contact.phone?.trim() : undefined;
+  const email = contact.email?.trim().includes("@") ? contact.email.trim() : undefined;
+  if (!name && !phone && !email) return null;
+  return {
+    name: name ?? "Site contact",
+    role: contact.role?.trim() || undefined,
+    phone,
+    phoneExt: phone ? contact.phoneExt?.trim() || undefined : undefined,
+    email,
+  };
+}
+
+export function contactPhoneLabel(contact: TrialContact) {
+  return `${contact.phone ?? ""}${contact.phoneExt ? ` ext. ${contact.phoneExt}` : ""}`;
+}
+
+export function contactPhoneHref(contact: TrialContact) {
+  const digits = contact.phone?.replace(/\D/g, "") ?? "";
+  const extension = contact.phoneExt?.replace(/\D/g, "");
+  return `tel:${contact.phone?.trim().startsWith("+") ? "+" : ""}${digits}${extension ? `;ext=${extension}` : ""}`;
+}
+
+// Share cleanup and central-contact placement between the page and exports.
+export function locationContactRows(
+  locations: Array<{ contacts?: TrialContact[]; contactName?: string | undefined; contactPhone?: string | undefined }>,
+  centralContacts: TrialContact[] = [],
+) {
+  const central = centralContacts[0] ? cleanContact(centralContacts[0]) : null;
+  let centralShown = false;
+  return locations.map((location) => {
+    const raw = location.contacts ?? [{ name: location.contactName, phone: location.contactPhone }];
+    const contacts = raw.map(cleanContact).filter((contact): contact is TrialContact => contact !== null);
+    if (contacts.length) return { contacts, central: false, noContact: false };
+    if (central) {
+      if (centralShown) return { contacts: [], central: false, noContact: false };
+      centralShown = true;
+      return { contacts: [central], central: true, noContact: false };
+    }
+    return { contacts: [], central: false, noContact: true };
+  });
+}
