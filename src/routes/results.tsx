@@ -8,7 +8,7 @@ export const Route = createFileRoute("/results")({
   head: () => ({
     meta: [
       { title: "Trial results — FindMyTrial" },
-      { name: "description", content: "Recruiting clinical trials near you, sorted by distance, phase, or start date." },
+      { name: "description", content: "Clinical trials near you, sorted by distance, phase, or start date." },
       { property: "og:title", content: "Trial results — FindMyTrial" },
       { property: "og:description", content: "Recruiting clinical trials near you, sorted by distance, phase, or start date." },
       { property: "og:type", content: "website" },
