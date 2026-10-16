@@ -136,7 +136,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="flex min-h-screen flex-col">
         <header className="border-b border-border bg-background">
-          <div className="flex h-12 items-center justify-between px-4 sm:px-8">
+          <div className="flex h-12 items-center justify-between px-4 pt-[5px] sm:px-8">
             <Link to="/" aria-label="FindMyTrial" className="font-display text-[24px] font-bold leading-none text-ink transition-colors hover:text-accent">
               <Wordmark />
             </Link>
