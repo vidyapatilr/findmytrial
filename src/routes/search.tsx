@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { lookupConditions, recogniseCondition, suggestConditions } from "@/lib/conditions";
 import { geocodeZip, isValidUSZip, isValidZip, loadSearch, saveSearch, searchTrials, type SearchParams } from "@/lib/trials";
 
 export const Route = createFileRoute("/search")({
@@ -20,6 +21,11 @@ const input =
   "h-11 w-full rounded-lg border border-border bg-card px-4 text-[0.95rem] text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-ring/30";
 const inputInvalid = "border-[#B04A3F]!";
 const errMsg = "mt-2 text-[0.85rem] text-[#B04A3F]";
+const warnMsg = "mt-2 text-[0.85rem] leading-[1.5] text-accent";
+const listBox =
+  "absolute left-0 right-0 top-full z-20 mt-1 max-h-56 overflow-auto rounded-[14px] border border-border bg-card py-1 shadow-lg";
+const listRow = "block w-full cursor-pointer px-4 py-2 text-left text-[0.9rem] leading-snug text-foreground";
+const listRowActive = "bg-tag";
 
 type FieldErrors = { cond?: string; zip?: string; age?: string; submit?: string };
 
@@ -31,9 +37,19 @@ function SearchPage() {
   const [gender, setGender] = useState("Any");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  // null = no nudge shown yet; an array = names to offer (possibly empty).
+  const [condWarn, setCondWarn] = useState<string[] | null>(null);
   const condRef = useRef<HTMLInputElement>(null);
   const zipRef = useRef<HTMLInputElement>(null);
   const ageRef = useRef<HTMLInputElement>(null);
+  // Only suggest once the person is actually typing — a restored search should
+  // not pop a list open on arrival.
+  const typingRef = useRef(false);
+  const pickedRef = useRef(false);
+  const pickedTextRef = useRef<string | null>(null);
 
   useEffect(() => {
     const s = loadSearch();
@@ -44,11 +60,75 @@ function SearchPage() {
     setGender(s.gender ?? "Any");
   }, []);
 
+  useEffect(() => {
+    if (pickedRef.current) {
+      pickedRef.current = false;
+      setSuggestions([]);
+      setOpen(false);
+      setActive(-1);
+      return;
+    }
+    const q = cond.trim();
+    if (!typingRef.current || q.length < 2) {
+      setSuggestions([]);
+      setOpen(false);
+      setActive(-1);
+      return;
+    }
+    const ac = new AbortController();
+    const timer = setTimeout(() => {
+      lookupConditions(q, 6, ac.signal).then((names) => {
+        setSuggestions(names);
+        setOpen(names.length > 0);
+        setActive(-1);
+      });
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      ac.abort();
+    };
+  }, [cond]);
+
   function clearError(key: keyof FieldErrors) {
     if (errors[key]) setErrors((s) => ({ ...s, [key]: undefined }));
   }
 
-  function submit(e: FormEvent) {
+  function pick(name: string) {
+    pickedRef.current = true;
+    pickedTextRef.current = name;
+    typingRef.current = true;
+    setCond(name);
+    setSuggestions([]);
+    setOpen(false);
+    setActive(-1);
+    setCondWarn(null);
+    clearError("cond");
+    clearError("submit");
+    condRef.current?.focus();
+  }
+
+  function onCondKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    typingRef.current = true;
+    if (!open || !suggestions.length) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActive((i) => (i + 1) % suggestions.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((i) => (i <= 0 ? suggestions.length - 1 : i - 1));
+    } else if (e.key === "Enter") {
+      if (active >= 0) {
+        e.preventDefault();
+        pick(suggestions[active] as string);
+      }
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      setOpen(false);
+      setActive(-1);
+    }
+  }
+
+  async function submit(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
     const errs: FieldErrors = {};
@@ -65,6 +145,24 @@ function SearchPage() {
       first.current?.focus();
       return;
     }
+
+    // A gentle nudge, never a wall: the first click asks whether the words name a
+    // condition, and a second click searches whatever they typed.
+    if (condWarn === null && pickedTextRef.current !== cond.trim()) {
+      setBusy(true);
+      try {
+        if ((await recogniseCondition(cond.trim())) === "no") {
+          setCondWarn(await suggestConditions(cond.trim(), 3));
+          condRef.current?.focus();
+          return;
+        }
+      } catch {
+        // A lookup hiccup must never block a search.
+      } finally {
+        setBusy(false);
+      }
+    }
+
     runSearch();
   }
 
@@ -101,17 +199,72 @@ function SearchPage() {
         We search public listings on ClinicalTrials.gov and show studies currently looking for volunteers.
       </p>
       <form onSubmit={submit} className="mt-6 space-y-5 rounded-[14px] border border-border bg-card p-6 text-[0.95rem]" noValidate>
-        <div>
+        <div className="relative">
           <label htmlFor="cond" className="mb-2 block text-[0.9rem] font-medium">Type of condition</label>
           <input
             id="cond"
             ref={condRef}
+            role="combobox"
+            aria-expanded={open}
+            aria-controls="cond-suggestions"
+            aria-autocomplete="list"
+            aria-activedescendant={active >= 0 ? `cond-suggestion-${active}` : undefined}
+            autoComplete="off"
             className={errors.cond ? `${input} ${inputInvalid}` : input}
             placeholder="e.g. lung cancer, ALS, Parkinson's"
             value={cond}
-            onChange={(e) => { setCond(e.target.value); clearError("cond"); clearError("submit"); }}
+            onChange={(e) => { typingRef.current = true; pickedTextRef.current = null; setCond(e.target.value); clearError("cond"); clearError("submit"); setCondWarn(null); }}
+            onKeyDown={onCondKeyDown}
+            onBlur={() => { setOpen(false); setActive(-1); }}
           />
+          {open && suggestions.length > 0 && (
+            <ul
+              id="cond-suggestions"
+              role="listbox"
+              aria-label="Condition names"
+              className={listBox}
+              onMouseDown={(e) => e.preventDefault()}
+            >
+              {suggestions.map((s, i) => (
+                <li
+                  key={s}
+                  id={`cond-suggestion-${i}`}
+                  role="option"
+                  aria-selected={i === active}
+                  className={`${listRow} ${i === active ? listRowActive : ""}`}
+                  onMouseEnter={() => setActive(i)}
+                  onClick={() => pick(s)}
+                >
+                  {s}
+                </li>
+              ))}
+            </ul>
+          )}
           {errors.cond && <p className={errMsg}>{errors.cond}</p>}
+          {condWarn !== null && !errors.cond && (
+            <p className={warnMsg}>
+              We didn’t recognise that as a condition.{" "}
+              {condWarn.length > 0 ? (
+                <>
+                  Try one of these:{" "}
+                  {condWarn.map((name, i) => (
+                    <span key={name}>
+                      {i > 0 && " · "}
+                      <button
+                        type="button"
+                        onClick={() => pick(name)}
+                        className="underline underline-offset-2 transition hover:text-foreground"
+                      >
+                        {name}
+                      </button>
+                    </span>
+                  ))}
+                </>
+              ) : (
+                <>Try a name like “lung cancer” or “Parkinson’s”.</>
+              )}
+            </p>
+          )}
         </div>
         <div>
           <label htmlFor="zip" className="mb-2 block text-[0.9rem] font-medium">Zip code</label>
