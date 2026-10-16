@@ -51,39 +51,37 @@ export const Route = createFileRoute("/api/public/summary/$id")({
         let buf = "";
         let full = "";
         const stream = new ReadableStream<Uint8Array>({
-          async pull(controller) {
-           // Keep reading until we pass on some text, or the stream stalls.
-           for (;;) {
-            const { done, value } = await reader.read();
-            if (done) {
+          async start(controller) {
+            try {
+              for (;;) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                buf += decoder.decode(value, { stream: true });
+                const lines = buf.split("\n");
+                buf = lines.pop() ?? "";
+                for (const line of lines) {
+                  const l = line.trim();
+                  if (!l.startsWith("data:")) continue;
+                  const payload = l.slice(5).trim();
+                  if (payload === "[DONE]") continue;
+                  try {
+                    const piece = JSON.parse(payload).choices?.[0]?.delta?.content;
+                    if (piece) {
+                      full += piece;
+                      controller.enqueue(encoder.encode(piece));
+                    }
+                  } catch {
+                    /* keep-alive comments */
+                  }
+                }
+              }
               if (full.trim().length > 200) {
                 await supabaseAdmin.from("trial_summaries").upsert({ nct_id: id, summary: full });
               }
               controller.close();
-              return;
+            } catch (err) {
+              controller.error(err);
             }
-            let sent = false;
-            buf += decoder.decode(value, { stream: true });
-            const lines = buf.split("\n");
-            buf = lines.pop() ?? "";
-            for (const line of lines) {
-              const l = line.trim();
-              if (!l.startsWith("data:")) continue;
-              const payload = l.slice(5).trim();
-              if (payload === "[DONE]") continue;
-              try {
-                const piece = JSON.parse(payload).choices?.[0]?.delta?.content;
-                if (piece) {
-                  full += piece;
-                  controller.enqueue(encoder.encode(piece));
-                  sent = true;
-                }
-              } catch {
-                /* keep-alive comments */
-              }
-            }
-            if (sent) return;
-           }
           },
           cancel() {
             reader.cancel();
