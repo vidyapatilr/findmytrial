@@ -8,9 +8,9 @@ export const Route = createFileRoute("/results")({
   head: () => ({
     meta: [
       { title: "Trial results — FindMyTrial" },
-      { name: "description", content: "Recruiting clinical trials near you, sorted by distance, phase, or start date." },
+      { name: "description", content: "Clinical trials near you, sorted by distance, phase, or start date." },
       { property: "og:title", content: "Trial results — FindMyTrial" },
-      { property: "og:description", content: "Recruiting clinical trials near you, sorted by distance, phase, or start date." },
+      { property: "og:description", content: "Clinical trials near you, sorted by distance, phase, or start date." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -83,7 +83,7 @@ function ResultsPage() {
           {params.place?.city ? ` (${params.place.city}${params.place.state ? `, ${params.place.state}` : ""})` : ""}
         </h1>
       )}
-      {params && !trials && !error && <div className="mt-4 flex flex-col items-center gap-4 text-muted-foreground" role="status"><div className="h-10 w-10 animate-spin rounded-full border-4 border-tag border-t-primary" /><p className="text-lg">Searching recruiting trials…</p></div>}
+      {params && !trials && !error && <div className="mt-4 flex flex-col items-center gap-4 text-muted-foreground" role="status"><div className="h-10 w-10 animate-spin rounded-full border-4 border-tag border-t-primary" /><p className="text-lg">Searching trials…</p></div>}
       {error && (
         <div className="mt-4 rounded-lg border border-border bg-card p-4">
           <p className="text-destructive">{error}</p>
@@ -92,7 +92,7 @@ function ResultsPage() {
       )}
       {trials && trials.length === 0 && (
         <div className="mt-4 rounded-2xl border border-border bg-card p-6">
-          <p className="text-lg">No recruiting trials found for {params?.cond} within 50 miles of {params?.zip}.</p>
+          <p className="text-lg">No trials found for {params?.cond} within 50 miles of {params?.zip}.</p>
           <p className="mt-2">Try a broader name, such as 'cancer' instead of a specific type, or check the spelling.</p>
           {tips.length > 0 && <p className="mt-2 text-[0.9rem] text-muted-foreground">Try: {tips.join(" · ")}</p>}
           <div className="mt-4 flex flex-wrap items-center gap-3">

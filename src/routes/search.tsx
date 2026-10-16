@@ -6,10 +6,10 @@ import { geocodeZip, isValidUSZip, isValidZip, loadSearch, saveSearch, searchTri
 export const Route = createFileRoute("/search")({
   head: () => ({
     meta: [
-      { title: "FindMyTrial — Find recruiting clinical trials near you" },
-      { name: "description", content: "Search publicly listed, recruiting clinical trials near your zip code, explained in plain English." },
-      { property: "og:title", content: "FindMyTrial — Find recruiting clinical trials near you" },
-      { property: "og:description", content: "Search publicly listed, recruiting clinical trials near your zip code, explained in plain English." },
+      { title: "FindMyTrial — Find clinical trials near you" },
+      { name: "description", content: "Search publicly listed clinical trials near your zip code, explained in plain English." },
+      { property: "og:title", content: "FindMyTrial — Find clinical trials near you" },
+      { property: "og:description", content: "Search publicly listed clinical trials near your zip code, explained in plain English." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
