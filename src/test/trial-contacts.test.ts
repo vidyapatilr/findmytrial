@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanContact, contactPhoneHref, locationContactRows, visibleLocations } from "@/lib/trial-contacts";
+import { cleanContact, contactPhoneHref, locationContactRows, visibleLocations, studyTeamContact, pdfLocationNote } from "@/lib/trial-contacts";
 
 describe("Trial contacts", () => {
   it("initially shows only the five nearest locations in their distance order", () => {
@@ -31,14 +31,15 @@ describe("Trial contacts", () => {
   it("shows all usable site contacts instead of central contacts", () => {
     const rows = locationContactRows([{ contacts: [{ name: "Jane Smith" }, { name: "Sam Jones" }] }], [{ name: "Central team" }]);
     expect(rows[0]?.contacts.map((contact) => contact.name)).toEqual(["Jane Smith", "Sam Jones"]);
-    expect(rows[0]?.central).toBe(false);
   });
-  it("uses the first central contact exactly once at the first site needing it", () => {
-    const rows = locationContactRows([{ contacts: [{ name: "Jane Smith" }] }, { contacts: [] }, { contacts: [] }], [{ name: "Central team" }, { name: "Other team" }]);
-    expect(rows.map((row) => row.central)).toEqual([false, true, false]);
-    expect(rows[1]?.contacts[0]?.name).toBe("Central team");
-    expect(rows[2]?.contacts).toEqual([]);
-    expect(rows[2]?.noContact).toBe(false);
+  it("never repeats the study team contact under sites", () => {
+    const rows = locationContactRows([{ contacts: [{ name: "Jane Smith" }] }, { contacts: [] }], [{ name: "Central team" }]);
+    expect(rows[1]?.contacts).toEqual([]);
+    expect(rows[1]?.noContact).toBe(false);
+    expect(studyTeamContact([{ name: "Central team" }])?.name).toBe("Central team");
+  });
+  it("PDF note names 15 nearest of the total", () => {
+    expect(pdfLocationNote(40, "NCT1")).toBe("Showing the 15 nearest of 40 locations. See the full list at clinicaltrials.gov/study/NCT1.");
   });
   it("marks sites with neither usable site nor central details as missing", () => {
     expect(locationContactRows([{ contacts: [{ name: "Site 0366", phone: "000-000-0000" }] }])[0]?.noContact).toBe(true);

@@ -40,25 +40,29 @@ export function contactPhoneHref(contact: TrialContact) {
   return `tel:${contact.phone?.trim().startsWith("+") ? "+" : ""}${digits}${extension ? `;ext=${extension}` : ""}`;
 }
 
-// Share cleanup and central-contact placement between the page and exports.
+// Study team contact is shown once above the list; each site shows only its own contact.
+export function studyTeamContact(centralContacts: TrialContact[] = []): TrialContact | null {
+  return centralContacts[0] ? cleanContact(centralContacts[0]) : null;
+}
+
 export function locationContactRows(
   locations: Array<{ contacts?: TrialContact[]; contactName?: string | undefined; contactPhone?: string | undefined }>,
   centralContacts: TrialContact[] = [],
 ) {
-  const central = centralContacts[0] ? cleanContact(centralContacts[0]) : null;
-  let centralShown = false;
+  const hasCentral = studyTeamContact(centralContacts) !== null;
   return locations.map((location) => {
     const raw = location.contacts ?? [{ name: location.contactName, phone: location.contactPhone }];
     const contacts = raw.map(cleanContact).filter((contact): contact is TrialContact => contact !== null);
-    if (contacts.length) return { contacts, central: false, noContact: false };
-    if (central) {
-      if (centralShown) return { contacts: [], central: false, noContact: false };
-      centralShown = true;
-      return { contacts: [central], central: true, noContact: false };
-    }
-    return { contacts: [], central: false, noContact: true };
+    return { contacts, noContact: !contacts.length && !hasCentral };
   });
 }
+
+/** PDF lists only the nearest sites. */
+export const PDF_LOCATION_LIMIT = 15;
+export function pdfLocationNote(total: number, id: string) {
+  return `Showing the ${Math.min(total, PDF_LOCATION_LIMIT)} nearest of ${total} locations. See the full list at clinicaltrials.gov/study/${id}.`;
+}
+
 /** "PRINCIPAL_INVESTIGATOR" -> "Principal investigator". */
 export function sentenceCase(value?: string): string | undefined {
   const v = value?.replace(/_/g, " ").trim().toLowerCase();
