@@ -1,3 +1,4 @@
+import { buildSummaryPrompt } from "./summary-prompt";
 import { createServerFn } from "@tanstack/react-start";
 
 type Input = { briefTitle: string; briefSummary: string; eligibilityCriteria: string };
@@ -11,16 +12,7 @@ export const getTrialSummary = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const key = process.env["OPENROUTER_API_KEY"];
     if (!key) throw new Error("Summary service is not configured.");
-    const prompt = `You are helping someone understand a clinical trial listing. Rewrite the following information in plain English for someone with no scientific background. Be warm, clear, and honest. Do not give health advice or make any recommendation about whether someone should join a trial.
-TRIAL NAME: ${data.briefTitle}
-WHAT THIS STUDY IS ABOUT: ${data.briefSummary}
-WHO CAN JOIN (raw eligibility criteria): ${data.eligibilityCriteria}
-Please write:
-1. WHAT THIS STUDY IS TESTING (2-3 sentences, plain English)
-2. WHO THIS MIGHT BE FOR (key requirements in plain language, bullet points, avoid jargon)
-3. WHO CANNOT JOIN (main exclusions, plain language, bullet points, keep it short)
-4. QUESTIONS TO ASK YOUR CARE TEAM (3-5 questions someone could bring to their next appointment)
-Keep each section brief. Replace all scientific jargon with plain language. If something is unclear, say so honestly. End with: 'This summary is for informational purposes only and is not health advice. Always speak with your care team before making any decisions.'`;
+    const prompt = buildSummaryPrompt(data);
     const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
