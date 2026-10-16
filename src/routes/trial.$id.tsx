@@ -139,7 +139,7 @@ function TrialPage() {
       y += 26;
       doc.setFont("times", "bold");
       doc.setFontSize(15);
-      doc.setTextColor(45, 90, 74);
+      doc.setTextColor(79, 127, 99);
       const lines = doc.splitTextToSize(text, W - 2 * M);
       if (y + lines.length * 19 > H - M) { doc.addPage(); y = M; }
       doc.text(lines, M, y);
@@ -165,7 +165,7 @@ function TrialPage() {
 
     doc.setFont("times", "bold");
     doc.setFontSize(20);
-    doc.setTextColor(45, 90, 74);
+    doc.setTextColor(79, 127, 99);
     const titleLines = doc.splitTextToSize(trial.title, W - 2 * M);
     doc.text(titleLines, M, y);
     y += titleLines.length * 24 + 6;
