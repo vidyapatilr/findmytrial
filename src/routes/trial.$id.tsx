@@ -6,6 +6,8 @@ import { fetchTrial, findCachedTrial, type Trial } from "@/lib/trials";
 import { toast } from "sonner";
 import { setPendingSave } from "@/lib/saved";
 import { useAuth } from "@/lib/auth";
+import { Mail, Phone } from "lucide-react";
+import { CONTACT_FALLBACK_NOTE, CONTACT_SOURCE_NOTE, NO_CONTACT, contactPhoneHref, contactPhoneLabel, locationContactRows } from "@/lib/trial-contacts";
 
 export const Route = createFileRoute("/trial/$id")({
   head: ({ params }) => ({
@@ -36,11 +38,27 @@ function TrialPage() {
   const [sumErr, setSumErr] = useState(false);
   const summarize = useServerFn(getTrialSummary);
   const url = `https://clinicaltrials.gov/study/${id}`;
+  const contactRows = locationContactRows(trial?.locations ?? [], trial?.centralContacts);
+  const usesCentralContact = contactRows.some((row) => row.central);
 
   useEffect(() => {
     const c = findCachedTrial(id);
-    if (c) return setTrial(c);
-    fetchTrial(id).then(setTrial).catch(() => setError("Unable to load trials right now. Please try again."));
+    if (c) {
+      setTrial(c);
+      if (c.centralContacts !== undefined) return;
+    }
+    // Older session caches predate the full contacts module. Refresh contacts
+    // while preserving the cached nearest-location order and distances.
+    fetchTrial(id).then((fresh) => {
+      if (c) {
+        fresh.locations.forEach((location) => {
+          const cached = c.locations.find((old) => old.facility === location.facility && old.city === location.city && old.state === location.state);
+          if (cached) location.distance = cached.distance;
+        });
+        fresh.locations.sort((a, b) => a.distance - b.distance);
+      }
+      setTrial(fresh);
+    }).catch(() => setError("Unable to load trials right now. Please try again."));
   }, [id]);
 
   async function onSave() {
@@ -137,6 +155,24 @@ function TrialPage() {
     doc.setTextColor(90, 90, 90);
     doc.text(`${trial.phase} · ${trial.status === "RECRUITING" || !trial.status ? "Recruiting" : trial.status.replace(/_/g, " ").toLowerCase()} · ${id}`, M, y);
 
+    heading("Nearby Locations");
+    if (usesCentralContact) para(CONTACT_FALLBACK_NOTE);
+    if (!trial.locations.length) para("No locations listed.");
+    trial.locations.forEach((location, index) => {
+      para([location.city, location.state].filter(Boolean).join(", ") || "Location not listed");
+      if (location.facility) para(location.facility);
+      const row = contactRows[index];
+      if (row?.central) para("Study team contact for this trial");
+      row?.contacts.forEach((contact) => {
+        para([contact.name, contact.role].filter(Boolean).join(", "));
+        if (contact.phone) para(contactPhoneLabel(contact));
+        if (contact.email) para(contact.email);
+      });
+      if (row?.noContact) para(NO_CONTACT);
+      y += 6;
+    });
+    para(CONTACT_SOURCE_NOTE);
+
     heading("In Plain English");
     para(sum?.testing, "Summary not available yet — please try again in a moment.");
     heading("Who This Might Be For");
@@ -194,6 +230,7 @@ function TrialPage() {
 
           <section className={card}>
             <h2 className={h2}>Nearby Locations</h2>
+            {usesCentralContact && <p className="mt-3 text-[0.8rem] text-muted-foreground">{CONTACT_FALLBACK_NOTE}</p>}
             {trial.locations?.length ? (
               <ul className="mt-4 max-h-96 space-y-3 overflow-auto">
                 {trial.locations.map((l, i) => (
@@ -203,15 +240,20 @@ function TrialPage() {
                       {Number.isFinite(l.distance) && <span className="font-normal text-muted-deep"> · about {Math.round(l.distance)} mi</span>}
                     </p>
                     {l.facility && <p className="text-[0.85rem] text-muted-deep">{l.facility}</p>}
-                    {(l.contactName || l.contactPhone) && (
-                      <p className="text-[0.85rem] text-muted-deep">
-                        Contact: {[l.contactName, l.contactPhone].filter(Boolean).join(" · ")}
-                      </p>
-                    )}
+                    {contactRows[i]?.central && <p className="mt-2 text-[0.8rem] text-muted-foreground">Study team contact for this trial</p>}
+                    {contactRows[i]?.contacts.map((contact, contactIndex) => (
+                      <div key={contactIndex} className="mt-2 space-y-1 text-[0.85rem]">
+                        <p>{contact.name}{contact.role && <span className="text-muted-foreground">, {contact.role}</span>}</p>
+                        {contact.phone && <a href={contactPhoneHref(contact)} className="flex items-center gap-2 text-green-text break-all"><Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{contactPhoneLabel(contact)}</a>}
+                        {contact.email && <a href={`mailto:${contact.email}`} className="flex items-center gap-2 text-green-text break-all"><Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{contact.email}</a>}
+                      </div>
+                    ))}
+                    {contactRows[i]?.noContact && <p className="mt-2 text-[0.85rem] text-muted-foreground">{NO_CONTACT}</p>}
                   </li>
                 ))}
               </ul>
             ) : <p className="mt-3 text-muted-foreground">No locations listed.</p>}
+            <p className="mt-3 text-[0.8rem] text-muted-foreground">{CONTACT_SOURCE_NOTE}</p>
           </section>
 
           <section className={card}><h2 className={h2}>In Plain English</h2>{body(sum?.testing, "Reading this trial for you...")}</section>
