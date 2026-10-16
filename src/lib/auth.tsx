@@ -17,7 +17,7 @@ type AuthCtx = {
 };
 
 // Keep one context object across hot reloads so the provider and consumers always match.
-const g = globalThis as { __fmtAuthCtx?: React.Context<AuthCtx | null> };
+const g = globalThis as { __fmtAuthCtx?: Context<AuthCtx | null> };
 const Ctx = (g.__fmtAuthCtx ??= createContext<AuthCtx | null>(null));
 
 export function useAuth() {
