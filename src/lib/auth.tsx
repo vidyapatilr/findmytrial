@@ -105,7 +105,6 @@ export function SignInForm() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
-  const [email, setEmail] = useState("");
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -113,11 +112,12 @@ export function SignInForm() {
     try {
       const addr = new FormData(e.currentTarget).get("email") as string;
       await sendMagicLink(addr, "/saved");
-      setEmail(addr);
       setSent(true);
     } catch { setErr(true); }
     finally { setBusy(false); }
   }
+
+
 
 
   if (sent) {
