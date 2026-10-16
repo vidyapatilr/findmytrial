@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { getTrialSummary, splitSummary, toRenderLines, type SummarySections } from "@/lib/summary.functions";
+import { splitSummary, toRenderLines, type SummarySections } from "@/lib/summary.functions";
 import { fetchTrial, findCachedTrial, type Trial } from "@/lib/trials";
 import { toast } from "sonner";
 import { setPendingSave } from "@/lib/saved";
@@ -38,7 +38,6 @@ function TrialPage() {
   const [locationsExpanded, setLocationsExpanded] = useState(false);
   const [sum, setSum] = useState<SummarySections | null>(null);
   const [sumErr, setSumErr] = useState(false);
-  const summarize = useServerFn(getTrialSummary);
   const url = `https://clinicaltrials.gov/study/${id}`;
   const contactRows = locationContactRows(trial?.locations ?? [], trial?.centralContacts);
   const usesCentralContact = contactRows.some((row) => row.central);
@@ -110,6 +109,7 @@ function TrialPage() {
     if (sumErr) return <p className="mt-3 text-muted-foreground">Plain-English summary unavailable for this trial. Please use the full listing below.</p>;
     if (!sum) return <p className="mt-3 animate-pulse text-muted-foreground">{placeholder}</p>;
     const rows = toRenderLines(text ?? "");
+    if (!rows.length && !sumDone) return <p className="mt-3 animate-pulse text-muted-foreground">{placeholder}</p>;
     if (!rows.length) return <p className="mt-3 text-muted-foreground">Not clearly stated in the listing.</p>;
     let number = 0;
     return (
@@ -307,7 +307,7 @@ function TrialPage() {
           <div className="min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-5">
           <div className="grid grid-cols-2 gap-3 min-[600px]:grid-cols-3 min-[1000px]:grid-cols-2 min-[1200px]:grid-cols-3 print:hidden">
             <Button variant="ghost" onClick={onSave} disabled={saveBusy} className={`h-auto min-h-11 whitespace-normal rounded-lg px-3 py-2 text-center text-[0.9rem] ${user && isSaved ? "btn-solid" : "btn-outline"}`}>{saveBusy ? "Saving…" : user && isSaved ? "✓ Saved" : "Save This Trial"}</Button>
-            <Button variant="ghost" onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="btn-outline h-auto min-h-11 whitespace-normal rounded-lg px-3 py-2 text-center text-[0.9rem]">Download as PDF</Button>
+            <Button variant="ghost" onClick={downloadPdf} disabled={!sumDone} title={sumDone ? undefined : "Waiting for the summary to finish loading"} className="btn-outline h-auto min-h-11 whitespace-normal rounded-lg px-3 py-2 text-center text-[0.9rem]">Download as PDF</Button>
             <Button variant="ghost" onClick={copy} className="btn-outline h-auto min-h-11 whitespace-normal rounded-lg px-3 py-2 text-center text-[0.9rem]">Copy link to this trial</Button>
           </div>
           {copied && <p className="text-center text-primary sm:text-left" role="status">Link copied!</p>}
