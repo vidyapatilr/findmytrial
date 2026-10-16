@@ -40,6 +40,7 @@
 - [x] Wider search on no results: when zero trials are found, "Try 100 miles" / "Try 250 miles around [zip]" buttons re-run the same search with a wider radius in place (search form unchanged); the empty message names the distance actually searched, and widened searches are cached separately
 - [x] Anywhere in the US on no results: when zero trials are found, an "Anywhere in the US" button re-runs the search with no distance limit (heading becomes "anywhere in the US", no distances on cards, Most recent sort, nationwide empty message); widened searches are cached separately
 - [x] Search form: Age and Gender labels are the same dark colour as the Zip code label (no longer light grey)
+- [x] Welcome page: hero tagline + button centered; story headline now "A clinical trial should be one search away."
 - [ ] Publish, then test magic-link sign-in (user prefers the link open in the current tab; the email client decides, so confirm the session shows up on the published site)
 
 
