@@ -41,7 +41,9 @@
 - [x] Anywhere in the US on no results: when zero trials are found, an "Anywhere in the US" button re-runs the search with no distance limit (heading becomes "anywhere in the US", no distances on cards, Most recent sort, nationwide empty message); widened searches are cached separately
 - [x] Search form: Age and Gender labels are the same dark colour as the Zip code label (no longer light grey)
 - [x] Welcome page: hero tagline + button centered; story headline now "A clinical trial should be one search away."
+- [x] /whats-next type scale brought in line with the other pages: heading 2rem → 1.6rem (same as the Search page title), subheading 0.95rem, stop titles 1.25rem → 1rem/600, descriptions 1.05rem → 0.9rem/1.5, closing line 1.5rem → 1.3rem — layout, badges, connectors and spacing untouched
 - [ ] Publish, then test magic-link sign-in (user prefers the link open in the current tab; the email client decides, so confirm the session shows up on the published site)
+
 
 
 
