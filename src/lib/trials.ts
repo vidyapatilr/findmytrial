@@ -67,20 +67,22 @@ const PHASE_LABEL: Record<string, [string, number]> = {
 
 export type GeoPlace = { lat: number; lon: number; city?: string | undefined; state?: string | undefined };
 
+// Zippopotam gives accurate US zip centroids and city/state; Nominatim's US
+// postal boundaries are mislabeled for some codes (e.g. 12345 → "Town of Berlin").
 export async function geocodeZip(zip: string): Promise<GeoPlace | null> {
-  const res = await fetch(
-    `https://nominatim.openstreetmap.org/search?postalcode=${zip}&country=US&format=json&addressdetails=1`,
-  );
-  if (!res.ok) throw new Error("Could not look up that zip code. Please try again.");
+  const res = await fetch(`https://api.zippopotam.us/us/${zip}`);
+  if (!res.ok) {
+    if (res.status === 404) return null;
+    throw new Error("Could not look up that zip code. Please try again.");
+  }
   const data = await res.json();
-  if (!data.length) return null;
-  const a = data[0].address ?? {};
-  const city = a.city || a.town || a.village || a.hamlet || a.county;
+  const place = data.places?.[0];
+  if (!place) return null;
   return {
-    lat: parseFloat(data[0].lat),
-    lon: parseFloat(data[0].lon),
-    city: city || undefined,
-    state: a.state || undefined,
+    lat: parseFloat(place.latitude),
+    lon: parseFloat(place.longitude),
+    city: place["place name"] || undefined,
+    state: place["state abbreviation"] || undefined,
   };
 }
 
