@@ -305,7 +305,7 @@ function SearchPage() {
         <button
           type="submit"
           disabled={busy}
-          className="h-11 w-full rounded-lg bg-accent px-4 text-[0.95rem] font-medium text-accent-foreground transition hover:bg-primary-hover disabled:opacity-60"
+          className="h-12 w-full rounded-lg btn-solid px-4 text-[1rem] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {busy ? "Searching..." : "Find Trials"}
         </button>

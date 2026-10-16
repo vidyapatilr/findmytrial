@@ -210,7 +210,7 @@ function TrialPage() {
 
   return (
     <div className="space-y-4">
-      <Link to="/results" className="inline-block rounded-lg border-[1.5px] border-accent px-4 py-2 text-[0.9rem] font-medium text-accent hover:bg-accent hover:text-accent-foreground print:hidden">
+      <Link to="/results" className="inline-block rounded-lg btn-outline px-4 py-2 text-[0.9rem] print:hidden">
         ← Back to Results
       </Link>
       {error && <p className="rounded-lg border border-border bg-card p-4 text-destructive">{error}</p>}
@@ -262,10 +262,10 @@ function TrialPage() {
           </section>
 
           <div className="flex flex-wrap gap-3 print:hidden">
-            <button onClick={onSave} disabled={saveBusy} className="rounded-lg border-[1.5px] border-accent bg-card px-4 py-2 text-center text-[0.9rem] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-60">{saveBusy ? "Saving…" : user && isSaved ? "✓ Saved" : "Save This Trial"}</button>
-            <button onClick={() => setEmailOpen((v) => !v)} className="rounded-lg border-[1.5px] border-accent bg-card px-4 py-2 text-center text-[0.9rem] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground">Email to myself</button>
-            <button onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="rounded-lg border-[1.5px] border-accent bg-card px-4 py-2 text-center text-[0.9rem] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-50">Download as PDF</button>
-            <button onClick={copy} className="rounded-lg border-[1.5px] border-accent bg-card px-4 py-2 text-center text-[0.9rem] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-foreground">Copy link to this trial</button>
+            <button onClick={onSave} disabled={saveBusy} className={user && isSaved ? "rounded-lg btn-solid px-4 py-2 text-center text-[0.9rem] disabled:opacity-60" : "rounded-lg btn-outline px-4 py-2 text-center text-[0.9rem] disabled:opacity-60"}>{saveBusy ? "Saving…" : user && isSaved ? "✓ Saved" : "Save This Trial"}</button>
+            <button onClick={() => setEmailOpen((v) => !v)} className="rounded-lg btn-outline px-4 py-2 text-center text-[0.9rem]">Email to myself</button>
+            <button onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="rounded-lg btn-outline px-4 py-2 text-center text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-50">Download as PDF</button>
+            <button onClick={copy} className="rounded-lg btn-outline px-4 py-2 text-center text-[0.9rem]">Copy link to this trial</button>
           </div>
           {copied && <p className="text-center text-primary sm:text-left" role="status">Link copied!</p>}
           {emailOpen && (

@@ -30,7 +30,7 @@ function Landing() {
       {/* Hero */}
       <section className="mx-auto max-w-6xl px-5 py-5 text-center">
         <h1 className="font-display text-[1.25rem] font-normal leading-tight text-foreground">Clinical trials in plain English</h1>
-        <Link to="/search" className="mt-5 inline-block rounded-xl bg-accent px-7 py-2.5 text-lg font-semibold text-accent-foreground shadow-md transition hover:bg-primary-hover hover:shadow-lg">
+        <Link to="/search" className="mt-5 inline-block rounded-xl btn-solid px-7 py-2.5 text-lg">
           Find a Trial Near You →
         </Link>
       </section>

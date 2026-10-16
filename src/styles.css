@@ -180,3 +180,43 @@
     font-size: 1.0625rem;
   }
 }
+
+@utility btn-outline {
+  background-color: var(--tag);
+  border: 2px solid var(--color-primary);
+  color: var(--color-green-text);
+  font-weight: 600;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+
+  &:hover {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+    box-shadow: 0 2px 6px rgba(47, 90, 67, 0.25);
+  }
+  &:active {
+    background-color: var(--color-primary-hover);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn-solid {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-weight: 600;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+
+  &:hover {
+    background-color: var(--color-primary-hover);
+    box-shadow: 0 2px 6px rgba(47, 90, 67, 0.25);
+  }
+  &:active {
+    background-color: var(--color-primary-hover);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
