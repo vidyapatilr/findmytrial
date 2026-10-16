@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { getTrialSummary, splitSummary, toRenderLines, type SummarySections } from "@/lib/summary.functions";
+import { splitSummary, toRenderLines, type SummarySections } from "@/lib/summary.functions";
 import { fetchTrial, findCachedTrial, type Trial } from "@/lib/trials";
 import { toast } from "sonner";
 import { setPendingSave } from "@/lib/saved";
@@ -38,7 +37,6 @@ function TrialPage() {
   const [locationsExpanded, setLocationsExpanded] = useState(false);
   const [sum, setSum] = useState<SummarySections | null>(null);
   const [sumErr, setSumErr] = useState(false);
-  const summarize = useServerFn(getTrialSummary);
   const url = `https://clinicaltrials.gov/study/${id}`;
   const contactRows = locationContactRows(trial?.locations ?? [], trial?.centralContacts);
   const usesCentralContact = contactRows.some((row) => row.central);
@@ -74,18 +72,43 @@ function TrialPage() {
     finally { setSaveBusy(false); }
   }
 
+  // Summaries stream in as they're written, and are remembered on the server
+  // so the next visit to the same trial is instant.
+  const [sumDone, setSumDone] = useState(false);
+  const trialId = trial?.id;
   useEffect(() => {
-    if (!trial) return;
-    setSum(null); setSumErr(false);
-    summarize({ data: { briefTitle: trial.title, briefSummary: trial.summary ?? "", eligibilityCriteria: trial.eligibility ?? "" } })
-      .then((r) => setSum(splitSummary(r.summary)))
-      .catch(() => setSumErr(true));
-  }, [trial, summarize]);
+    if (!trialId) return;
+    setSum(null); setSumErr(false); setSumDone(false);
+    const ac = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch(`/api/public/summary/${trialId}`, { signal: ac.signal });
+        if (!res.ok || !res.body) throw new Error("summary");
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let text = "";
+        let last = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          text += dec.decode(value, { stream: true });
+          if (Date.now() - last > 120) { last = Date.now(); setSum(splitSummary(text)); }
+        }
+        if (!text.trim()) throw new Error("empty");
+        setSum(splitSummary(text));
+        setSumDone(true);
+      } catch {
+        if (!ac.signal.aborted) setSumErr(true);
+      }
+    })();
+    return () => ac.abort();
+  }, [trialId]);
 
   const body = (text: string | undefined, placeholder: string, marker: "bullet" | "check" | "x" | "number" = "bullet") => {
     if (sumErr) return <p className="mt-3 text-muted-foreground">Plain-English summary unavailable for this trial. Please use the full listing below.</p>;
     if (!sum) return <p className="mt-3 animate-pulse text-muted-foreground">{placeholder}</p>;
     const rows = toRenderLines(text ?? "");
+    if (!rows.length && !sumDone) return <p className="mt-3 animate-pulse text-muted-foreground">{placeholder}</p>;
     if (!rows.length) return <p className="mt-3 text-muted-foreground">Not clearly stated in the listing.</p>;
     let number = 0;
     return (
@@ -244,32 +267,32 @@ function TrialPage() {
           <div className="grid grid-cols-1 items-start gap-y-4 min-[1000px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[1000px]:gap-x-6">
           <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-1`}><h2 className={h2}>In Plain English</h2>{body(sum?.testing, "Reading this trial for you...")}</section>
           <section className={`${card} min-w-0 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:col-start-2 min-[1000px]:row-start-1 min-[1000px]:row-span-7 min-[1000px]:max-h-[calc(100vh-48px)] min-[1000px]:overflow-y-auto`}>
-            <h2 className={h2}>Nearby Locations <span className="font-sans text-[0.85rem] text-muted-foreground">({trial.locations.length})</span></h2>
-            {usesCentralContact && <p className="mt-3 text-[0.8rem] text-muted-foreground">{CONTACT_FALLBACK_NOTE}</p>}
+            <h2 className={h2}>Nearby Locations <span className="font-sans text-[0.85rem] text-location-soft">({trial.locations.length})</span></h2>
+            {usesCentralContact && <p className="mt-3 text-[0.8rem] text-location-soft">{CONTACT_FALLBACK_NOTE}</p>}
             {trial.locations?.length ? (
               <ul className="mt-4 space-y-3">
                 {visibleLocations(trial.locations, locationsExpanded).map((l, i) => (
                   <li key={i} className="border-b border-border pb-3 last:border-0">
-                    <p className="text-[0.95rem] leading-[1.6]">
+                    <p className="text-[0.95rem] font-semibold leading-[1.6]">
                       {[l.city, l.state].filter(Boolean).join(", ") || "Location not listed"}
-                      {Number.isFinite(l.distance) && <span className="font-normal text-muted-deep"> · about {Math.round(l.distance)} mi</span>}
+                      {Number.isFinite(l.distance) && <span className="font-normal text-location-soft"> · about {Math.round(l.distance)} mi</span>}
                     </p>
-                    {l.facility && <p className="text-[0.85rem] text-muted-deep">{l.facility}</p>}
-                    {contactRows[i]?.central && <p className="mt-2 text-[0.8rem] text-muted-foreground">Study team contact for this trial</p>}
+                    {l.facility && <p className="text-[0.85rem] text-location-soft">{l.facility}</p>}
+                    {contactRows[i]?.central && <p className="mt-2 text-[0.8rem] font-semibold text-green-text">Study team contact for this trial</p>}
                     {contactRows[i]?.contacts.map((contact, contactIndex) => (
                       <div key={contactIndex} className="mt-2 space-y-1 text-[0.85rem]">
-                        <p>{contact.name}{contact.role && <span className="text-muted-foreground">, {contact.role}</span>}</p>
-                        {contact.phone && <a href={contactPhoneHref(contact)} className="flex items-center gap-2 text-green-text break-all"><Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{contactPhoneLabel(contact)}</a>}
-                        {contact.email && <a href={`mailto:${contact.email}`} className="flex items-center gap-2 text-green-text break-all"><Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{contact.email}</a>}
+                        <p><span className="font-semibold">{contact.name}</span>{contact.role && <span className="text-location-soft">, {contact.role}</span>}</p>
+                        {contact.phone && <a href={contactPhoneHref(contact)} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{contactPhoneLabel(contact)}</a>}
+                        {contact.email && <a href={`mailto:${contact.email}`} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{contact.email}</a>}
                       </div>
                     ))}
-                    {contactRows[i]?.noContact && <p className="mt-2 text-[0.85rem] text-muted-foreground">{NO_CONTACT}</p>}
+                    {contactRows[i]?.noContact && <p className="mt-2 text-[0.85rem] text-location-soft">{NO_CONTACT}</p>}
                   </li>
                 ))}
               </ul>
-            ) : <p className="mt-3 text-muted-foreground">No locations listed.</p>}
-            {trial.locations.length > 5 && <Button variant="link" onClick={() => setLocationsExpanded((expanded) => !expanded)} aria-expanded={locationsExpanded} className="mt-3 h-auto whitespace-normal p-0 text-[0.85rem] font-semibold text-green-text">{locationsExpanded ? "Show fewer" : `Show all ${trial.locations.length} locations`}</Button>}
-            <p className="mt-3 text-[0.8rem] text-muted-foreground">{CONTACT_SOURCE_NOTE}</p>
+            ) : <p className="mt-3 text-location-soft">No locations listed.</p>}
+            {trial.locations.length > 5 && <Button variant="link" onClick={() => setLocationsExpanded((expanded) => !expanded)} aria-expanded={locationsExpanded} className="mt-3 h-auto whitespace-normal p-0 text-[0.85rem] font-bold text-green-text">{locationsExpanded ? "Show fewer" : `Show all ${trial.locations.length} locations`}</Button>}
+            <p className="mt-3 text-[0.8rem] text-location-soft">{CONTACT_SOURCE_NOTE}</p>
           </section>
 
           <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-2`}><h2 className={h2}>Who This Might Be For</h2>{body(sum?.for, "Loading...", "check")}</section>
@@ -283,7 +306,7 @@ function TrialPage() {
           <div className="min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-5">
           <div className="grid grid-cols-2 gap-3 min-[600px]:grid-cols-3 min-[1000px]:grid-cols-2 min-[1200px]:grid-cols-3 print:hidden">
             <Button variant="ghost" onClick={onSave} disabled={saveBusy} className={`h-auto min-h-11 whitespace-normal rounded-lg px-3 py-2 text-center text-[0.9rem] ${user && isSaved ? "btn-solid" : "btn-outline"}`}>{saveBusy ? "Saving…" : user && isSaved ? "✓ Saved" : "Save This Trial"}</Button>
-            <Button variant="ghost" onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="btn-outline h-auto min-h-11 whitespace-normal rounded-lg px-3 py-2 text-center text-[0.9rem]">Download as PDF</Button>
+            <Button variant="ghost" onClick={downloadPdf} disabled={!sumDone} title={sumDone ? undefined : "Waiting for the summary to finish loading"} className="btn-outline h-auto min-h-11 whitespace-normal rounded-lg px-3 py-2 text-center text-[0.9rem]">Download as PDF</Button>
             <Button variant="ghost" onClick={copy} className="btn-outline h-auto min-h-11 whitespace-normal rounded-lg px-3 py-2 text-center text-[0.9rem]">Copy link to this trial</Button>
           </div>
           {copied && <p className="text-center text-primary sm:text-left" role="status">Link copied!</p>}

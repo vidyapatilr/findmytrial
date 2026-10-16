@@ -44,3 +44,10 @@ describe("Trial contacts", () => {
     expect(locationContactRows([{ contacts: [{ name: "Site 0366", phone: "000-000-0000" }] }])[0]?.noContact).toBe(true);
   });
 });
+import { sentenceCase } from "@/lib/trial-contacts";
+describe("sentenceCase", () => {
+  it("turns API role labels into sentence case", () => {
+    expect(sentenceCase("CONTACT")).toBe("Contact");
+    expect(sentenceCase("PRINCIPAL_INVESTIGATOR")).toBe("Principal investigator");
+  });
+});
