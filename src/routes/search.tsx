@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { geocodeZip, isValidZip, loadSearch, saveSearch, searchTrials, type SearchParams } from "@/lib/trials";
+import { geocodeZip, isValidUSZip, isValidZip, loadSearch, saveSearch, searchTrials, type SearchParams } from "@/lib/trials";
 
 export const Route = createFileRoute("/search")({
   head: () => ({
