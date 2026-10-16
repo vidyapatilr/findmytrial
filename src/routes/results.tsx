@@ -63,11 +63,26 @@ function ResultsPage() {
       {params && (
         <h1 className="mt-4 font-display text-[1.6rem] font-normal leading-[1.25] break-words">
           Trials for “{params.cond}” near {params.zip}
+          {params.place?.city ? ` (${params.place.city}${params.place.state ? `, ${params.place.state}` : ""})` : ""}
         </h1>
       )}
       {params && !trials && !error && <div className="mt-4 flex flex-col items-center gap-4 text-muted-foreground" role="status"><div className="h-10 w-10 animate-spin rounded-full border-4 border-tag border-t-primary" /><p className="text-lg">Searching recruiting trials…</p></div>}
       {error && <p className="mt-4 rounded-lg border border-border bg-card p-4 text-destructive">{error}</p>}
-      {trials && visible.length === 0 && (
+      {trials && trials.length === 0 && (
+        <div className="mt-4 rounded-2xl border border-border bg-card p-6">
+          <p className="text-lg">
+            No recruiting trials found for {params?.cond} within 50 miles of {params?.zip}. Try a broader condition
+            name, such as 'cancer' instead of a specific type.
+          </p>
+          <Link
+            to="/search"
+            className="mt-4 inline-block rounded-lg border border-accent px-4 py-2 text-[0.9rem] font-medium text-accent hover:bg-tag"
+          >
+            Back to search
+          </Link>
+        </div>
+      )}
+      {trials && trials.length > 0 && visible.length === 0 && (
         <p className="mt-4 rounded-2xl border border-border bg-card p-6 text-lg">
           No trials found near you — try a broader condition name (e.g. 'cancer' instead of 'lung adenocarcinoma')
         </p>

@@ -3,6 +3,7 @@ export type SearchParams = {
   zip: string;
   age?: number | undefined;
   gender?: "Any" | "Male" | "Female" | undefined;
+  place?: { city?: string; state?: string } | undefined;
 };
 
 export type Trial = {
@@ -64,18 +65,29 @@ const PHASE_LABEL: Record<string, [string, number]> = {
   PHASE4: ["Phase 4", 4],
 };
 
-export async function geocodeZip(zip: string) {
+export type GeoPlace = { lat: number; lon: number; city?: string | undefined; state?: string | undefined };
+
+export async function geocodeZip(zip: string): Promise<GeoPlace | null> {
   const res = await fetch(
     `https://nominatim.openstreetmap.org/search?postalcode=${zip}&country=US&format=json`,
   );
   if (!res.ok) throw new Error("Could not look up that zip code. Please try again.");
   const data = await res.json();
-  if (!data.length) throw new Error("We couldn't find that zip code. Please check it and try again.");
-  return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+  if (!data.length) return null;
+  const a = data[0].address ?? {};
+  const city = a.city || a.town || a.village || a.hamlet || a.county;
+  return {
+    lat: parseFloat(data[0].lat),
+    lon: parseFloat(data[0].lon),
+    city: city || undefined,
+    state: a.state || undefined,
+  };
 }
 
 export async function searchTrials(p: SearchParams): Promise<Trial[]> {
-  const { lat, lon } = await geocodeZip(p.zip);
+  const loc = await geocodeZip(p.zip);
+  if (!loc) throw new Error("We couldn't find that zip code. Please check it and try again.");
+  const { lat, lon } = loc;
   const q = new URLSearchParams({
     "query.cond": p.cond,
     "filter.overallStatus": "RECRUITING",
