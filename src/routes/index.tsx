@@ -28,7 +28,7 @@ function Landing() {
   return (
     <div className="relative left-1/2 -my-8 w-screen -translate-x-1/2">
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-5 py-5">
+      <section className="mx-auto max-w-6xl px-5 py-5 text-center">
         <h1 className="font-display text-[1.25rem] font-normal leading-tight text-foreground">Clinical trials in plain English</h1>
         <Link to="/search" className="mt-5 inline-block rounded-xl bg-primary px-7 py-2.5 text-lg font-semibold text-primary-foreground shadow-md transition hover:bg-accent hover:shadow-lg">
           Find a Trial Near You →
@@ -38,7 +38,7 @@ function Landing() {
       {/* Story */}
       <section className="bg-tag/40">
         <div className="mx-auto max-w-[720px] px-5 py-2">
-          <blockquote className="font-display text-[1.5rem] italic leading-snug text-foreground text-balance">A trial should be one search away.</blockquote>
+          <blockquote className="font-display text-[1.5rem] italic leading-snug text-foreground text-balance">A clinical trial should be one search away.</blockquote>
           <p className="mt-2.5 text-[0.9rem] leading-[1.5] text-foreground">When my best friend’s husband was diagnosed with cancer, a trial became their only hope. They found one only because their care team mentioned it. The listings online were full of words no family could make sense of. That’s why FindMyTrial exists. Give it a condition and a place, and an age if you like, and it shows you recruiting trials nearby in plain English.</p>
 
         </div>
