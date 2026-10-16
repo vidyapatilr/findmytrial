@@ -47,11 +47,10 @@
 - [x] Sign out now leaves the page you were on and lands on the Welcome page (history replace, so Back can't return to the signed-in page); cached saved-trial data is cleared at the same time
 - [x] Color unification (Vidya's spec): one green family — primary green #4F7F63 (hover #416B53) replaces both the old sage #7BA68A and teal #4A8C8C everywhere; light tint #EAF1EC for chips/badges; muted text #6B6560; solid buttons, outline buttons (1.5px border, fill on hover), badges, headings, links, What's Next icons/dashes, nav underline and the PDF headings all use it; input focus is a 2px primary green outline
 - [x] Darker green text: new shared tokens --green-text #2F5A43 and --green-text-soft #3F6B52 — /whats-next heading, the active nav link and text links (View full listing, Wrong email?, the condition nudge's names) now #2F5A43, and the italic subheading #3F6B52 at weight 500; buttons, badges, numbered/icon circles, the dashed line and the 2px nav underline stay #4F7F63
-- [x] Sign-in back to the free standard sign-in link (6-digit code needs an owned domain; Vidya has none) — later corrected: the 6-digit code does NOT need a domain
-- [x] 6-digit code sign-in restored at no cost: sign-in dialog asks for email, sends a one-time code, then verifies it on the same page (verifyOtp type "email") — no new tab, no domain needed
-- [ ] Verify the full 6-digit code flow end-to-end (send → code arrives → verifyOtp signs in); placeholder addresses like example.com are rejected by the sender
+- [x] Sign-in uses the standard email link (final state): the real-email test showed the free Lovable sender's email contains ONLY a link — a 6-digit code in the email requires a verified sender domain, which Vidya cannot have
+- [x] Sign-in dialog: email → "Check your email for a sign-in link" state; the tab updates itself via onAuthStateChange when the link is completed, and a pending trial auto-saves
+- [x] Resend removed: "Email to myself" button + sendTrialQuestions server function deleted (no domain = no app emails); RESEND_API_KEY kept in secrets at Vidya's choice
 - [ ] Refund request for the $25 Pro plan (mistake, she assumed it was for email): subscription fees are non-refundable except where required by law — directed to Lovable support (support@lovable.dev); cannot process from here
-- [ ] Remove Resend wiring from src/lib/email.functions.ts (Vidya asked to drop it; superseded by Lovable-managed sending)
 
 
 
