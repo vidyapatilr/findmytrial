@@ -221,7 +221,7 @@ function TrialPage() {
     if (!trial.locations.length) para("No locations listed.");
     trial.locations.forEach((location, index) => {
       if (index > 0) {
-        if (y + 40 > H - M) { doc.addPage(); y = M; }
+        if (y + 110 > H - M) { doc.addPage(); y = M; }
         doc.setDrawColor(232, 226, 218);
         doc.setLineWidth(0.75);
         doc.line(M, y, W - M, y);
