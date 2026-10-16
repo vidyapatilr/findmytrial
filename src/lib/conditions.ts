@@ -41,7 +41,7 @@ async function query(terms: string, maxList: number, signal?: AbortSignal): Prom
   const key = `${terms.toLowerCase()}|${maxList}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const res = await fetch(`${BASE}?terms=${encodeURIComponent(terms)}&maxList=${maxList}`, { signal });
+  const res = await fetch(`${BASE}?terms=${encodeURIComponent(terms)}&maxList=${maxList}`, { signal: signal ?? null });
   if (!res.ok) throw new Error("Condition names are unavailable right now.");
   const parsed = parseLookup(await res.json());
   cache.set(key, parsed);
