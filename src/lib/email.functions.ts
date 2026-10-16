@@ -67,14 +67,14 @@ export const sendTrialQuestions = createServerFn({ method: "POST" })
         <p>Hello,</p>
         <p>Here is the FindMyTrial summary you saved. We hope it helps you feel prepared for your next conversation with your care team.</p>
         <h1 style="margin:24px 0 4px;font-size:20px;line-height:1.4;color:#2D2D2D">${escapeHtml(data.trialName)}</h1>
-        <p style="margin:0;color:#8A8480">${escapeHtml([data.phase, data.status].filter(Boolean).join(" · "))}</p>
-        ${data.location ? `<p style="margin:8px 0 0;color:#8A8480">Nearest location: ${escapeHtml(data.location)}</p>` : ""}
+        <p style="margin:0;color:#6B6560">${escapeHtml([data.phase, data.status].filter(Boolean).join(" · "))}</p>
+        ${data.location ? `<p style="margin:8px 0 0;color:#6B6560">Nearest location: ${escapeHtml(data.location)}</p>` : ""}
         ${section("In Plain English", data.testing)}
         ${section("Who This Might Be For", data.forWhom)}
         ${section("Who Cannot Join", data.cannot)}
         ${section("Questions to Ask Your Care Team", data.questions)}
-        <p style="margin-top:28px;font-size:13px;color:#8A8480">This summary is for informational purposes only and is not health advice. Always speak with your care team before making any decisions.</p>
-        <p style="font-size:13px;color:#8A8480">Source: ClinicalTrials.gov — Sent via FindMyTrial</p>
+        <p style="margin-top:28px;font-size:13px;color:#6B6560">This summary is for informational purposes only and is not health advice. Always speak with your care team before making any decisions.</p>
+        <p style="font-size:13px;color:#6B6560">Source: ClinicalTrials.gov — Sent via FindMyTrial</p>
       </div>`;
 
     const res = await fetch(RESEND_URL, {

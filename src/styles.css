@@ -33,6 +33,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -79,27 +80,28 @@
   --card-foreground: #2D2D2D;
   --popover: #FFFFFF;
   --popover-foreground: #2D2D2D;
-  --primary: #7BA68A;
+  --primary: #4F7F63;
+  --primary-hover: #416B53;
   --primary-foreground: #FFFFFF;
-  --secondary: #4A8C8C;
+  --secondary: #4F7F63;
   --secondary-foreground: #FFFFFF;
   --muted: #F1ECE5;
-  --muted-foreground: #8A8480;
-  --accent: #4A8C8C;
+  --muted-foreground: #6B6560;
+  --accent: #4F7F63;
   --gold: #B8963E;
   --ink: #1A1A1A;
-  --sage-deep: #3F6B52;
+  --sage-deep: #4F7F63;
   --muted-deep: #6B6560;
   --muted-ink: #5A544F;
 
   --accent-foreground: #FFFFFF;
-  --tag: #EDF4EF;
-  --tag-foreground: #4A7A5A;
+  --tag: #EAF1EC;
+  --tag-foreground: #4F7F63;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: #FFFFFF;
   --border: #E8E2DA;
   --input: #E8E2DA;
-  --ring: #4A8C8C;
+  --ring: #4F7F63;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -158,6 +160,13 @@
 @layer base {
   * {
     border-color: var(--color-border);
+  }
+
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -1px;
   }
 
   body {
