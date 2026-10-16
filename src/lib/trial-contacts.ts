@@ -27,7 +27,7 @@ export type ContactDisplay = {
 };
 
 /** Sentences, instructions and phone numbers are notes, not names. */
-const NOTE_WORDS = /\b(call|calling|questions?|please|e-?mail|phone|toll[- ]?free|contact us|for more information|dial|reach)\b/i;
+const NOTE_WORDS = /\b(calling|questions?|please|e-?mail|phone|toll[- ]?free|contact us|for more information|dial|reach)\b|\bcall\b(?!\s+center)/i;
 const NOTE_PHONE = /\d[\d\s().-]{6,}\d/;
 
 function looksLikeNote(value: string): boolean {
