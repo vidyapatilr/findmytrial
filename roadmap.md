@@ -1,4 +1,6 @@
 # FindMyTrial roadmap
+- [ ] Trial detail: site contacts, single central fallback, cleanup, tap-to-call/email and PDF location details
+- [ ] Contact details in Email to myself: blocked because app email sending is unavailable without a verified owned sender domain; existing Resend credential stays unchanged
 - [x] Search form (Screen 1) + results (Screen 2)
 - [x] Centered welcome, loading spinner, teal Learn More, mobile layout
 - [x] Trial Detail page (layout, locations+contacts, copy link, print)

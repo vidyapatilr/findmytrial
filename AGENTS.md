@@ -9,6 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 - Trial search runs in the browser against public ClinicalTrials.gov APIs; the last search is kept in sessionStorage (no health data stored server-side) so Back restores the form.
+- Keep contact normalization and central fallback placement in a shared browser-safe helper used by trial detail and exports, so both show identical usable contact details.
 - US zip → place lookup uses api.zippopotam.us (city, state abbreviation, centroid); Nominatim's US postal boundaries are mislabeled for some codes (e.g. 12345), so don't switch back.
 - Condition-name suggestions and recognition use NLM's free Clinical Table Search Service fetched directly from the browser (it returns Access-Control-Allow-Origin: *, so no proxy, key, or stored data is needed); a failed lookup means "unknown" and must never block a search.
 - Sign-in uses the standard email link (`signInWithOtp`); the dialog stays open and the tab updates itself via onAuthStateChange when the link is completed. Never build a code-entry form: the default managed sender's email contains only a link — a 6-digit code in the email requires a verified custom sender domain (confirmed by a real-email test). App emails (e.g. email-myself) are likewise impossible without an owned domain.
