@@ -14,16 +14,46 @@ export function visibleLocations<T>(locations: T[], expanded: boolean): T[] {
   return expanded ? locations : locations.slice(0, 5);
 }
 
-export function cleanContact(contact: TrialContact): TrialContact | null {
+export type ContactDisplay = {
+  /** Real person or team name; absent when the field holds a sentence or instruction. */
+  name?: string | undefined;
+  /** Sentence/instruction text shown plain, with no role word after it. */
+  note?: string | undefined;
+  /** Role only when it adds meaning; "Contact" is never shown. */
+  role?: string | undefined;
+  phone?: string | undefined;
+  phoneExt?: string | undefined;
+  email?: string | undefined;
+};
+
+/** Sentences, instructions and phone numbers are notes, not names. */
+const NOTE_WORDS = /\b(calling|questions?|please|e-?mail|phone|toll[- ]?free|contact us|for more information|dial|reach)\b|\bcall\b(?!\s+center)/i;
+const NOTE_PHONE = /\d[\d\s().-]{6,}\d/;
+
+function looksLikeNote(value: string): boolean {
+  return NOTE_PHONE.test(value) || NOTE_WORDS.test(value) || value.split(/\s+/).length > 6 || /[.:;]$/.test(value);
+}
+
+export function displayContact(contact: TrialContact): ContactDisplay | null {
   const rawName = contact.name?.trim();
-  const name = rawName && !/^site\s*\d+$/i.test(rawName) ? rawName : undefined;
   const digits = contact.phone?.replace(/\D/g, "") ?? "";
-  const phone = digits.length >= 10 && !/^(\d)\1+$/.test(digits) ? contact.phone?.trim() : undefined;
+  let phone = digits.length >= 10 && !/^(\d)\1+$/.test(digits) ? contact.phone?.trim() : undefined;
   const email = contact.email?.trim().includes("@") ? contact.email.trim() : undefined;
-  if (!name && !phone && !email) return null;
+  let name: string | undefined;
+  let note: string | undefined;
+  if (rawName && !/^site\s*\d+$/i.test(rawName)) {
+    if (looksLikeNote(rawName)) note = rawName;
+    else name = rawName;
+  }
+  let role = sentenceCase(contact.role);
+  if (!role || role.toLowerCase() === "contact") role = undefined;
+  // Do not repeat a phone number that already appears in the note.
+  if (note && phone && note.replace(/\D/g, "").includes(digits)) phone = undefined;
+  if (!name && !note && !phone && !email) return null;
   return {
-    name: name ?? "Site contact",
-    role: sentenceCase(contact.role),
+    name,
+    note,
+    role,
     phone,
     phoneExt: phone ? contact.phoneExt?.trim() || undefined : undefined,
     email,
@@ -41,8 +71,8 @@ export function contactPhoneHref(contact: TrialContact) {
 }
 
 // Study team contact is shown once above the list; each site shows only its own contact.
-export function studyTeamContact(centralContacts: TrialContact[] = []): TrialContact | null {
-  return centralContacts[0] ? cleanContact(centralContacts[0]) : null;
+export function studyTeamContact(centralContacts: TrialContact[] = []): ContactDisplay | null {
+  return centralContacts[0] ? displayContact(centralContacts[0]) : null;
 }
 
 export function locationContactRows(
@@ -52,7 +82,7 @@ export function locationContactRows(
   const hasCentral = studyTeamContact(centralContacts) !== null;
   return locations.map((location) => {
     const raw = location.contacts ?? [{ name: location.contactName, phone: location.contactPhone }];
-    const contacts = raw.map(cleanContact).filter((contact): contact is TrialContact => contact !== null);
+    const contacts = raw.map(displayContact).filter((contact): contact is ContactDisplay => contact !== null);
     return { contacts, noContact: !contacts.length && !hasCentral };
   });
 }

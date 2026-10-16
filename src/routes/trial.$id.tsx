@@ -227,9 +227,10 @@ function TrialPage() {
     if (teamContact) {
       const lines = [
         { t: "Study team contact for this trial", bold: true, color: GREEN },
-        { t: [teamContact.name, teamContact.role].filter(Boolean).join(", "), bold: false, color: TEXT },
-        ...(teamContact.phone ? [{ t: contactPhoneLabel(teamContact), bold: false, color: TEXT }] : []),
-        ...(teamContact.email ? [{ t: teamContact.email, bold: false, color: TEXT }] : []),
+        ...(teamContact.name ? [{ t: [teamContact.name, teamContact.role].filter(Boolean).join(", "), bold: false, color: TEXT }] : []),
+        ...(teamContact.note ? [{ t: teamContact.note, bold: false, color: TEXT }] : []),
+        ...(teamContact.phone ? [{ t: `Phone: ${contactPhoneLabel(teamContact)}`, bold: false, color: TEXT }] : []),
+        ...(teamContact.email ? [{ t: `Email: ${teamContact.email}`, bold: false, color: TEXT }] : []),
       ];
       const boxH = lines.length * 14 + 12;
       y += 6;
@@ -264,9 +265,10 @@ function TrialPage() {
       para(place + dist, undefined, { bold: true, size: 10, lh: 12 });
       if (location.facility) para(location.facility, undefined, { color: SOFT, size: 9.5, lh: 12 });
       row?.contacts.forEach((contact) => {
-        para([contact.name, contact.role].filter(Boolean).join(", "), undefined, { size: 9.5, lh: 12 });
-        if (contact.phone) para(contactPhoneLabel(contact), undefined, { size: 9.5, lh: 12 });
-        if (contact.email) para(contact.email, undefined, { size: 9.5, lh: 12 });
+        if (contact.phone) para(`Phone: ${contactPhoneLabel(contact)}`, undefined, { size: 9.5, lh: 12 });
+        if (contact.name) para(contact.role ? `${contact.role}: ${contact.name}` : contact.name, undefined, { color: SOFT, size: 9.5, lh: 12 });
+        if (contact.note) para(contact.note, undefined, { color: SOFT, size: 9.5, lh: 12 });
+        if (contact.email) para(`Email: ${contact.email}`, undefined, { size: 9.5, lh: 12 });
       });
       if (row?.noContact) para(NO_CONTACT, undefined, { color: SOFT, size: 9.5, lh: 12 });
       y += 2;
@@ -319,9 +321,10 @@ function TrialPage() {
             {teamContact && (
               <div className="mt-3 space-y-1 rounded-[10px] border border-border bg-tag p-3 text-[0.85rem]">
                 <p className="text-[0.8rem] font-semibold text-green-text">Study team contact for this trial</p>
-                <p><span className="font-semibold">{teamContact.name}</span>{teamContact.role && <span className="text-location-soft">, {teamContact.role}</span>}</p>
-                {teamContact.phone && <a href={contactPhoneHref(teamContact)} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{contactPhoneLabel(teamContact)}</a>}
-                {teamContact.email && <a href={`mailto:${teamContact.email}`} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{teamContact.email}</a>}
+                {teamContact.name && <p><span className="font-semibold">{teamContact.name}</span>{teamContact.role && <span className="text-location-soft">, {teamContact.role}</span>}</p>}
+                {teamContact.note && <p className="text-location-soft">{teamContact.note}</p>}
+                {teamContact.phone && <a href={contactPhoneHref(teamContact)} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />Phone: {contactPhoneLabel(teamContact)}</a>}
+                {teamContact.email && <a href={`mailto:${teamContact.email}`} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />Email: {teamContact.email}</a>}
                 <p className="pt-1 text-[0.8rem] text-location-soft">{CONTACT_FALLBACK_NOTE}</p>
               </div>
             )}
@@ -336,9 +339,10 @@ function TrialPage() {
                     {l.facility && <p className="text-[0.85rem] text-location-soft">{l.facility}</p>}
                     {contactRows[i]?.contacts.map((contact, contactIndex) => (
                       <div key={contactIndex} className="mt-2 space-y-1 text-[0.85rem]">
-                        <p><span className="font-semibold">{contact.name}</span>{contact.role && <span className="text-location-soft">, {contact.role}</span>}</p>
-                        {contact.phone && <a href={contactPhoneHref(contact)} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{contactPhoneLabel(contact)}</a>}
-                        {contact.email && <a href={`mailto:${contact.email}`} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />{contact.email}</a>}
+                        {contact.phone && <a href={contactPhoneHref(contact)} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />Phone: {contactPhoneLabel(contact)}</a>}
+                        {contact.name && <p className="text-location-soft">{contact.role ? `${contact.role}: ` : ""}{contact.name}</p>}
+                        {contact.note && <p className="text-location-soft">{contact.note}</p>}
+                        {contact.email && <a href={`mailto:${contact.email}`} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />Email: {contact.email}</a>}
                       </div>
                     ))}
                     {contactRows[i]?.noContact && <p className="mt-2 text-[0.85rem] text-location-soft">{NO_CONTACT}</p>}
