@@ -52,7 +52,7 @@ function Landing() {
             <div key={s.t} className="rounded-2xl border border-border bg-card p-4">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">{i + 1}</span>
               <h3 className="mt-2 text-base font-semibold text-foreground">{s.t}</h3>
-              <p className="mt-1.5 text-sm leading-snug text-muted-foreground">{s.d}</p>
+              <p className="mt-1.5 text-sm leading-snug text-foreground">{s.d}</p>
             </div>
           ))}
         </div>
