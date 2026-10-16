@@ -5,8 +5,9 @@ export type SearchParams = {
   gender?: "Any" | "Male" | "Female" | undefined;
   place?: { city?: string | undefined; state?: string | undefined } | undefined;
   // Search radius in miles around the zip code; 50 unless widened from the
-  // no-results screen.
+  // no-results screen. nationwide = no distance limit at all.
   miles?: number | undefined;
+  nationwide?: boolean | undefined;
 };
 
 export type Trial = {
@@ -111,16 +112,22 @@ export async function geocodeZip(zip: string): Promise<GeoPlace | null> {
 }
 
 export async function searchTrials(p: SearchParams): Promise<Trial[]> {
-  const loc = await geocodeZip(p.zip);
-  if (!loc) throw new Error("We couldn't find that zip code. Please check it and try again.");
-  const { lat, lon } = loc;
+  // A nationwide search has no origin point: no geo filter, no distances.
+  let lat: number | undefined;
+  let lon: number | undefined;
+  if (!p.nationwide) {
+    const loc = await geocodeZip(p.zip);
+    if (!loc) throw new Error("We couldn't find that zip code. Please check it and try again.");
+    lat = loc.lat;
+    lon = loc.lon;
+  }
   const q = new URLSearchParams({
     "query.cond": p.cond,
     "filter.overallStatus": "RECRUITING",
-    "filter.geo": `distance(${lat},${lon},${p.miles ?? 50}mi)`,
     fields: FIELDS,
     pageSize: "100",
   });
+  if (!p.nationwide) q.set("filter.geo", `distance(${lat},${lon},${p.miles ?? 50}mi)`);
   const res = await fetch(`https://clinicaltrials.gov/api/v2/studies?${q}`);
   if (!res.ok) throw new Error("Trial listings are unavailable right now. Please try again.");
   const data = await res.json();

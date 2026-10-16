@@ -28,6 +28,7 @@ function ResultsPage() {
     const p = loadSearch();
     setParams(p);
     if (!p) return;
+    if (p.nationwide) setSort("recent");
     const cached = loadResults(p);
     if (cached) return setTrials(cached);
     searchTrials(p).then(setTrials).catch(() => setError("Unable to load trials right now. Please try again."));
@@ -36,11 +37,14 @@ function ResultsPage() {
   // Re-runs the same search with a wider radius when the person asks for it
   // from the no-results card. The spinner shows because trials is cleared.
   const [widening, setWidening] = useState(false);
-  async function widen(miles: number) {
+  async function widen(miles?: number) {
     if (!params || widening) return;
     setWidening(true);
     setError(null);
-    const p: SearchParams = { ...params, miles };
+    // No miles argument means nationwide: no distance limit at all.
+    const p: SearchParams =
+      miles === undefined ? { ...params, nationwide: true, miles: undefined } : { ...params, miles };
+    if (p.nationwide) setSort("recent");
     setParams(p);
     setTrials(null);
     saveSearch(p);
@@ -82,8 +86,14 @@ function ResultsPage() {
       {params === null && <p className="mt-4 text-lg">Start a new search to see trials.</p>}
       {params && (
         <h1 className="mt-4 font-display text-[1.6rem] font-normal leading-[1.25] break-words">
-          Trials for “{params.cond}” near {params.zip}
-          {params.place?.city ? ` (${params.place.city}${params.place.state ? `, ${params.place.state}` : ""})` : ""}
+          {params.nationwide ? (
+            <>Trials for “{params.cond}” anywhere in the US</>
+          ) : (
+            <>
+              Trials for “{params.cond}” near {params.zip}
+              {params.place?.city ? ` (${params.place.city}${params.place.state ? `, ${params.place.state}` : ""})` : ""}
+            </>
+          )}
         </h1>
       )}
       {params && !trials && !error && <div className="mt-4 flex flex-col items-center gap-4 text-muted-foreground" role="status"><div className="h-10 w-10 animate-spin rounded-full border-4 border-tag border-t-primary" /><p className="text-lg">Searching recruiting trials…</p></div>}
@@ -91,23 +101,44 @@ function ResultsPage() {
       {trials && trials.length === 0 && (
         <div className="mt-4 rounded-2xl border border-border bg-card p-6">
           <p className="text-lg">
-            No recruiting trials found for {params?.cond} within {params?.miles ?? 50} miles of {params?.zip}. Try a
-            broader condition name, such as 'cancer' instead of a specific type.
+            {params?.nationwide ? (
+              <>
+                No recruiting trials found for {params?.cond} anywhere in the US. Try a broader condition name, such as
+                'cancer' instead of a specific type.
+              </>
+            ) : (
+              <>
+                No recruiting trials found for {params?.cond} within {params?.miles ?? 50} miles of {params?.zip}. Try a
+                broader condition name, such as 'cancer' instead of a specific type.
+              </>
+            )}
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            {([100, 250] as const)
-              .filter((m) => (params?.miles ?? 50) !== m)
-              .map((m) => (
+            {!params?.nationwide && (
+              <>
+                {([100, 250] as const)
+                  .filter((m) => (params?.miles ?? 50) !== m)
+                  .map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      disabled={widening}
+                      onClick={() => widen(m)}
+                      className="rounded-lg border border-accent px-4 py-2 text-[0.9rem] font-medium text-accent transition hover:bg-tag disabled:opacity-60"
+                    >
+                      Try {m} miles around {params?.zip}
+                    </button>
+                  ))}
                 <button
-                  key={m}
                   type="button"
                   disabled={widening}
-                  onClick={() => widen(m)}
+                  onClick={() => widen()}
                   className="rounded-lg border border-accent px-4 py-2 text-[0.9rem] font-medium text-accent transition hover:bg-tag disabled:opacity-60"
                 >
-                  Try {m} miles around {params?.zip}
+                  Anywhere in the US
                 </button>
-              ))}
+              </>
+            )}
             <Link
               to="/search"
               className="rounded-lg border border-accent px-4 py-2 text-[0.9rem] font-medium text-accent hover:bg-tag"
