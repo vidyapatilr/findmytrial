@@ -45,6 +45,7 @@
 - [x] Published at plain-speak-trials.lovable.app
 - [x] Sign-in tested on the published site: the link request returns 200 with redirect_to https://plain-speak-trials.lovable.app/saved, the "Check your email" state shows, and signed in the nav shows Saved Trials + Sign out, /saved lists trials with Learn More + Remove, the detail page shows ✓ Saved, and a pending save auto-saves (test row removed afterwards)
 - [x] Sign out now leaves the page you were on and lands on the Welcome page (history replace, so Back can't return to the signed-in page); cached saved-trial data is cleared at the same time
+- [x] Color unification (Vidya's spec): one green family — primary green #4F7F63 (hover #416B53) replaces both the old sage #7BA68A and teal #4A8C8C everywhere; light tint #EAF1EC for chips/badges; muted text #6B6560; solid buttons, outline buttons (1.5px border, fill on hover), badges, headings, links, What's Next icons/dashes, nav underline and the PDF headings all use it; input focus is a 2px primary green outline
 
 
 
