@@ -64,5 +64,5 @@
 
 
 
-- [ ] Faster trial summaries: remember each summary + show words as they arrive
-- [ ] Nearby Locations card colors/weights + sentence-case role labels (#4A4540, no #6B6560 in card)
+- [x] Faster trial summaries: remember each summary + show words as they arrive
+- [x] Nearby Locations card colors/weights + sentence-case role labels (#4A4540, no #6B6560 in card)
