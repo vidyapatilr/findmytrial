@@ -21,10 +21,9 @@ const input =
   "h-11 w-full rounded-lg border border-border bg-card px-4 text-[0.95rem] text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-ring/30";
 const inputInvalid = "border-[#B04A3F]!";
 const errMsg = "mt-2 text-[0.85rem] text-[#B04A3F]";
-const warnMsg = "mt-2 text-[0.85rem] leading-[1.5] text-accent";
 const listBox =
-  "absolute left-0 right-0 top-full z-20 mt-1 max-h-56 overflow-auto rounded-[14px] border border-border bg-card py-1 shadow-lg";
-const listRow = "block w-full cursor-pointer px-4 py-2 text-left text-[0.9rem] leading-snug text-foreground";
+  "absolute left-0 right-0 top-full z-20 mt-1 max-h-80 overflow-auto rounded-[10px] border border-border bg-card py-1 font-sans shadow-[0_8px_24px_rgba(45,45,45,0.08)]";
+const listRow = "block w-full cursor-pointer px-4 py-2 text-left text-[0.95rem] leading-snug text-foreground";
 const listRowActive = "bg-tag";
 
 type FieldErrors = { cond?: string; zip?: string; age?: string; submit?: string };
@@ -40,8 +39,6 @@ function SearchPage() {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  // null = no nudge shown yet; an array = names to offer (possibly empty).
-  const [condWarn, setCondWarn] = useState<string[] | null>(null);
   const condRef = useRef<HTMLInputElement>(null);
   const zipRef = useRef<HTMLInputElement>(null);
   const ageRef = useRef<HTMLInputElement>(null);
@@ -75,12 +72,13 @@ function SearchPage() {
       setActive(-1);
       return;
     }
+    // The typed text is always the first row, so the list opens right away.
+    setOpen(true);
+    setActive(0);
     const ac = new AbortController();
     const timer = setTimeout(() => {
-      lookupConditions(q, 6, ac.signal).then((names) => {
-        setSuggestions(names);
-        setOpen(names.length > 0);
-        setActive(-1);
+      lookupConditions(q, 8, ac.signal).then((names) => {
+        setSuggestions(names.filter((n) => n.toLowerCase() !== q.toLowerCase()).slice(0, 8));
       });
     }, 300);
     return () => {
@@ -101,7 +99,6 @@ function SearchPage() {
     setSuggestions([]);
     setOpen(false);
     setActive(-1);
-    setCondWarn(null);
     clearError("cond");
     clearError("submit");
     condRef.current?.focus();
@@ -109,17 +106,21 @@ function SearchPage() {
 
   function onCondKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     typingRef.current = true;
-    if (!open || !suggestions.length) return;
+    if (!open) return;
+    const total = suggestions.length + 1;
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActive((i) => (i + 1) % suggestions.length);
+      setActive((i) => (i + 1) % total);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setActive((i) => (i <= 0 ? suggestions.length - 1 : i - 1));
+      setActive((i) => (i <= 0 ? total - 1 : i - 1));
     } else if (e.key === "Enter") {
-      if (active >= 0) {
+      // Row 0 is the typed text: let Enter submit the form and search.
+      if (active > 0) {
         e.preventDefault();
-        pick(suggestions[active] as string);
+        pick(suggestions[active - 1] as string);
+      } else {
+        setOpen(false);
       }
     } else if (e.key === "Escape") {
       e.preventDefault();
@@ -183,7 +184,7 @@ function SearchPage() {
       </p>
       <form onSubmit={submit} className="mt-6 space-y-5 rounded-[14px] border border-border bg-card p-6 text-[0.95rem]" noValidate>
         <div className="relative">
-          <label htmlFor="cond" className="mb-2 block text-[0.9rem] font-medium">Type of condition</label>
+          <label htmlFor="cond" className="mb-2 block text-[0.9rem] font-medium">Condition, treatment or study name</label>
           <input
             id="cond"
             ref={condRef}
@@ -194,13 +195,13 @@ function SearchPage() {
             aria-activedescendant={active >= 0 ? `cond-suggestion-${active}` : undefined}
             autoComplete="off"
             className={errors.cond ? `${input} ${inputInvalid}` : input}
-            placeholder="e.g. lung cancer, ALS, Parkinson's"
+            placeholder="For example: lung cancer, EGFR, Keynote"
             value={cond}
-            onChange={(e) => { typingRef.current = true; pickedTextRef.current = null; setCond(e.target.value); clearError("cond"); clearError("submit"); setCondWarn(null); }}
+            onChange={(e) => { typingRef.current = true; pickedTextRef.current = null; setCond(e.target.value); clearError("cond"); clearError("submit"); }}
             onKeyDown={onCondKeyDown}
             onBlur={() => { setOpen(false); setActive(-1); }}
           />
-          {open && suggestions.length > 0 && (
+          {open && cond.trim().length >= 2 && (
             <ul
               id="cond-suggestions"
               role="listbox"
@@ -208,14 +209,24 @@ function SearchPage() {
               className={listBox}
               onMouseDown={(e) => e.preventDefault()}
             >
+              <li
+                id="cond-suggestion-0"
+                role="option"
+                aria-selected={active === 0}
+                className={`${listRow} border-b border-border font-bold text-green-text ${active === 0 ? listRowActive : ""}`}
+                onMouseEnter={() => setActive(0)}
+                onClick={() => pick(cond.trim())}
+              >
+                Search all trials for “{cond.trim()}”
+              </li>
               {suggestions.map((s, i) => (
                 <li
                   key={s}
-                  id={`cond-suggestion-${i}`}
+                  id={`cond-suggestion-${i + 1}`}
                   role="option"
-                  aria-selected={i === active}
-                  className={`${listRow} ${i === active ? listRowActive : ""}`}
-                  onMouseEnter={() => setActive(i)}
+                  aria-selected={i + 1 === active}
+                  className={`${listRow} hover:bg-tag ${i + 1 === active ? listRowActive : ""}`}
+                  onMouseEnter={() => setActive(i + 1)}
                   onClick={() => pick(s)}
                 >
                   {s}
@@ -223,31 +234,8 @@ function SearchPage() {
               ))}
             </ul>
           )}
+          <p className="mt-2 text-[0.85rem] text-muted-foreground">Not sure of the exact name? Type what you know. We search study names, treatments and keywords too.</p>
           {errors.cond && <p className={errMsg}>{errors.cond}</p>}
-          {condWarn !== null && !errors.cond && (
-            <p className={warnMsg}>
-              We didn’t recognise that as a condition.{" "}
-              {condWarn.length > 0 ? (
-                <>
-                  Try one of these:{" "}
-                  {condWarn.map((name, i) => (
-                    <span key={name}>
-                      {i > 0 && " · "}
-                      <button
-                        type="button"
-                        onClick={() => pick(name)}
-                        className="text-green-text underline underline-offset-2 transition hover:text-foreground"
-                      >
-                        {name}
-                      </button>
-                    </span>
-                  ))}
-                </>
-              ) : (
-                <>Try a name like “lung cancer” or “Parkinson’s”.</>
-              )}
-            </p>
-          )}
         </div>
         <div>
           <label htmlFor="zip" className="mb-2 block text-[0.9rem] font-medium">Zip code</label>
