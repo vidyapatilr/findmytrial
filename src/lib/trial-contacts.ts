@@ -1,9 +1,9 @@
 export type TrialContact = {
-  name?: string;
-  role?: string;
-  phone?: string;
-  phoneExt?: string;
-  email?: string;
+  name?: string | undefined;
+  role?: string | undefined;
+  phone?: string | undefined;
+  phoneExt?: string | undefined;
+  email?: string | undefined;
 };
 
 export const CONTACT_FALLBACK_NOTE = "Some sites do not list their own contact. The study team contact applies to all of them.";
@@ -38,7 +38,7 @@ export function contactPhoneHref(contact: TrialContact) {
 
 // Share cleanup and central-contact placement between the page and exports.
 export function locationContactRows(
-  locations: Array<{ contacts?: TrialContact[]; contactName?: string; contactPhone?: string }>,
+  locations: Array<{ contacts?: TrialContact[]; contactName?: string | undefined; contactPhone?: string | undefined }>,
   centralContacts: TrialContact[] = [],
 ) {
   const central = centralContacts[0] ? cleanContact(centralContacts[0]) : null;
