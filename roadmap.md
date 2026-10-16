@@ -28,6 +28,9 @@
 - [x] /results: full-width page (32px side padding, 24px top) with everything left-aligned to the logo, 2-column card grid from 900px up (16px gap, equal row heights, Learn More pinned to the card bottom), plus the requested font sizes for the back button, heading, phase chips, sort row, card titles (3-line clamp + ellipsis), badges, location line and Learn More
 - [x] Sign-in link now lands on Saved Trials (it used to return to whatever page the link was requested from, e.g. /whats-next); a trial you clicked Save on while signed out is still saved and confirmed with the "Trial saved" message
 - [x] Welcome page: the SheBuilds credit strip and the disclaimer are now one white footer (strip on top, single 1px divider, 14px padding above and below each row, both left-aligned with the cards), pinned to the bottom of the viewport with no blank space below; the cards-to-footer gap is 32px of design padding
+- [x] Search form validation: digits-only zip with "Enter a 5 digit US zip code.", failed zip lookup ("We could not find that zip code. Please check it and try again.", no fallback location), required condition, age whole number 0–120; errors appear only on Find Trials click, clear per field on edit, #B04A3F borders/text, focus first invalid, button disabled as "Searching..." while the search runs
+- [x] Results: zero-results message "No recruiting trials found for [condition] within 50 miles of [zip]..." with a Back to search button; heading shows the city/state next to the zip (zip lookup moved to api.zippopotam.us — Nominatim mislabels some US zips)
+- [ ] Publish, then test magic-link sign-in (user prefers the link open in the current tab; the email client decides, so confirm the session shows up on the published site)
 
 
 
