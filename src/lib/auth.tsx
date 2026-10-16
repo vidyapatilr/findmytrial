@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type Context, type FormEvent, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
@@ -16,7 +16,9 @@ type AuthCtx = {
   unsave: (nctId: string) => Promise<void>;
 };
 
-const Ctx = createContext<AuthCtx | null>(null);
+// Keep one context object across hot reloads so the provider and consumers always match.
+const g = globalThis as { __fmtAuthCtx?: Context<AuthCtx | null> };
+const Ctx = (g.__fmtAuthCtx ??= createContext<AuthCtx | null>(null));
 
 export function useAuth() {
   const c = useContext(Ctx);
