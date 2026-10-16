@@ -18,7 +18,7 @@ export const Route = createFileRoute("/search")({
 
 const input =
   "h-11 w-full rounded-lg border border-border bg-card px-4 text-[0.95rem] text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-ring/30";
-const inputInvalid = "border-[#B04A3F]";
+const inputInvalid = "border-[#B04A3F]!";
 const errMsg = "mt-2 text-[0.85rem] text-[#B04A3F]";
 
 type FieldErrors = { cond?: string; zip?: string; age?: string; submit?: string };
