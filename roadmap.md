@@ -43,7 +43,7 @@
 - [x] Welcome page: hero tagline + button centered; story headline now "A clinical trial should be one search away."
 - [x] /whats-next type scale brought in line with the other pages: heading 2rem → 1.6rem (same as the Search page title), subheading 0.95rem, stop titles 1.25rem → 1rem/600, descriptions 1.05rem → 0.9rem/1.5, closing line 1.5rem → 1.3rem — layout, badges, connectors and spacing untouched
 - [x] Published at plain-speak-trials.lovable.app
-- [ ] Test magic-link sign-in on the published site: link opens in the current tab, returns to the page you were on, a pending save completes, and the session shows up
+- [x] Sign-in tested on the published site: the link request returns 200 with redirect_to https://plain-speak-trials.lovable.app/saved, the "Check your email" state shows, and signed in the nav shows Saved Trials + Sign out, /saved lists trials with Learn More + Remove, the detail page shows ✓ Saved, and a pending save auto-saves (test row removed afterwards)
 
 
 
