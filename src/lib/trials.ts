@@ -12,8 +12,6 @@ export type SearchParams = {
 
 /** Result-side info: set when no trials were within 50 miles and the search widened. */
 export type Widened = number | "us" | undefined;
-declare module "@/lib/trials" {}
-export type SearchParamsWithWidened = SearchParams & { widened?: Widened };
 
 export type Trial = {
   id: string;
@@ -33,6 +31,8 @@ export type Trial = {
   eligibility?: string | undefined;
   locations: TrialLocation[];
   centralContacts?: TrialContact[];
+  /** Matched only the broad keyword search, not the condition search. */
+  broadOnly?: boolean | undefined;
 };
 
 export type TrialLocation = {
@@ -167,14 +167,15 @@ export async function searchTrials(p: SearchParams): Promise<Trial[]> {
   if (!loc) throw new Error("We couldn't find that zip code. Please check it and try again.");
   const steps: Array<number | undefined> = [50, 100, 250, undefined];
   let list: Trial[] = [];
+  let widened: Widened;
   for (const miles of steps) {
     list = await searchOnce(p.cond, loc.lat, loc.lon, miles);
     if (list.length) {
-      p.widened = miles === 50 ? undefined : miles ?? "us";
+      widened = miles === 50 ? undefined : miles ?? "us";
       break;
     }
   }
-  saveResults(p, list);
+  saveResults(p, list, widened);
   return list;
 }
 
@@ -226,8 +227,11 @@ export async function fetchTrial(id: string): Promise<Trial> {
 }
 
 const RKEY = "fmt-results";
-function saveResults(p: SearchParams, trials: Trial[]) {
-  try { sessionStorage.setItem(RKEY, JSON.stringify({ key: JSON.stringify(p), trials })); } catch { /* quota */ }
+function saveResults(p: SearchParams, trials: Trial[], widened?: Widened) {
+  try { sessionStorage.setItem(RKEY, JSON.stringify({ key: JSON.stringify(p), trials, widened })); } catch { /* quota */ }
+}
+export function loadWidened(): Widened {
+  try { return JSON.parse(sessionStorage.getItem(RKEY) ?? "null")?.widened; } catch { return undefined; }
 }
 export function loadResults(p: SearchParams): Trial[] | null {
   try {
