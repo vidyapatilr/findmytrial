@@ -115,29 +115,14 @@ function ResultsPage() {
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {!params?.nationwide && (
-              <>
-                {([100, 250] as const)
-                  .filter((m) => (params?.miles ?? 50) !== m)
-                  .map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      disabled={widening}
-                      onClick={() => widen(m)}
-                      className="rounded-lg border border-accent px-4 py-2 text-[0.9rem] font-medium text-accent transition hover:bg-tag disabled:opacity-60"
-                    >
-                      Try {m} miles around {params?.zip}
-                    </button>
-                  ))}
-                <button
-                  type="button"
-                  disabled={widening}
-                  onClick={() => widen()}
-                  className="rounded-lg border border-accent px-4 py-2 text-[0.9rem] font-medium text-accent transition hover:bg-tag disabled:opacity-60"
-                >
-                  Anywhere in the US
-                </button>
-              </>
+              <button
+                type="button"
+                disabled={widening}
+                onClick={() => widen()}
+                className="rounded-lg border border-accent px-4 py-2 text-[0.9rem] font-medium text-accent transition hover:bg-tag disabled:opacity-60"
+              >
+                Anywhere in the US
+              </button>
             )}
             <Link
               to="/search"
