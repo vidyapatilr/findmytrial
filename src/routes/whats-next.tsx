@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Bell, Globe, Map, Users } from "lucide-react";
+import { Bell, Globe, Mail, Map } from "lucide-react";
 
 export const Route = createFileRoute("/whats-next")({
   head: () => ({
@@ -38,9 +38,9 @@ const plans = [
     d: "Notify families when new recruiting trials open for their condition.",
   },
   {
-    icon: Users,
-    t: "Care team sharing",
-    d: "One click to send a trial shortlist directly to a provider.",
+    icon: Mail,
+    t: "Email a trial to yourself or your care team",
+    d: "Send the plain English summary of any trial straight to your own inbox or to your doctor, so nothing gets lost between appointments.",
   },
 ];
 
