@@ -127,7 +127,7 @@ function RootComponent() {
   const appPage = searchActive || pathname.startsWith("/saved");
   const whatsNextActive = pathname.startsWith("/whats-next");
   const navCls = (active: boolean) =>
-    `text-[15px] font-semibold text-foreground transition-colors hover:text-accent ${active ? "text-primary underline decoration-2 underline-offset-[6px]" : ""}`;
+    `text-[15px] font-semibold text-foreground transition-colors hover:text-accent ${active ? "text-green-text underline decoration-primary decoration-2 underline-offset-[6px]" : ""}`;
 
   return (
     <QueryClientProvider client={queryClient}>

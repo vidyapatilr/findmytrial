@@ -278,7 +278,7 @@ function TrialPage() {
           )}
           {emailErr && <p className="text-destructive" role="alert">Unable to send email. Please try again or use the Download as PDF option.</p>}
 
-          <a href={url} target="_blank" rel="noreferrer" className="inline-block text-accent underline">View full listing on ClinicalTrials.gov</a>
+          <a href={url} target="_blank" rel="noreferrer" className="inline-block text-green-text underline">View full listing on ClinicalTrials.gov</a>
         </>
       )}
     </div>

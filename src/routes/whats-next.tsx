@@ -48,10 +48,10 @@ function WhatsNext() {
   return (
     <div className="relative -my-8 left-1/2 w-screen -translate-x-1/2">
       <div className="mx-auto w-full max-w-[1120px] px-5 pt-[44px] pb-12 min-[760px]:mx-0 min-[760px]:pl-[100px]">
-        <h1 className="font-display text-[1.6rem] font-normal leading-[1.25] text-sage-deep">
+        <h1 className="font-display text-[1.6rem] font-normal leading-[1.25] text-green-text">
           Where FindMyTrial is Going
         </h1>
-        <p className="mt-1 text-[0.95rem] italic text-accent">
+        <p className="mt-1 text-[0.95rem] italic font-medium text-green-text-soft">
           Built in 72 hours. Designed to grow.
         </p>
 

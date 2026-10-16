@@ -43,6 +43,8 @@
   --color-gold: var(--gold);
   --color-ink: var(--ink);
   --color-sage-deep: var(--sage-deep);
+  --color-green-text: var(--green-text);
+  --color-green-text-soft: var(--green-text-soft);
   --color-muted-deep: var(--muted-deep);
   --color-muted-ink: var(--muted-ink);
 
@@ -91,6 +93,8 @@
   --gold: #B8963E;
   --ink: #1A1A1A;
   --sage-deep: #4F7F63;
+  --green-text: #2F5A43;
+  --green-text-soft: #3F6B52;
   --muted-deep: #6B6560;
   --muted-ink: #5A544F;
 
