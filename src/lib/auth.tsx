@@ -105,23 +105,41 @@ export function SignInForm() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
+  const [email, setEmail] = useState("");
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true); setErr(false);
     try {
-      // Always land on Saved Trials after signing in, wherever the link was requested from.
-      await sendMagicLink(new FormData(e.currentTarget).get("email") as string, "/saved");
+      const addr = new FormData(e.currentTarget).get("email") as string;
+      await sendMagicLink(addr, "/saved");
+      setEmail(addr);
       setSent(true);
+    } catch { setErr(true); }
+    finally { setBusy(false); }
+  }
+
+  async function verify(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true); setErr(false);
+    try {
+      const token = (new FormData(e.currentTarget).get("code") as string).trim();
+      const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+      if (error) throw error;
     } catch { setErr(true); }
     finally { setBusy(false); }
   }
 
   if (sent) {
     return (
-      <div className="mt-3 space-y-2" role="status">
-        <p className="text-primary">Check your email for a sign in link. Open it on this device to finish saving.</p>
-        <button type="button" onClick={() => setSent(false)} className="text-[0.9rem] text-green-text underline">Wrong email? Use a different one.</button>
+      <div className="mt-3 space-y-2">
+        <p className="text-primary">Check your email for a 6-digit sign-in code, and enter it here — no new tab needed.</p>
+        <form onSubmit={verify} className="space-y-3">
+          <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required placeholder="6-digit code" aria-label="6-digit sign-in code" className="w-full rounded-lg border border-border bg-background px-4 py-2" />
+          <button disabled={busy} className="w-full rounded-lg bg-accent px-5 py-3 font-medium text-accent-foreground hover:bg-primary-hover disabled:opacity-50">{busy ? "Checking…" : "Sign in"}</button>
+        </form>
+        {err && <p className="text-destructive" role="alert">That code didn't work. Please check it and try again.</p>}
+        <button type="button" onClick={() => { setSent(false); setErr(false); }} className="text-[0.9rem] text-green-text underline">Wrong email? Use a different one.</button>
       </div>
     );
   }
