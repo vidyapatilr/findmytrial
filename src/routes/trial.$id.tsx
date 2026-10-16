@@ -74,13 +74,37 @@ function TrialPage() {
     finally { setSaveBusy(false); }
   }
 
+  // Summaries stream in as they're written, and are remembered on the server
+  // so the next visit to the same trial is instant.
+  const [sumDone, setSumDone] = useState(false);
+  const trialId = trial?.id;
   useEffect(() => {
-    if (!trial) return;
-    setSum(null); setSumErr(false);
-    summarize({ data: { briefTitle: trial.title, briefSummary: trial.summary ?? "", eligibilityCriteria: trial.eligibility ?? "" } })
-      .then((r) => setSum(splitSummary(r.summary)))
-      .catch(() => setSumErr(true));
-  }, [trial, summarize]);
+    if (!trialId) return;
+    setSum(null); setSumErr(false); setSumDone(false);
+    const ac = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch(`/api/public/summary/${trialId}`, { signal: ac.signal });
+        if (!res.ok || !res.body) throw new Error("summary");
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let text = "";
+        let last = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          text += dec.decode(value, { stream: true });
+          if (Date.now() - last > 120) { last = Date.now(); setSum(splitSummary(text)); }
+        }
+        if (!text.trim()) throw new Error("empty");
+        setSum(splitSummary(text));
+        setSumDone(true);
+      } catch {
+        if (!ac.signal.aborted) setSumErr(true);
+      }
+    })();
+    return () => ac.abort();
+  }, [trialId]);
 
   const body = (text: string | undefined, placeholder: string, marker: "bullet" | "check" | "x" | "number" = "bullet") => {
     if (sumErr) return <p className="mt-3 text-muted-foreground">Plain-English summary unavailable for this trial. Please use the full listing below.</p>;
