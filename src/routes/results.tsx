@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ageFits, genderFits, loadResults, loadSearch, saveSearch, searchTrials, type SearchParams, type Trial } from "@/lib/trials";
+import { suggestConditions } from "@/lib/conditions";
+import { ageFits, genderFits, loadResults, loadSearch, loadWidened, searchTrials, UNREACHABLE, type SearchParams, type Trial, type Widened } from "@/lib/trials";
 
 export const Route = createFileRoute("/results")({
   head: () => ({
@@ -24,38 +25,29 @@ function ResultsPage() {
   const [error, setError] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>("near");
 
+  const [widened, setWidened] = useState<Widened>(undefined);
+  const [tips, setTips] = useState<string[]>([]);
+
+  function run(p: SearchParams) {
+    setError(null);
+    setTrials(null);
+    searchTrials(p)
+      .then((list) => { setWidened(loadWidened()); setTrials(list); })
+      .catch(() => setError(UNREACHABLE));
+  }
+
   useEffect(() => {
     const p = loadSearch();
     setParams(p);
     if (!p) return;
-    if (p.nationwide) setSort("recent");
     const cached = loadResults(p);
-    if (cached) return setTrials(cached);
-    searchTrials(p).then(setTrials).catch(() => setError("Unable to load trials right now. Please try again."));
+    if (cached) { setWidened(loadWidened()); setTrials(cached); return; }
+    run(p);
   }, []);
 
-  // Re-runs the same search with a wider radius when the person asks for it
-  // from the no-results card. The spinner shows because trials is cleared.
-  const [widening, setWidening] = useState(false);
-  async function widen(miles?: number) {
-    if (!params || widening) return;
-    setWidening(true);
-    setError(null);
-    // No miles argument means nationwide: no distance limit at all.
-    const p: SearchParams =
-      miles === undefined ? { ...params, nationwide: true, miles: undefined } : { ...params, miles };
-    if (p.nationwide) setSort("recent");
-    setParams(p);
-    setTrials(null);
-    saveSearch(p);
-    try {
-      setTrials(await searchTrials(p));
-    } catch {
-      setError("Unable to load trials right now. Please try again.");
-    } finally {
-      setWidening(false);
-    }
-  }
+  useEffect(() => {
+    if (trials?.length === 0 && params) suggestConditions(params.cond, 3).then(setTips).catch(() => setTips([]));
+  }, [trials, params]);
 
   const visible = useMemo(() => {
     if (!trials || !params) return [];
@@ -69,9 +61,9 @@ function ResultsPage() {
 
   const counts = useMemo(() => {
     const c: Record<string, number> = {};
-    for (const t of visible) c[t.phaseGroup] = (c[t.phaseGroup] ?? 0) + 1;
+    for (const t of trials ?? []) c[t.phaseGroup] = (c[t.phaseGroup] ?? 0) + 1;
     return ["Phase 1", "Phase 2", "Phase 3", "Phase 4", "Other"].filter((k) => c[k]).map((k) => [k, c[k]] as const);
-  }, [visible]);
+  }, [trials]);
 
   const showBadge = params?.age !== undefined && params?.gender && params.gender !== "Any";
 
@@ -86,44 +78,23 @@ function ResultsPage() {
       {params === null && <p className="mt-4 text-lg">Start a new search to see trials.</p>}
       {params && (
         <h1 className="mt-4 font-display text-[1.6rem] font-normal leading-[1.25] break-words">
-          {params.nationwide ? (
-            <>Trials for “{params.cond}” anywhere in the US</>
-          ) : (
-            <>
-              Trials for “{params.cond}” near {params.zip}
-              {params.place?.city ? ` (${params.place.city}${params.place.state ? `, ${params.place.state}` : ""})` : ""}
-            </>
-          )}
+          Trials for “{params.cond}” near {params.zip}
+          {params.place?.city ? ` (${params.place.city}${params.place.state ? `, ${params.place.state}` : ""})` : ""}
         </h1>
       )}
       {params && !trials && !error && <div className="mt-4 flex flex-col items-center gap-4 text-muted-foreground" role="status"><div className="h-10 w-10 animate-spin rounded-full border-4 border-tag border-t-primary" /><p className="text-lg">Searching recruiting trials…</p></div>}
-      {error && <p className="mt-4 rounded-lg border border-border bg-card p-4 text-destructive">{error}</p>}
+      {error && (
+        <div className="mt-4 rounded-lg border border-border bg-card p-4">
+          <p className="text-destructive">{error}</p>
+          <button type="button" onClick={() => params && run(params)} className="mt-3 rounded-lg btn-outline px-4 py-2 text-[0.9rem]">Try again</button>
+        </div>
+      )}
       {trials && trials.length === 0 && (
         <div className="mt-4 rounded-2xl border border-border bg-card p-6">
-          <p className="text-lg">
-            {params?.nationwide ? (
-              <>
-                No recruiting trials found for {params?.cond} anywhere in the US. Try a broader condition name, such as
-                'cancer' instead of a specific type.
-              </>
-            ) : (
-              <>
-                No recruiting trials found for {params?.cond} within {params?.miles ?? 50} miles of {params?.zip}. Try a
-                broader condition name, such as 'cancer' instead of a specific type.
-              </>
-            )}
-          </p>
+          <p className="text-lg">No recruiting trials found for {params?.cond} within 50 miles of {params?.zip}.</p>
+          <p className="mt-2">Try a broader name, such as 'cancer' instead of a specific type, or check the spelling.</p>
+          {tips.length > 0 && <p className="mt-2 text-[0.9rem] text-muted-foreground">Try: {tips.join(" · ")}</p>}
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            {!params?.nationwide && (
-              <button
-                type="button"
-                disabled={widening}
-                onClick={() => widen()}
-                className="rounded-lg btn-outline px-4 py-2 text-[0.9rem] disabled:opacity-60"
-              >
-                Anywhere in the US
-              </button>
-            )}
             <Link
               to="/search"
               className="rounded-lg btn-outline px-4 py-2 text-[0.9rem]"
@@ -137,6 +108,16 @@ function ResultsPage() {
         <p className="mt-4 rounded-2xl border border-border bg-card p-6 text-lg">
           No trials found near you — try a broader condition name (e.g. 'cancer' instead of 'lung adenocarcinoma')
         </p>
+      )}
+      {trials && trials.length > 0 && (
+        <>
+          <p className="mt-2 text-[0.85rem] text-muted-foreground">Results come from ClinicalTrials.gov. Not every trial is listed there, so ask your care team about other options.</p>
+          {widened !== undefined && (
+            <p className="mt-3 text-[0.95rem]">
+              No trials within 50 miles. {widened === "us" ? "Showing the nearest trials in the US." : `Showing the nearest trials within ${widened} miles.`}
+            </p>
+          )}
+        </>
       )}
       {visible.length > 0 && (
         <>
@@ -158,6 +139,11 @@ function ResultsPage() {
             {visible.map((t) => (
               <li key={t.id} className="flex h-full flex-col rounded-[14px] border border-border bg-card p-5">
                 <div className="flex flex-wrap gap-2">
+                  {t.status === "NOT_YET_RECRUITING" ? (
+                    <span className="rounded-full bg-tag px-3 py-1 text-[0.8rem] font-medium text-tag-foreground">Not yet recruiting</span>
+                  ) : (
+                    <span className="rounded-full bg-primary px-3 py-1 text-[0.8rem] font-medium text-primary-foreground">Recruiting</span>
+                  )}
                   <span className="rounded-full bg-tag px-3 py-1 text-[0.8rem] font-medium text-tag-foreground">{t.phase}</span>
                   {showBadge && ageFits(t, params!.age!) && genderFits(t, params!.gender!) && (
                     <span className="rounded-full bg-primary px-3 py-1 text-[0.8rem] font-medium text-primary-foreground">✓ Matches your profile</span>
@@ -168,6 +154,7 @@ function ResultsPage() {
                   {t.city ? `${t.city}${t.state ? `, ${t.state}` : ""}` : "Location not listed"}
                   {Number.isFinite(t.distance) && ` · about ${Math.round(t.distance)} mi away`}
                 </p>
+                {t.broadOnly && <p className="-mt-2 mb-4 text-[0.8rem] text-muted-foreground">Matched on study name, treatment or keyword</p>}
                 <Link
                   to="/trial/$id"
                   params={{ id: t.id }}

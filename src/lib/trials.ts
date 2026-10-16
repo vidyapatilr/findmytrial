@@ -6,11 +6,12 @@ export type SearchParams = {
   age?: number | undefined;
   gender?: "Any" | "Male" | "Female" | undefined;
   place?: { city?: string | undefined; state?: string | undefined } | undefined;
-  // Search radius in miles around the zip code; 50 unless widened from the
-  // no-results screen. nationwide = no distance limit at all.
   miles?: number | undefined;
   nationwide?: boolean | undefined;
 };
+
+/** Result-side info: set when no trials were within 50 miles and the search widened. */
+export type Widened = number | "us" | undefined;
 
 export type Trial = {
   id: string;
@@ -30,6 +31,8 @@ export type Trial = {
   eligibility?: string | undefined;
   locations: TrialLocation[];
   centralContacts?: TrialContact[];
+  /** Matched only the broad keyword search, not the condition search. */
+  broadOnly?: boolean | undefined;
 };
 
 export type TrialLocation = {
@@ -115,29 +118,64 @@ export async function geocodeZip(zip: string): Promise<GeoPlace | null> {
   };
 }
 
-export async function searchTrials(p: SearchParams): Promise<Trial[]> {
-  // A nationwide search has no origin point: no geo filter, no distances.
-  let lat: number | undefined;
-  let lon: number | undefined;
-  if (!p.nationwide) {
-    const loc = await geocodeZip(p.zip);
-    if (!loc) throw new Error("We couldn't find that zip code. Please check it and try again.");
-    lat = loc.lat;
-    lon = loc.lon;
-  }
-  const q = new URLSearchParams({
-    "query.cond": p.cond,
-    "filter.overallStatus": "RECRUITING",
-    fields: FIELDS,
-    pageSize: "100",
-  });
-  if (!p.nationwide) q.set("filter.geo", `distance(${lat},${lon},${p.miles ?? 50}mi)`);
-  const res = await fetch(`https://clinicaltrials.gov/api/v2/studies?${q}`);
-  if (!res.ok) throw new Error("Trial listings are unavailable right now. Please try again.");
-  const data = await res.json();
+export const UNREACHABLE = "We could not reach ClinicalTrials.gov. Please try again in a moment.";
+const STATUSES = "RECRUITING|NOT_YET_RECRUITING";
+
+// Follows nextPageToken until every page is loaded.
+async function fetchAll(key: "query.cond" | "query.term", text: string, geo?: string) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const list = (data.studies ?? []).map((s: any) => mapStudy(s, lat, lon));
-  saveResults(p, list);
+  const out: any[] = [];
+  let token: string | undefined;
+  for (let i = 0; i < 50; i++) {
+    const q = new URLSearchParams({ [key]: text, "filter.overallStatus": STATUSES, fields: FIELDS, pageSize: "100" });
+    if (geo) q.set("filter.geo", geo);
+    if (token) q.set("pageToken", token);
+    const res = await fetch(`https://clinicaltrials.gov/api/v2/studies?${q}`);
+    if (!res.ok) throw new Error(UNREACHABLE);
+    const data = await res.json();
+    out.push(...(data.studies ?? []));
+    token = data.nextPageToken;
+    if (!token) break;
+  }
+  return out;
+}
+
+/** Condition matches first, then broad-only matches; each group by distance. Deduped by NCT ID. */
+export function mergeResults(condList: Trial[], termList: Trial[]): Trial[] {
+  const seen = new Set<string>();
+  const a = [...condList].sort((x, y) => x.distance - y.distance).filter((t) => !seen.has(t.id) && seen.add(t.id));
+  const b = [...termList]
+    .sort((x, y) => x.distance - y.distance)
+    .filter((t) => !seen.has(t.id) && seen.add(t.id))
+    .map((t) => ({ ...t, broadOnly: true }));
+  return [...a, ...b];
+}
+
+async function searchOnce(cond: string, lat?: number, lon?: number, miles?: number): Promise<Trial[]> {
+  const geo = miles !== undefined && lat !== undefined ? `distance(${lat},${lon},${miles}mi)` : undefined;
+  const [c, t] = await Promise.allSettled([fetchAll("query.cond", cond, geo), fetchAll("query.term", cond, geo)]);
+  if (c.status === "rejected" && t.status === "rejected") throw new Error(UNREACHABLE);
+  const map = (r: PromiseSettledResult<unknown[]>) =>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    r.status === "fulfilled" ? (r.value as any[]).map((s) => mapStudy(s, lat, lon)) : [];
+  return mergeResults(map(c), map(t));
+}
+
+/** Searches 50 mi, then widens to 100, 250, then the whole US. Sets p.widened when it had to widen. */
+export async function searchTrials(p: SearchParams): Promise<Trial[]> {
+  const loc = await geocodeZip(p.zip);
+  if (!loc) throw new Error("We couldn't find that zip code. Please check it and try again.");
+  const steps: Array<number | undefined> = [50, 100, 250, undefined];
+  let list: Trial[] = [];
+  let widened: Widened;
+  for (const miles of steps) {
+    list = await searchOnce(p.cond, loc.lat, loc.lon, miles);
+    if (list.length) {
+      widened = miles === 50 ? undefined : miles ?? "us";
+      break;
+    }
+  }
+  saveResults(p, list, widened);
   return list;
 }
 
@@ -189,8 +227,11 @@ export async function fetchTrial(id: string): Promise<Trial> {
 }
 
 const RKEY = "fmt-results";
-function saveResults(p: SearchParams, trials: Trial[]) {
-  try { sessionStorage.setItem(RKEY, JSON.stringify({ key: JSON.stringify(p), trials })); } catch { /* quota */ }
+function saveResults(p: SearchParams, trials: Trial[], widened?: Widened) {
+  try { sessionStorage.setItem(RKEY, JSON.stringify({ key: JSON.stringify(p), trials, widened })); } catch { /* quota */ }
+}
+export function loadWidened(): Widened {
+  try { return JSON.parse(sessionStorage.getItem(RKEY) ?? "null")?.widened; } catch { return undefined; }
 }
 export function loadResults(p: SearchParams): Trial[] | null {
   try {

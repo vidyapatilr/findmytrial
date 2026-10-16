@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { lookupConditions, recogniseCondition, suggestConditions } from "@/lib/conditions";
-import { geocodeZip, isValidUSZip, isValidZip, loadSearch, saveSearch, searchTrials, type SearchParams } from "@/lib/trials";
+import { lookupConditions } from "@/lib/conditions";
+import { geocodeZip, isValidUSZip, isValidZip, loadSearch, saveSearch, searchTrials, UNREACHABLE, type SearchParams } from "@/lib/trials";
 
 export const Route = createFileRoute("/search")({
   head: () => ({
@@ -146,23 +146,6 @@ function SearchPage() {
       return;
     }
 
-    // A gentle nudge, never a wall: the first click asks whether the words name a
-    // condition, and a second click searches whatever they typed.
-    if (condWarn === null && pickedTextRef.current !== cond.trim()) {
-      setBusy(true);
-      try {
-        if ((await recogniseCondition(cond.trim())) === "no") {
-          setCondWarn(await suggestConditions(cond.trim(), 3));
-          condRef.current?.focus();
-          return;
-        }
-      } catch {
-        // A lookup hiccup must never block a search.
-      } finally {
-        setBusy(false);
-      }
-    }
-
     runSearch();
   }
 
@@ -185,8 +168,8 @@ function SearchPage() {
       saveSearch(params);
       await searchTrials(params);
       navigate({ to: "/results" });
-    } catch {
-      setErrors({ submit: "Unable to load trials right now. Please try again." });
+    } catch (err) {
+      setErrors({ submit: err instanceof Error && err.message === UNREACHABLE ? UNREACHABLE : "Unable to load trials right now. Please try again." });
     } finally {
       setBusy(false);
     }
