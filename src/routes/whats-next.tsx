@@ -48,12 +48,13 @@ function WhatsNext() {
   return (
     <div className="relative -my-8 left-1/2 w-screen -translate-x-1/2">
       <div className="mx-auto w-full max-w-[1120px] px-5 pt-[44px] pb-12 min-[760px]:mx-0 min-[760px]:pl-[100px]">
-        <h1 className="font-display text-[2rem] leading-tight text-sage-deep">
+        <h1 className="font-display text-[1.6rem] font-normal leading-[1.25] text-sage-deep">
           Where FindMyTrial is Going
         </h1>
-        <p className="mt-1 italic text-accent">
+        <p className="mt-1 text-[0.95rem] italic text-accent">
           Built in 72 hours. Designed to grow.
         </p>
+
 
         <ol className="relative mt-16 grid gap-8 min-[760px]:grid-cols-4 min-[760px]:gap-7">
           {/* dashed connector: horizontal on desktop, vertical on mobile */}
@@ -76,23 +77,25 @@ function WhatsNext() {
                 <I size={28} strokeWidth={1.7} />
               </span>
               <div>
-                <h2 className="text-[1.25rem] font-semibold text-foreground min-[760px]:mt-5">
+                <h2 className="text-[1rem] font-semibold leading-[1.4] text-foreground min-[760px]:mt-5">
                   {t}
                 </h2>
-                <p className="mt-1 text-[1.05rem] leading-[1.6] text-muted-ink">
+                <p className="mt-1 text-[0.9rem] leading-[1.5] text-muted-ink">
                   {d}
                 </p>
+
               </div>
             </li>
           ))}
         </ol>
 
         <div className="mt-14">
-          <p className="font-display text-[1.5rem] leading-snug text-foreground">
+          <p className="font-display text-[1.3rem] leading-snug text-foreground">
             FindMyTrial was built for one family. The goal is to reach every
             family.
           </p>
         </div>
+
       </div>
     </div>
   );
