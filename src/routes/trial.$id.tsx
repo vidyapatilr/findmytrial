@@ -6,8 +6,9 @@ import { fetchTrial, findCachedTrial, type Trial } from "@/lib/trials";
 import { toast } from "sonner";
 import { setPendingSave } from "@/lib/saved";
 import { useAuth } from "@/lib/auth";
-import { Mail, Phone } from "lucide-react";
-import { CONTACT_FALLBACK_NOTE, CONTACT_SOURCE_NOTE, NO_CONTACT, contactPhoneHref, contactPhoneLabel, locationContactRows } from "@/lib/trial-contacts";
+import { Check, X, Mail, Phone } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { CONTACT_FALLBACK_NOTE, CONTACT_SOURCE_NOTE, NO_CONTACT, contactPhoneHref, contactPhoneLabel, locationContactRows, visibleLocations } from "@/lib/trial-contacts";
 
 export const Route = createFileRoute("/trial/$id")({
   head: ({ params }) => ({
@@ -34,6 +35,7 @@ function TrialPage() {
   const isSaved = savedIds.has(id);
   const [saveBusy, setSaveBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [locationsExpanded, setLocationsExpanded] = useState(false);
   const [sum, setSum] = useState<SummarySections | null>(null);
   const [sumErr, setSumErr] = useState(false);
   const summarize = useServerFn(getTrialSummary);
@@ -42,6 +44,7 @@ function TrialPage() {
   const usesCentralContact = contactRows.some((row) => row.central);
 
   useEffect(() => {
+    setLocationsExpanded(false);
     const c = findCachedTrial(id);
     if (c) {
       setTrial(c);
@@ -79,23 +82,28 @@ function TrialPage() {
       .catch(() => setSumErr(true));
   }, [trial, summarize]);
 
-  const body = (text: string | undefined, placeholder: string) => {
+  const body = (text: string | undefined, placeholder: string, marker: "bullet" | "check" | "x" | "number" = "bullet") => {
     if (sumErr) return <p className="mt-3 text-muted-foreground">Plain-English summary unavailable for this trial. Please use the full listing below.</p>;
     if (!sum) return <p className="mt-3 animate-pulse text-muted-foreground">{placeholder}</p>;
     const rows = toRenderLines(text ?? "");
     if (!rows.length) return <p className="mt-3 text-muted-foreground">Not clearly stated in the listing.</p>;
+    let number = 0;
     return (
       <div className="mt-3 text-[0.95rem] leading-[1.6]">
-        {rows.map((r, i) =>
-          r.bullet ? (
-            <div key={i} className="mt-2 flex gap-2.5 leading-[1.6] first:mt-0">
-              <span aria-hidden="true" className="text-accent">•</span>
-              <span className="flex-1">{r.text}</span>
+        {rows.map((r, i) => {
+          if (r.bullet) number += 1;
+          return r.bullet ? (
+            <div key={i} className="mt-2.5 flex items-start gap-2.5 leading-[1.6] first:mt-0">
+              {marker === "check" ? <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                : marker === "x" ? <X aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-exclusion" />
+                : marker === "number" ? <span aria-hidden="true" className="mt-px flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-tag text-[0.8rem] font-semibold text-green-text">{number}</span>
+                : <span aria-hidden="true" className="text-accent">•</span>}
+              <span className="min-w-0 flex-1">{r.text}</span>
             </div>
           ) : (
-            <p key={i} className="mt-2 leading-[1.6] first:mt-0">{r.text}</p>
-          ),
-        )}
+            <p key={i} className={`mt-2 leading-[1.6] first:mt-0 ${/^(This study might be relevant for people who:|You likely cannot join if you:)/.test(r.text) ? "text-muted-foreground" : ""}`}>{r.text}</p>
+          );
+        })}
       </div>
     );
   };
@@ -220,22 +228,26 @@ function TrialPage() {
       )}
       {trial && (
         <>
-          <h1 className="max-w-[900px] font-display text-[1.6rem] font-normal leading-[1.25] break-words">{trial.title}</h1>
-          <div className="-mt-1 flex flex-wrap gap-2">
+          <header>
+          <h1 className="max-w-[900px] font-display text-[1.6rem] font-normal leading-[1.3] break-words">{trial.title}</h1>
+          <div className="mt-3 flex flex-wrap gap-2">
             <span className="rounded-full bg-tag px-3 py-1 text-[0.8rem] font-medium text-tag-foreground">{trial.phase}</span>
             <span className="rounded-full bg-primary px-3 py-1 text-[0.8rem] font-medium text-primary-foreground">
               {trial.status === "RECRUITING" || !trial.status ? "Recruiting" : trial.status.replace(/_/g, " ").toLowerCase()}
             </span>
           </div>
+          </header>
 
-          <section className={card}>
-            <h2 className={h2}>Nearby Locations</h2>
+          <div className="grid grid-cols-1 items-start gap-y-4 min-[1000px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[1000px]:gap-x-6">
+          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-1`}><h2 className={h2}>In Plain English</h2>{body(sum?.testing, "Reading this trial for you...")}</section>
+          <section className={`${card} min-w-0 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:col-start-2 min-[1000px]:row-start-1 min-[1000px]:row-span-7 min-[1000px]:max-h-[calc(100vh-48px)] min-[1000px]:overflow-y-auto`}>
+            <h2 className={h2}>Nearby Locations <span className="font-sans text-[0.85rem] text-muted-foreground">({trial.locations.length})</span></h2>
             {usesCentralContact && <p className="mt-3 text-[0.8rem] text-muted-foreground">{CONTACT_FALLBACK_NOTE}</p>}
             {trial.locations?.length ? (
-              <ul className="mt-4 max-h-96 space-y-3 overflow-auto">
-                {trial.locations.map((l, i) => (
+              <ul className="mt-4 space-y-3">
+                {visibleLocations(trial.locations, locationsExpanded).map((l, i) => (
                   <li key={i} className="border-b border-border pb-3 last:border-0">
-                    <p className="text-[0.95rem] font-medium">
+                    <p className="text-[0.95rem] leading-[1.6]">
                       {[l.city, l.state].filter(Boolean).join(", ") || "Location not listed"}
                       {Number.isFinite(l.distance) && <span className="font-normal text-muted-deep"> · about {Math.round(l.distance)} mi</span>}
                     </p>
@@ -253,26 +265,29 @@ function TrialPage() {
                 ))}
               </ul>
             ) : <p className="mt-3 text-muted-foreground">No locations listed.</p>}
+            {trial.locations.length > 5 && <Button variant="link" onClick={() => setLocationsExpanded((expanded) => !expanded)} aria-expanded={locationsExpanded} className="mt-3 h-auto whitespace-normal p-0 text-[0.85rem] font-semibold text-green-text">{locationsExpanded ? "Show fewer" : `Show all ${trial.locations.length} locations`}</Button>}
             <p className="mt-3 text-[0.8rem] text-muted-foreground">{CONTACT_SOURCE_NOTE}</p>
           </section>
 
-          <section className={card}><h2 className={h2}>In Plain English</h2>{body(sum?.testing, "Reading this trial for you...")}</section>
-          <section className={card}><h2 className={h2}>Who This Might Be For</h2>{body(sum?.for, "Loading...")}</section>
-          <section className={card}><h2 className={h2}>Who Cannot Join</h2>{body(sum?.cannot, "Loading...")}</section>
-          <section className={card}>
+          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-2`}><h2 className={h2}>Who This Might Be For</h2>{body(sum?.for, "Loading...", "check")}</section>
+          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-3`}><h2 className={h2}>Who Cannot Join</h2>{body(sum?.cannot, "Loading...", "x")}</section>
+          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-4`}>
             <h2 className={h2}>Questions to Ask Your Care Team</h2>
-            {body(sum?.questions, "Loading...")}
+            {body(sum?.questions, "Loading...", "number")}
             {sum?.note && <p className="mt-4 text-sm italic text-muted-foreground">{sum.note}</p>}
           </section>
 
-          <div className="flex flex-wrap gap-3 print:hidden">
-            <button onClick={onSave} disabled={saveBusy} className={user && isSaved ? "rounded-lg btn-solid px-4 py-2 text-center text-[0.9rem] disabled:opacity-60" : "rounded-lg btn-outline px-4 py-2 text-center text-[0.9rem] disabled:opacity-60"}>{saveBusy ? "Saving…" : user && isSaved ? "✓ Saved" : "Save This Trial"}</button>
-            <button onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="rounded-lg btn-outline px-4 py-2 text-center text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-50">Download as PDF</button>
-            <button onClick={copy} className="rounded-lg btn-outline px-4 py-2 text-center text-[0.9rem]">Copy link to this trial</button>
+          <div className="min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-5">
+          <div className="grid grid-cols-2 gap-3 min-[600px]:grid-cols-3 min-[1000px]:grid-cols-2 min-[1200px]:grid-cols-3 print:hidden">
+            <Button variant="ghost" onClick={onSave} disabled={saveBusy} className={`h-auto min-h-11 whitespace-normal rounded-lg px-3 py-2 text-center text-[0.9rem] ${user && isSaved ? "btn-solid" : "btn-outline"}`}>{saveBusy ? "Saving…" : user && isSaved ? "✓ Saved" : "Save This Trial"}</Button>
+            <Button variant="ghost" onClick={downloadPdf} disabled={!sum} title={sum ? undefined : "Waiting for the summary to finish loading"} className="btn-outline h-auto min-h-11 whitespace-normal rounded-lg px-3 py-2 text-center text-[0.9rem]">Download as PDF</Button>
+            <Button variant="ghost" onClick={copy} className="btn-outline h-auto min-h-11 whitespace-normal rounded-lg px-3 py-2 text-center text-[0.9rem]">Copy link to this trial</Button>
           </div>
           {copied && <p className="text-center text-primary sm:text-left" role="status">Link copied!</p>}
+          </div>
 
-          <a href={url} target="_blank" rel="noreferrer" className="inline-block text-green-text underline">View full listing on ClinicalTrials.gov</a>
+          <a href={url} target="_blank" rel="noreferrer" className="min-w-0 text-[0.95rem] text-green-text underline min-[1000px]:col-start-1 min-[1000px]:row-start-6">View full listing on ClinicalTrials.gov</a>
+          </div>
         </>
       )}
     </div>
