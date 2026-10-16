@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ageFits, genderFits, loadResults, loadSearch, searchTrials, type SearchParams, type Trial } from "@/lib/trials";
+import { ageFits, genderFits, loadResults, loadSearch, saveSearch, searchTrials, type SearchParams, type Trial } from "@/lib/trials";
 
 export const Route = createFileRoute("/results")({
   head: () => ({
@@ -32,6 +32,26 @@ function ResultsPage() {
     if (cached) return setTrials(cached);
     searchTrials(p).then(setTrials).catch(() => setError("Unable to load trials right now. Please try again."));
   }, []);
+
+  // Re-runs the same search with a wider radius when the person asks for it
+  // from the no-results card. The spinner shows because trials is cleared.
+  const [widening, setWidening] = useState(false);
+  async function widen(miles: number) {
+    if (!params || widening) return;
+    setWidening(true);
+    setError(null);
+    const p: SearchParams = { ...params, miles };
+    setParams(p);
+    setTrials(null);
+    saveSearch(p);
+    try {
+      setTrials(await searchTrials(p));
+    } catch {
+      setError("Unable to load trials right now. Please try again.");
+    } finally {
+      setWidening(false);
+    }
+  }
 
   const visible = useMemo(() => {
     if (!trials || !params) return [];
@@ -71,15 +91,30 @@ function ResultsPage() {
       {trials && trials.length === 0 && (
         <div className="mt-4 rounded-2xl border border-border bg-card p-6">
           <p className="text-lg">
-            No recruiting trials found for {params?.cond} within 50 miles of {params?.zip}. Try a broader condition
-            name, such as 'cancer' instead of a specific type.
+            No recruiting trials found for {params?.cond} within {params?.miles ?? 50} miles of {params?.zip}. Try a
+            broader condition name, such as 'cancer' instead of a specific type.
           </p>
-          <Link
-            to="/search"
-            className="mt-4 inline-block rounded-lg border border-accent px-4 py-2 text-[0.9rem] font-medium text-accent hover:bg-tag"
-          >
-            Back to search
-          </Link>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            {([100, 250] as const)
+              .filter((m) => (params?.miles ?? 50) !== m)
+              .map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  disabled={widening}
+                  onClick={() => widen(m)}
+                  className="rounded-lg border border-accent px-4 py-2 text-[0.9rem] font-medium text-accent transition hover:bg-tag disabled:opacity-60"
+                >
+                  Try {m} miles around {params?.zip}
+                </button>
+              ))}
+            <Link
+              to="/search"
+              className="rounded-lg border border-accent px-4 py-2 text-[0.9rem] font-medium text-accent hover:bg-tag"
+            >
+              Back to search
+            </Link>
+          </div>
         </div>
       )}
       {trials && trials.length > 0 && visible.length === 0 && (
