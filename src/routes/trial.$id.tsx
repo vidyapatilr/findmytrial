@@ -310,7 +310,7 @@ function TrialPage() {
             <PhaseLabel>{trial.phase}</PhaseLabel>
           </div>
           {trial.status === "NOT_YET_RECRUITING" && (
-            <p className="mt-2 text-[0.85rem] text-muted-foreground">Not yet recruiting trials cannot enroll people yet. Ask your care team about timing.</p>
+            <p className="mt-2 text-[0.85rem] text-muted-foreground">Trials that are opening soon cannot enroll people yet. Ask your care team about timing.</p>
           )}
           </header>
 
