@@ -41,6 +41,24 @@ export type Database = {
         }
         Relationships: []
       }
+      trial_summaries: {
+        Row: {
+          created_at: string
+          nct_id: string
+          summary: string
+        }
+        Insert: {
+          created_at?: string
+          nct_id: string
+          summary: string
+        }
+        Update: {
+          created_at?: string
+          nct_id?: string
+          summary?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
