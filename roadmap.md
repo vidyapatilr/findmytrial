@@ -37,6 +37,7 @@
 - [x] Landing story paragraph: swapped to Vidya's final wording — "mentioned it." now closes a sentence (the dash is gone), and "Give it a condition and a place, and an age if you like" replaces the older "condition, a place, and an age" phrasing
 - [x] Search page: the description line under the heading ("We search public listings on ClinicalTrials.gov…") is now dark #2D2D2D instead of muted grey, matching the heading
 - [x] Search "Type of condition": real condition names drop down as you type (NLM's free list of ~2,400 names, called straight from the browser), pickable by mouse or arrow keys; unrecognised words get a gentle teal nudge with clickable names on the first Find Trials click and the search runs on the second — a lookup hiccup never blocks a search
+- [x] Wider search on no results: when zero trials are found, "Try 100 miles" / "Try 250 miles around [zip]" buttons re-run the same search with a wider radius in place (search form unchanged); the empty message names the distance actually searched, and widened searches are cached separately
 - [ ] Publish, then test magic-link sign-in (user prefers the link open in the current tab; the email client decides, so confirm the session shows up on the published site)
 
 

@@ -4,6 +4,9 @@ export type SearchParams = {
   age?: number | undefined;
   gender?: "Any" | "Male" | "Female" | undefined;
   place?: { city?: string | undefined; state?: string | undefined } | undefined;
+  // Search radius in miles around the zip code; 50 unless widened from the
+  // no-results screen.
+  miles?: number | undefined;
 };
 
 export type Trial = {
@@ -114,7 +117,7 @@ export async function searchTrials(p: SearchParams): Promise<Trial[]> {
   const q = new URLSearchParams({
     "query.cond": p.cond,
     "filter.overallStatus": "RECRUITING",
-    "filter.geo": `distance(${lat},${lon},50mi)`,
+    "filter.geo": `distance(${lat},${lon},${p.miles ?? 50}mi)`,
     fields: FIELDS,
     pageSize: "100",
   });
