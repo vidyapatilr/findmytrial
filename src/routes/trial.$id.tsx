@@ -227,9 +227,10 @@ function TrialPage() {
     if (teamContact) {
       const lines = [
         { t: "Study team contact for this trial", bold: true, color: GREEN },
-        { t: [teamContact.name, teamContact.role].filter(Boolean).join(", "), bold: false, color: TEXT },
-        ...(teamContact.phone ? [{ t: contactPhoneLabel(teamContact), bold: false, color: TEXT }] : []),
-        ...(teamContact.email ? [{ t: teamContact.email, bold: false, color: TEXT }] : []),
+        ...(teamContact.name ? [{ t: [teamContact.name, teamContact.role].filter(Boolean).join(", "), bold: false, color: TEXT }] : []),
+        ...(teamContact.note ? [{ t: teamContact.note, bold: false, color: TEXT }] : []),
+        ...(teamContact.phone ? [{ t: `Phone: ${contactPhoneLabel(teamContact)}`, bold: false, color: TEXT }] : []),
+        ...(teamContact.email ? [{ t: `Email: ${teamContact.email}`, bold: false, color: TEXT }] : []),
       ];
       const boxH = lines.length * 14 + 12;
       y += 6;
@@ -264,9 +265,10 @@ function TrialPage() {
       para(place + dist, undefined, { bold: true, size: 10, lh: 12 });
       if (location.facility) para(location.facility, undefined, { color: SOFT, size: 9.5, lh: 12 });
       row?.contacts.forEach((contact) => {
-        para([contact.name, contact.role].filter(Boolean).join(", "), undefined, { size: 9.5, lh: 12 });
-        if (contact.phone) para(contactPhoneLabel(contact), undefined, { size: 9.5, lh: 12 });
-        if (contact.email) para(contact.email, undefined, { size: 9.5, lh: 12 });
+        if (contact.phone) para(`Phone: ${contactPhoneLabel(contact)}`, undefined, { size: 9.5, lh: 12 });
+        if (contact.name) para(contact.role ? `${contact.role}: ${contact.name}` : contact.name, undefined, { color: SOFT, size: 9.5, lh: 12 });
+        if (contact.note) para(contact.note, undefined, { color: SOFT, size: 9.5, lh: 12 });
+        if (contact.email) para(`Email: ${contact.email}`, undefined, { size: 9.5, lh: 12 });
       });
       if (row?.noContact) para(NO_CONTACT, undefined, { color: SOFT, size: 9.5, lh: 12 });
       y += 2;
