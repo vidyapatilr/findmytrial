@@ -1,4 +1,6 @@
 import type { TrialContact } from "@/lib/trial-contacts";
+import { logLoadingTiming } from "@/lib/loading-timing";
+import { REGISTRY_FIELDS, RESULTS_REQUEST_PAGE_SIZE } from "@/lib/registry-fields";
 
 export type SearchParams = {
   cond: string;
@@ -23,6 +25,9 @@ export type Trial = {
   state?: string | undefined;
   distance: number;
   startDate?: string | undefined;
+  lastUpdateDate?: string | undefined;
+  conditions?: string[];
+  overallOfficials?: Array<{ name?: string; affiliation?: string; role?: string }>;
   minAge?: number | undefined;
   maxAge?: number | undefined;
   sex?: string | undefined;
@@ -40,14 +45,14 @@ export type TrialLocation = {
   city?: string | undefined;
   state?: string | undefined;
   country?: string | undefined;
+  zip?: string | undefined;
+  geoPoint?: { lat: number; lon: number } | undefined;
+  status?: string | undefined;
   contactName?: string | undefined;
   contactPhone?: string | undefined;
   contacts?: TrialContact[];
   distance: number;
 };
-
-const FIELDS =
-  "NCTId,BriefTitle,OverallStatus,BriefSummary,EligibilityCriteria,MinimumAge,MaximumAge,Sex,ContactsLocationsModule,Phase,StudyType,StartDate";
 
 export function isValidZip(zip: string) {
   return /^[0-9]{5}$/.test(zip);
@@ -127,13 +132,15 @@ async function fetchAll(key: "query.cond" | "query.term", text: string, geo?: st
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const out: any[] = [];
   let token: string | undefined;
-  for (let i = 0; i < 50; i++) {
-    const q = new URLSearchParams({ [key]: text, "filter.overallStatus": STATUSES, fields: FIELDS, pageSize: "100" });
+  for (let i = 0; ; i++) {
+    const q = new URLSearchParams({ [key]: text, "filter.overallStatus": STATUSES, fields: REGISTRY_FIELDS, pageSize: String(RESULTS_REQUEST_PAGE_SIZE) });
     if (geo) q.set("filter.geo", geo);
     if (token) q.set("pageToken", token);
+    const started = performance.now();
     const res = await fetch(`https://clinicaltrials.gov/api/v2/studies?${q}`);
     if (!res.ok) throw new Error(UNREACHABLE);
     const data = await res.json();
+    logLoadingTiming("results", "registry-request", started, { query: key, page: i + 1 });
     out.push(...(data.studies ?? []));
     token = data.nextPageToken;
     if (!token) break;
@@ -163,8 +170,9 @@ async function searchOnce(cond: string, lat?: number, lon?: number, miles?: numb
 }
 
 /** Searches 50 mi, then widens to 100, 250, then the whole US. Sets p.widened when it had to widen. */
-export async function searchTrials(p: SearchParams): Promise<Trial[]> {
-  const loc = await geocodeZip(p.zip);
+export async function searchTrials(p: SearchParams, knownPlace?: GeoPlace): Promise<Trial[]> {
+  const started = performance.now();
+  const loc = knownPlace ?? await geocodeZip(p.zip);
   if (!loc) throw new Error("We couldn't find that zip code. Please check it and try again.");
   const steps: Array<number | undefined> = [50, 100, 250, undefined];
   let list: Trial[] = [];
@@ -177,6 +185,8 @@ export async function searchTrials(p: SearchParams): Promise<Trial[]> {
     }
   }
   saveResults(p, list, widened);
+  logLoadingTiming("results", "search-total", started);
+  logLoadingTiming("results", "ai-summary", performance.now(), { reason: "not-used-on-results" });
   return list;
 }
 
@@ -196,7 +206,7 @@ function mapStudy(s: any, lat?: number, lon?: number): Trial {
       const g = l.geoPoint;
       const d = g && lat !== undefined && lon !== undefined ? haversine(lat, lon, g.lat, g.lon) : Infinity;
       const c = (l.contacts ?? [])[0] ?? {};
-      locations.push({ facility: l.facility, city: l.city, state: l.state, country: l.country, contactName: c.name, contactPhone: c.phone, contacts: l.contacts ?? [], distance: d });
+      locations.push({ facility: l.facility, city: l.city, state: l.state, country: l.country, zip: l.zip, geoPoint: l.geoPoint, status: l.status, contactName: c.name, contactPhone: c.phone, contacts: l.contacts ?? [], distance: d });
       if (d < best.distance || best.city === undefined) best = { city: l.city, state: l.state, distance: d };
     }
     return {
@@ -209,6 +219,9 @@ function mapStudy(s: any, lat?: number, lon?: number): Trial {
       state: best.state,
       distance: best.distance,
       startDate: ps.statusModule?.startDateStruct?.date,
+      lastUpdateDate: ps.statusModule?.lastUpdatePostDateStruct?.date,
+      conditions: ps.conditionsModule?.conditions ?? [],
+      overallOfficials: ps.contactsLocationsModule?.overallOfficials ?? [],
       minAge: parseAge(elig.minimumAge),
       maxAge: parseAge(elig.maximumAge),
       sex: elig.sex,
@@ -221,10 +234,42 @@ function mapStudy(s: any, lat?: number, lon?: number): Trial {
   }
 }
 
-export async function fetchTrial(id: string): Promise<Trial> {
-  const res = await fetch(`https://clinicaltrials.gov/api/v2/studies/${encodeURIComponent(id)}?fields=${FIELDS}`);
-  if (!res.ok) throw new Error("We couldn't load this trial. Please try again.");
-  return mapStudy(await res.json());
+const registryLoads = new Map<string, { promise: Promise<Trial>; expires: number; trial?: Trial }>();
+
+export function fetchTrial(id: string): Promise<Trial> {
+  const existing = registryLoads.get(id);
+  if (existing && existing.expires > Date.now()) return existing.promise;
+  const entry: { promise: Promise<Trial>; expires: number; trial?: Trial } = {
+    expires: Infinity,
+    promise: (async () => {
+      const started = performance.now();
+      const res = await fetch(`https://clinicaltrials.gov/api/v2/studies/${encodeURIComponent(id)}?fields=${REGISTRY_FIELDS}`);
+      if (!res.ok) throw new Error("We couldn't load this trial. Please try again.");
+      const trial = mapStudy(await res.json());
+      const cached = findCachedTrial(id);
+      if (cached) {
+        trial.locations.forEach((location) => {
+          const old = cached.locations.find((l) => l.facility === location.facility && l.city === location.city && l.state === location.state);
+          if (old) location.distance = old.distance;
+        });
+        trial.locations.sort((a, b) => a.distance - b.distance);
+        trial.distance = trial.locations[0]?.distance ?? Infinity;
+      }
+      logLoadingTiming("trial", "registry-request", started);
+      return trial;
+    })().catch((error: unknown) => { registryLoads.delete(id); throw error; }),
+  };
+  registryLoads.set(id, entry);
+  void entry.promise.then((trial) => {
+    entry.trial = trial;
+    entry.expires = Date.now() + 60_000;
+  }, () => undefined);
+  return entry.promise;
+}
+
+export function prefetchTrial(id: string) {
+  // Hover/focus is best effort; click retries if the prefetch failed.
+  void fetchTrial(id).catch(() => undefined);
 }
 
 const RKEY = "fmt-results";
@@ -241,6 +286,8 @@ export function loadResults(p: SearchParams): Trial[] | null {
   } catch { return null; }
 }
 export function findCachedTrial(id: string): Trial | null {
+  const prefetched = registryLoads.get(id);
+  if (prefetched?.trial && prefetched.expires > Date.now()) return prefetched.trial;
   try {
     const r = JSON.parse(sessionStorage.getItem(RKEY) ?? "null");
     return r?.trials?.find((t: Trial) => t.id === id) ?? null;

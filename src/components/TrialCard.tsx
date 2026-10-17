@@ -16,6 +16,7 @@ export function TrialCard({
   note,
   action,
   onOpen,
+  onPrefetch,
 }: {
   nctId: string;
   title: string;
@@ -27,6 +28,7 @@ export function TrialCard({
   note?: ReactNode;
   action?: ReactNode;
   onOpen?: () => void;
+  onPrefetch?: () => void;
 }) {
   return (
     <li className="relative h-full">
@@ -34,6 +36,8 @@ export function TrialCard({
         to="/trial/$id"
         params={{ id: nctId }}
         onClick={onOpen}
+        onMouseEnter={onPrefetch}
+        onFocus={onPrefetch}
         className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-border bg-card transition-colors hover:border-primary hover:shadow-[0_8px_24px_rgba(60,50,40,0.1)] focus-visible:outline-[3px] focus-visible:outline-primary focus-visible:outline-offset-2"
       >
         <div className="flex flex-1 flex-col p-5">

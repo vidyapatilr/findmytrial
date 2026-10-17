@@ -15,6 +15,7 @@ import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as WhatsNextRouteImport } from './routes/whats-next'
 import { Route as TrialIdRouteImport } from './routes/trial.$id'
+import { Route as ApiPublicLoadingTimingRouteImport } from './routes/api/public/loading-timing'
 import { Route as ApiPublicSummaryIdRouteImport } from './routes/api/public/summary.$id'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -49,6 +50,11 @@ const TrialIdRoute = TrialIdRouteImport.update({
   path: '/trial/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLoadingTimingRoute = ApiPublicLoadingTimingRouteImport.update({
+  id: '/api/public/loading-timing',
+  path: '/api/public/loading-timing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSummaryIdRoute = ApiPublicSummaryIdRouteImport.update({
   id: '/api/public/summary/$id',
   path: '/api/public/summary/$id',
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/whats-next': typeof WhatsNextRoute
   '/trial/$id': typeof TrialIdRoute
+  '/api/public/loading-timing': typeof ApiPublicLoadingTimingRoute
   '/api/public/summary/$id': typeof ApiPublicSummaryIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/whats-next': typeof WhatsNextRoute
   '/trial/$id': typeof TrialIdRoute
+  '/api/public/loading-timing': typeof ApiPublicLoadingTimingRoute
   '/api/public/summary/$id': typeof ApiPublicSummaryIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/whats-next': typeof WhatsNextRoute
   '/trial/$id': typeof TrialIdRoute
+  '/api/public/loading-timing': typeof ApiPublicLoadingTimingRoute
   '/api/public/summary/$id': typeof ApiPublicSummaryIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -108,6 +117,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/whats-next'
     | '/trial/$id'
+    | '/api/public/loading-timing'
     | '/api/public/summary/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/whats-next'
     | '/trial/$id'
+    | '/api/public/loading-timing'
     | '/api/public/summary/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/whats-next'
     | '/trial/$id'
+    | '/api/public/loading-timing'
     | '/api/public/summary/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -142,6 +154,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   WhatsNextRoute: typeof WhatsNextRoute
   TrialIdRoute: typeof TrialIdRoute
+  ApiPublicLoadingTimingRoute: typeof ApiPublicLoadingTimingRoute
   ApiPublicSummaryIdRoute: typeof ApiPublicSummaryIdRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -191,6 +204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrialIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/loading-timing': {
+      id: '/api/public/loading-timing'
+      path: '/api/public/loading-timing'
+      fullPath: '/api/public/loading-timing'
+      preLoaderRoute: typeof ApiPublicLoadingTimingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/summary/$id': {
       id: '/api/public/summary/$id'
       path: '/api/public/summary/$id'
@@ -222,6 +242,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   WhatsNextRoute: WhatsNextRoute,
   TrialIdRoute: TrialIdRoute,
+  ApiPublicLoadingTimingRoute: ApiPublicLoadingTimingRoute,
   ApiPublicSummaryIdRoute: ApiPublicSummaryIdRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
