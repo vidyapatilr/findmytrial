@@ -101,12 +101,18 @@ Glance at these cues, then look back at the app. Keep the safeguards, but use yo
 - Summary, measures, both numbered question lists, locations.
 - One final disclaimer, official record link, generation date.
 
-### Chapter 7 — Privacy
+### Chapter 7 — Saved trials
+
+- Save This Trial; email-link sign-in, no password.
+- Private list with saved dates; remove offers undo.
+- Search, filters, and scroll position restored on return.
+
+### Chapter 8 — Privacy
 - Search inputs stay in the tab's session storage; AI sees official study text, not the form.
 - Account email and saved trials stored separately; diagnostics are timings only.
 - Be honest: registry, NLM, and zip services do receive requests.
 
-### Chapter 8 — Scope
+### Chapter 9 — Scope
 - Discovery and explanation, not care; matching is not a promise of eligibility.
 - Footer: ClinicalTrials.gov credit, no-advice line, 911 crisis line — on every screen.
 
