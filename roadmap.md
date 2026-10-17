@@ -71,3 +71,4 @@
 - [x] Home hero mini search bar (shared search logic) + step card previews
 - [x] Results: phase filter chips (single sideways scrolling row, "All phases" first, counts from merged results, solid green when selected) and whole-card links with a "View details" footer row in place of the Learn More button
 - [ ] Trial detail: sticky "Back to results" bar under the nav, sticky bottom action bar (Download as PDF primary, Save This Trial, Copy link), bold lead phrases in eligibility lists + AI prompt update and cleared summary cache
+- [ ] Save flow: centered sign-in modal with heading/email/button/Cancel, "Check your email" state with envelope circle, Resend with 60s countdown and rate-limit message, return to the same trial page signed in with auto-save + "Trial saved to your account" toast (View saved, 6s), redirect URL = current page on preview and published
