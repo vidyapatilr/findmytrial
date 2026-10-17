@@ -64,18 +64,15 @@ function Landing() {
   );
 }
 
+const bar = (w: string) => <div key={w} className="h-2 rounded-full bg-border" style={{ width: w }} />;
 const fake = (t: string) => <div className="flex-1 rounded-lg border border-input-border bg-card px-2 py-1.5 text-placeholder">{t}</div>;
 const previews: ReactNode[] = [
   <div className="flex gap-2">{fake("lung cancer")}{fake("32789")}</div>,
   <div>
-    <div className="flex flex-wrap items-center gap-[7px]">
-      <span className="h-[9px] w-[9px] rounded-full bg-primary" />
-      <span className="font-semibold text-green-text">Accepting participants</span>
-      <span className="phase-pill">Phase 3</span>
-    </div>
-    <p className="mt-2.5 font-semibold text-foreground">A lung cancer study near you</p>
-    <p className="mt-1">Testing a new medicine for lung cancer.</p>
+    <div className="flex items-center gap-[7px]"><span className="h-[9px] w-[9px] rounded-full bg-primary" /><span className="font-semibold text-green-text">Accepting participants</span></div>
+    <div className="mt-2.5 space-y-2">{["90%", "70%"].map(bar)}</div>
   </div>,
+
   <div className="space-y-2">
     {["Who can join the lung cancer study?", "How long will it last?", "How often are the visits?"].map((q, i) => (
       <div key={q} className="flex items-center gap-2">
