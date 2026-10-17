@@ -179,18 +179,6 @@
     border-color: var(--color-border);
   }
 
-  input:not([type="checkbox"], [type="radio"]):focus,
-  textarea:focus,
-  select:focus {
-    outline: none;
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px var(--color-focus-ring);
-  }
-
-  input:not([type="checkbox"], [type="radio"])::placeholder,
-  textarea::placeholder {
-    color: var(--color-placeholder);
-  }
 
   body {
     background-color: var(--color-background);
