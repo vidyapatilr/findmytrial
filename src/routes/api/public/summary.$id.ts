@@ -38,7 +38,7 @@ export const Route = createFileRoute("/api/public/summary/$id")({
         const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
           headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ model: "anthropic/claude-sonnet-4-5", stream: true, messages: [{ role: "user", content: prompt }] }),
+          body: JSON.stringify({ model: "openai/gpt-4o", stream: true, messages: [{ role: "user", content: prompt }] }),
         });
         if (!upstream.ok || !upstream.body) {
           console.error("OpenRouter error", upstream.status, await upstream.text());
