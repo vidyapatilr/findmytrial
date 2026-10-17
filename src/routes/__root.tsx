@@ -136,11 +136,11 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-40 border-b border-border bg-background">
-          <div className="flex h-12 items-center justify-between gap-3 px-4 pt-[5px] sm:px-8">
+          <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pt-[5px] pb-1.5 sm:h-12 sm:flex-nowrap sm:px-8 sm:pb-0">
             <Link to="/" aria-label="FindMyTrial" className="shrink-0 font-display text-[24px] font-bold leading-none text-ink transition-colors hover:text-accent">
               <Wordmark />
             </Link>
-            <nav className="flex min-w-0 items-center gap-3 overflow-x-auto whitespace-nowrap sm:gap-7">
+            <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap sm:gap-7">
               <Link to="/" className={navCls(welcomeActive)}>Home</Link>
               <Link to="/search" className={navCls(searchActive)}>Search</Link>
               <AuthLinks navCls={navCls} savedActive={pathname.startsWith("/saved")} roadmap={<Link to="/whats-next" className={navCls(whatsNextActive)}>Roadmap</Link>} />
