@@ -129,7 +129,7 @@ function ResultsPage() {
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-[0.9rem]">
             <label htmlFor="sort" className="text-muted-foreground">Sort by</label>
-            <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="rounded-lg border border-border bg-card px-3 py-2">
+            <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="rounded-lg border-[1.5px] border-input-border bg-card px-3 py-2">
               <option value="near">Nearest location</option>
               <option value="phase">Phase</option>
               <option value="recent">Most recent</option>

@@ -63,7 +63,7 @@ function Landing() {
 }
 
 const bar = (w: string) => <div key={w} className="h-2 rounded-full bg-border" style={{ width: w }} />;
-const fake = (t: string) => <div className="flex-1 rounded-lg border border-[#CFC7BC] bg-card px-2 py-1.5 text-placeholder">{t}</div>;
+const fake = (t: string) => <div className="flex-1 rounded-lg border border-input-border bg-card px-2 py-1.5 text-placeholder">{t}</div>;
 const previews: ReactNode[] = [
   <div className="flex gap-2">{fake("obesity")}{fake("32789")}</div>,
   <div className="space-y-2">
@@ -74,7 +74,7 @@ const previews: ReactNode[] = [
 ];
 
 const field =
-  "h-11 w-full rounded-[10px] border-[1.5px] border-[#CFC7BC] bg-card px-3 text-[0.95rem] text-foreground outline-none placeholder:text-placeholder focus:outline-2 focus:outline-primary";
+  "h-11 w-full rounded-[10px] border-[1.5px] border-input-border bg-card px-3 text-[0.95rem] text-foreground outline-none placeholder:text-placeholder";
 const bad = "border-[#B04A3F]!";
 
 function HeroSearch() {
