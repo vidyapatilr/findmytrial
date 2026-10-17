@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { lookupConditions } from "@/lib/conditions";
 import { loadSearch } from "@/lib/trials";
+import { ConditionInput } from "@/components/ConditionInput";
 import { performSearch, validateSearch, type FieldErrors } from "@/lib/run-search";
 
 export const Route = createFileRoute("/search")({
@@ -154,57 +154,18 @@ function SearchPage() {
         We search public listings on ClinicalTrials.gov and show studies currently looking for volunteers.
       </p>
       <form onSubmit={submit} className="mt-6 space-y-5 rounded-[14px] border border-border bg-card p-6 text-[0.95rem]" noValidate>
-        <div className="relative">
+        <div>
           <label htmlFor="cond" className="mb-2 block text-[0.9rem] font-medium">Condition, treatment or study name</label>
-          <input
+          <ConditionInput
             id="cond"
-            ref={condRef}
-            role="combobox"
-            aria-expanded={open}
-            aria-controls="cond-suggestions"
-            aria-autocomplete="list"
-            aria-activedescendant={active >= 0 ? `cond-suggestion-${active}` : undefined}
-            autoComplete="off"
-            className={errors.cond ? `${input} ${inputInvalid}` : input}
+            inputRef={condRef}
+            className={input}
+            invalidClassName={inputInvalid}
+            invalid={!!errors.cond}
             placeholder="For example: lung cancer, EGFR, Keynote"
             value={cond}
-            onChange={(e) => { typingRef.current = true; pickedTextRef.current = null; setCond(e.target.value); clearError("cond"); clearError("submit"); }}
-            onKeyDown={onCondKeyDown}
-            onBlur={() => { setOpen(false); setActive(-1); }}
+            onChange={(v) => { setCond(v); clearError("cond"); clearError("submit"); }}
           />
-          {open && cond.trim().length >= 2 && (
-            <ul
-              id="cond-suggestions"
-              role="listbox"
-              aria-label="Condition names"
-              className={listBox}
-              onMouseDown={(e) => e.preventDefault()}
-            >
-              <li
-                id="cond-suggestion-0"
-                role="option"
-                aria-selected={active === 0}
-                className={`${listRow} border-b border-border font-bold text-green-text ${active === 0 ? listRowActive : ""}`}
-                onMouseEnter={() => setActive(0)}
-                onClick={() => pick(cond.trim())}
-              >
-                Search all trials for “{cond.trim()}”
-              </li>
-              {suggestions.map((s, i) => (
-                <li
-                  key={s}
-                  id={`cond-suggestion-${i + 1}`}
-                  role="option"
-                  aria-selected={i + 1 === active}
-                  className={`${listRow} hover:bg-tag ${i + 1 === active ? listRowActive : ""}`}
-                  onMouseEnter={() => setActive(i + 1)}
-                  onClick={() => pick(s)}
-                >
-                  {s}
-                </li>
-              ))}
-            </ul>
-          )}
           <p className="mt-2 text-[0.85rem] text-muted-foreground">Not sure of the exact name? Type what you know. We search study names, treatments and keywords too.</p>
           {errors.cond && <p className={errMsg}>{errors.cond}</p>}
         </div>
