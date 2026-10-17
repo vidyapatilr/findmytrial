@@ -34,7 +34,7 @@ export function splitSummary(text: string): SummarySections {
   const clean = text
     .split("\n")
     .map((line) =>
-      /^\s*(?:\d\.\s*)?(WHAT THIS STUDY IS TESTING|WHO THIS MIGHT BE FOR|WHO CANNOT JOIN|QUESTIONS TO ASK YOUR CARE TEAM)/i.test(line)
+      /^\s*(?:\*\*)?\s*(?:\d\.\s*)?(WHAT THIS STUDY IS TESTING|WHO THIS MIGHT BE FOR|WHO CANNOT JOIN|QUESTIONS TO ASK YOUR CARE TEAM)/i.test(line)
         ? line.replace(/\*\*/g, "")
         : line,
     )
