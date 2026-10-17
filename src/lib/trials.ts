@@ -255,13 +255,15 @@ export function fetchTrial(id: string): Promise<Trial> {
         trial.locations.sort((a, b) => a.distance - b.distance);
         trial.distance = trial.locations[0]?.distance ?? Infinity;
       }
-      entry.trial = trial;
-      entry.expires = Date.now() + 60_000;
       logLoadingTiming("trial", "registry-request", started);
       return trial;
     })().catch((error: unknown) => { registryLoads.delete(id); throw error; }),
   };
   registryLoads.set(id, entry);
+  void entry.promise.then((trial) => {
+    entry.trial = trial;
+    entry.expires = Date.now() + 60_000;
+  }, () => undefined);
   return entry.promise;
 }
 
