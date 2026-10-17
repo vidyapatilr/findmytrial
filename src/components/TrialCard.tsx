@@ -42,7 +42,7 @@ export function TrialCard({
               {badge}
             </div>
           )}
-          <h2 className="mt-3 line-clamp-3 text-[1rem] font-semibold leading-[1.4]">{title}</h2>
+          <h2 className={`line-clamp-3 text-[1rem] font-semibold leading-[1.4] ${status || phase || badge ? "mt-3" : ""}`}>{title}</h2>
           <p className="mt-2 mb-4 text-[0.85rem] text-muted-deep">{meta}</p>
           {note && <p className="-mt-2 mb-4 text-[0.8rem] text-muted-foreground">{note}</p>}
         </div>
