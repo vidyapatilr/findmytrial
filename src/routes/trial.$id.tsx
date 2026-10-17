@@ -10,8 +10,8 @@ import { setPendingSave } from "@/lib/saved";
 import { useAuth } from "@/lib/auth";
 import { Check, X, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CONTACT_FALLBACK_NOTE, CONTACT_SOURCE_NOTE, NO_CONTACT, contactPhoneHref, contactPhoneLabel, locationContactRows, studyTeamContact, PDF_LOCATION_LIMIT, pdfLocationNote, visibleLocations } from "@/lib/trial-contacts";
-import { formatLastUpdated, phaseChipText } from "@/lib/trial-glance";
+import { CONTACT_FALLBACK_NOTE, CONTACT_SOURCE_NOTE, NO_SITE_CONTACT, contactPhoneHref, contactPhoneLabel, locationContactRows, studyTeamContact, PDF_LOCATION_LIMIT, pdfLocationNote, visibleLocations } from "@/lib/trial-contacts";
+import { formatLastUpdated, phaseChipText, hasDisplayPhase } from "@/lib/trial-glance";
 
 export const Route = createFileRoute("/trial/$id")({
   head: ({ params }) => ({
@@ -69,6 +69,9 @@ function TrialPage() {
   const [saveBusy, setSaveBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [questionsCopied, setQuestionsCopied] = useState(false);
+  const [careQuestionsCopied, setCareQuestionsCopied] = useState(false);
+  const actionBarRef = useRef<HTMLDivElement>(null);
+  const [actionBarHeight, setActionBarHeight] = useState(0);
   const [locationsExpanded, setLocationsExpanded] = useState(false);
   const [sum, setSum] = useState<SummarySections | null>(null);
   const [sumErr, setSumErr] = useState(false);
@@ -77,6 +80,17 @@ function TrialPage() {
   const teamContact = studyTeamContact(trial?.centralContacts);
   const phaseChip = phaseChipText(trial?.phase);
   const lastUpdated = formatLastUpdated(trial?.lastUpdateDate);
+
+  useEffect(() => {
+    const bar = actionBarRef.current;
+    if (!bar) return;
+    const measure = () => setActionBarHeight(getComputedStyle(bar).position === "fixed" ? Math.ceil(bar.getBoundingClientRect().height) : 0);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    window.addEventListener("resize", measure);
+    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
+  }, [trial?.id]);
 
   // The back bar sits directly under the nav, so it needs the nav's real height
   // (the nav grows to two rows on narrow screens).
@@ -205,6 +219,13 @@ function TrialPage() {
     await navigator.clipboard.writeText(STUDY_TEAM_QUESTIONS.map((q) => `- ${q}`).join("\n"));
     setQuestionsCopied(true);
     setTimeout(() => setQuestionsCopied(false), 2000);
+  }
+
+  async function copyCareQuestions() {
+    if (!sum?.questions) return;
+    await navigator.clipboard.writeText(toRenderLines(sum.questions).map((row) => row.text.replace(/\*\*/g, "")).join("\n"));
+    setCareQuestionsCopied(true);
+    setTimeout(() => setCareQuestionsCopied(false), 2000);
   }
 
   async function downloadPdf() {
@@ -337,12 +358,12 @@ function TrialPage() {
       para(place + dist, undefined, { bold: true, size: 10, lh: 12 });
       if (location.facility) para(location.facility, undefined, { color: SOFT, size: 9.5, lh: 12 });
       row?.contacts.forEach((contact) => {
-        if (contact.phone) para(`Phone: ${contactPhoneLabel(contact)}`, undefined, { size: 9.5, lh: 12 });
         if (contact.name) para(contact.role ? `${contact.role}: ${contact.name}` : contact.name, undefined, { color: SOFT, size: 9.5, lh: 12 });
+        if (contact.phone) para(`Phone: ${contactPhoneLabel(contact)}`, undefined, { size: 9.5, lh: 12 });
         if (contact.note) para(contact.note, undefined, { color: SOFT, size: 9.5, lh: 12 });
         if (contact.email) para(`Email: ${contact.email}`, undefined, { size: 9.5, lh: 12 });
       });
-      if (row?.noContact) para(NO_CONTACT, undefined, { color: SOFT, size: 9.5, lh: 12 });
+      if (row?.noContact) para(NO_SITE_CONTACT, undefined, { color: SOFT, size: 9.5, lh: 12 });
       y += 2;
     });
     y += 8;
@@ -371,7 +392,7 @@ function TrialPage() {
           </button>
         </div>
       </div>
-      <div className="page-shell space-y-4 pt-6 min-[700px]:pb-28">
+      <div className="page-shell space-y-4 pt-6" style={{ paddingBottom: actionBarHeight }}>
       {error && <p className="rounded-lg border border-border bg-card p-4 text-destructive">{error}</p>}
       {!trial && !error && (
         <div className="flex flex-col items-center gap-4 py-10 text-muted-foreground" role="status">
@@ -385,7 +406,7 @@ function TrialPage() {
           <h1 className="max-w-[900px] font-display text-[1.6rem] font-normal leading-[1.3] break-words">{trial.title}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-x-[10px] gap-y-2">
             <StatusLabel status={trial.status} />
-            <PhaseLabel>{trial.phase}</PhaseLabel>
+            {hasDisplayPhase(trial.phase) && <PhaseLabel>{trial.phase}</PhaseLabel>}
           </div>
           {trial.status === "NOT_YET_RECRUITING" && (
             <p className="mt-2 text-[0.85rem] text-muted-foreground">Trials that are opening soon cannot enroll people yet. Ask your care team about timing.</p>
@@ -403,7 +424,7 @@ function TrialPage() {
           <div className="grid grid-cols-1 items-start gap-y-4 min-[1000px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[1000px]:gap-x-6">
           <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-1`}><h2 className={h2}>In Plain English</h2>{body(sum?.testing, "Reading this trial for you...")}</section>
           <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-2`}><h2 className={h2}>What This Study Is Measuring</h2>{body(sum?.measuring, "Loading...")}</section>
-          <section className={`${card} min-w-0 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:col-start-2 min-[1000px]:row-start-1 min-[1000px]:row-span-8 min-[1000px]:max-h-[calc(100vh-48px)] min-[1000px]:overflow-y-auto`}>
+          <section className={`${card} min-w-0 min-[1000px]:col-start-2 min-[1000px]:row-start-1 min-[1000px]:row-span-4`}>
             <h2 className={h2}>Nearby Locations <span className="font-sans text-[0.85rem] text-location-soft">({trial.locations.length})</span></h2>
             {teamContact && (
               <div className="mt-3 space-y-1 rounded-[10px] border border-border bg-tag p-3 text-[0.85rem]">
@@ -426,33 +447,27 @@ function TrialPage() {
                     {l.facility && <p className="text-[0.85rem] text-location-soft">{l.facility}</p>}
                     {contactRows[i]?.contacts.map((contact, contactIndex) => (
                       <div key={contactIndex} className="mt-2 space-y-1 text-[0.85rem]">
+                        <p className="text-location-soft">{contact.name}{contact.role ? `, ${contact.role}` : ""}</p>
                         {contact.phone && <a href={contactPhoneHref(contact)} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />Phone: {contactPhoneLabel(contact)}</a>}
-                        {contact.name && <p className="text-location-soft">{contact.role ? `${contact.role}: ` : ""}{contact.name}</p>}
-                        {contact.note && <p className="text-location-soft">{contact.note}</p>}
                         {contact.email && <a href={`mailto:${contact.email}`} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />Email: {contact.email}</a>}
                       </div>
                     ))}
-                    {contactRows[i]?.noContact && <p className="mt-2 text-[0.85rem] text-location-soft">{NO_CONTACT}</p>}
+                    {contactRows[i]?.noContact && <p className="mt-2 text-[0.85rem] text-location-soft">{NO_SITE_CONTACT}</p>}
                   </li>
                 ))}
               </ul>
             ) : <p className="mt-3 text-location-soft">No locations listed.</p>}
-            {trial.locations.length > 5 && <Button variant="link" onClick={() => setLocationsExpanded((expanded) => !expanded)} aria-expanded={locationsExpanded} className="mt-3 h-auto whitespace-normal p-0 text-[0.85rem] font-bold text-green-text">{locationsExpanded ? "Show fewer" : `Show all ${trial.locations.length} locations`}</Button>}
+            {trial.locations.length > 3 && <Button variant="link" onClick={() => setLocationsExpanded((expanded) => !expanded)} aria-expanded={locationsExpanded} className="mt-3 h-auto whitespace-normal p-0 text-[0.85rem] font-bold text-green-text">{locationsExpanded ? "Show fewer" : `Show all ${trial.locations.length} locations`}</Button>}
             <p className="mt-3 text-[0.8rem] text-location-soft">{CONTACT_SOURCE_NOTE}</p>
           </section>
 
           <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-3`}><h2 className={h2}>Who This Might Be For</h2>{body(sum?.for, "Loading...", "check")}</section>
           <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-4`}><h2 className={h2}>Who Cannot Join</h2>{body(sum?.cannot, "Loading...", "x")}</section>
-          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-5`}>
-            <h2 className={h2}>Questions to Ask Your Care Team</h2>
-            {body(sum?.questions, "Loading...", "number")}
-            {sum?.note && <p className="mt-4 text-sm italic text-muted-foreground">{sum.note}</p>}
-          </section>
 
           {/* Pinned to both viewport edges with left-0/right-0 and no width of its
               own, so the bar is exactly as wide as the window. The buttons sit in
               the shared container, so they line up with the content above. */}
-          <div className="mt-2 min-[700px]:fixed min-[700px]:right-0 min-[700px]:bottom-0 min-[700px]:left-0 min-[700px]:z-30 min-[700px]:border-t min-[700px]:border-border min-[700px]:bg-action-bar min-[700px]:backdrop-blur-[6px] min-[1000px]:col-start-1 min-[1000px]:row-start-6 print:hidden">
+          <div ref={actionBarRef} className="order-last mt-2 min-[700px]:fixed min-[700px]:right-0 min-[700px]:bottom-0 min-[700px]:left-0 min-[700px]:z-30 min-[700px]:border-t min-[700px]:border-border min-[700px]:bg-action-bar min-[700px]:backdrop-blur-[6px] min-[1000px]:col-start-1 min-[1000px]:row-start-6 print:hidden">
             <div className="grid grid-cols-1 gap-3 min-[700px]:page-shell min-[700px]:grid-cols-3 min-[700px]:py-[12px]">
               <button type="button" onClick={downloadPdf} disabled={!sumDone} title={sumDone ? undefined : "Waiting for the summary to finish loading"} className="btn-solid h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60">Download as PDF</button>
               <button type="button" onClick={onSave} disabled={saveBusy} className={`${user && isSaved ? "btn-solid" : "btn-secondary"} h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60`}>{saveBusy ? "Saving…" : user && isSaved ? "Saved ✓" : "Save This Trial"}</button>
@@ -462,19 +477,26 @@ function TrialPage() {
 
           </div>
 
-          <section className={card} aria-label="Questions to ask the study team">
+          <div className="grid grid-cols-1 items-stretch gap-4 min-[1000px]:grid-cols-2">
+          <section className={`${card} flex min-w-0 flex-col`} aria-label="Questions to ask your care team">
+            <h2 className={h2}>Questions to Ask Your Care Team</h2>
+            {body(sum?.questions, "Loading...", "number")}
+            <div className="mt-auto pt-4"><Button variant="outline" onClick={copyCareQuestions} disabled={!sumDone || !sum?.questions} className="btn-secondary h-10 rounded-[10px] px-4 text-[0.9rem]">{careQuestionsCopied ? "Questions copied" : "Copy questions"}</Button></div>
+          </section>
+          <section className={`${card} flex min-w-0 flex-col`} aria-label="Questions to ask the study team">
             <h2 className={h2}>Questions to Ask the Study Team</h2>
             <ul className="mt-3 space-y-2 text-[0.95rem] leading-[1.6]">
-              {STUDY_TEAM_QUESTIONS.map((question) => (
+              {STUDY_TEAM_QUESTIONS.map((question, index) => (
                 <li key={question} className="flex items-start gap-2.5">
-                  <span aria-hidden="true" className="text-accent">•</span>
+                  <span aria-hidden="true" className="mt-px flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-tag text-[0.8rem] font-semibold text-green-text">{index + 1}</span>
                   <span className="min-w-0 flex-1">{question}</span>
                 </li>
               ))}
             </ul>
-            <button type="button" onClick={copyQuestions} className="btn-secondary mt-4 inline-flex h-10 items-center justify-center rounded-[10px] px-4 text-[0.9rem]">{questionsCopied ? "Questions copied" : "Copy questions"}</button>
+            <div className="mt-auto pt-4"><Button variant="outline" onClick={copyQuestions} className="btn-secondary h-10 rounded-[10px] px-4 text-[0.9rem]">{questionsCopied ? "Questions copied" : "Copy questions"}</Button></div>
           </section>
-          <p className="text-[0.8rem] text-muted-foreground">Summaries are AI-generated from the official record and may contain errors. Always confirm details with the study team.</p>
+          </div>
+          <p className="text-[0.8rem] text-muted-foreground">Summaries are AI-generated from the official record and are not health advice. Always confirm details with the study team and your care team.</p>
           <a href={url} target="_blank" rel="noreferrer" className="btn-secondary inline-flex h-10 items-center justify-center rounded-[10px] px-4 text-[0.9rem]">View official record on ClinicalTrials.gov</a>
         </>
       )}
