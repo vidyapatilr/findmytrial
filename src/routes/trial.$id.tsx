@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { Check, X, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CONTACT_FALLBACK_NOTE, CONTACT_SOURCE_NOTE, NO_CONTACT, contactPhoneHref, contactPhoneLabel, locationContactRows, studyTeamContact, PDF_LOCATION_LIMIT, pdfLocationNote, visibleLocations } from "@/lib/trial-contacts";
+import { formatLastUpdated, phaseChipText } from "@/lib/trial-glance";
 
 export const Route = createFileRoute("/trial/$id")({
   head: ({ params }) => ({
@@ -28,6 +29,18 @@ export const Route = createFileRoute("/trial/$id")({
 
 const card = "rounded-[14px] border border-border bg-card p-5";
 const h2 = "font-display text-[1.2rem] font-normal";
+
+// Static questions card at the bottom of the trial page.
+const STUDY_TEAM_QUESTIONS = [
+  "Who pays for study visits, tests, and the study treatment?",
+  "Will my insurance be billed for anything?",
+  "How often will I need to visit, and how long is each visit?",
+  "Is travel or parking reimbursed?",
+  "Can I keep seeing my own care team during the study?",
+  "What happens if I want to leave the study?",
+  "Will I be told the results when the study ends?",
+];
+
 
 
 
