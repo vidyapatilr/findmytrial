@@ -36,17 +36,9 @@ function SearchPage() {
   const [gender, setGender] = useState("Any");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
   const condRef = useRef<HTMLInputElement>(null);
   const zipRef = useRef<HTMLInputElement>(null);
   const ageRef = useRef<HTMLInputElement>(null);
-  // Only suggest once the person is actually typing — a restored search should
-  // not pop a list open on arrival.
-  const typingRef = useRef(false);
-  const pickedRef = useRef(false);
-  const pickedTextRef = useRef<string | null>(null);
 
   useEffect(() => {
     const s = loadSearch();
