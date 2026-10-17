@@ -28,7 +28,7 @@ export function PhaseLabel({ children, explain = true }: { children: React.React
     <TooltipProvider delayDuration={150}>
       <Tooltip open={open} onOpenChange={setOpen}>
         <TooltipTrigger asChild>
-          <Button asChild variant="outline" className="phase-pill h-auto cursor-help shadow-none hover:bg-phase-surface hover:text-muted-deep focus-visible:ring-2 focus-visible:ring-primary">
+          <Button asChild variant="outline" className="phase-pill h-auto cursor-help rounded-full border border-border bg-phase-surface px-3 py-1 text-[0.8rem] font-semibold leading-[1.4] text-muted-deep shadow-none hover:bg-phase-surface hover:text-muted-deep focus-visible:ring-2 focus-visible:ring-primary">
             <span role="button" tabIndex={0} aria-label={`${children}: explanation`} aria-expanded={open}
               onClick={(event) => { event.preventDefault(); event.stopPropagation(); setOpen((value) => !value); }}
               onKeyDown={(event) => {
