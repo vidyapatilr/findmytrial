@@ -1,5 +1,5 @@
 # FindMyTrial roadmap
-- [ ] Demo script v6: per-section speaking times within Vidya's 3–8 minute window, plus expanded hackathon detail (which AI model, why chosen, guardrails, filters, constraints)
+- [x] Demo script v6: per-section speaking times within Vidya's 3–8 minute window (lands ~7 min end to end), plus expanded hackathon detail (Claude Sonnet 4.6, why chosen, guardrails, filters, constraints)
 - [x] Home How it works cards 2 and 3 previews: both reverted to the original abstract form (card 2 dot + "Accepting participants" + two grey bars; card 3 numbered circles + grey bars at 85%/95%/70%), no Phase 3 pill and no question text; card 1 lung cancer search, new description and the three title/description texts kept.
 
 - [x] Trial detail only: dropped the per-site "No site contact listed" line (page and PDF) so contact-free sites show city, distance and facility only, study team box and note unchanged; added a heading-only tint band to the eligibility cards (#EAF1EC for "Who This Might Be For", #F3F0EB for "Who Cannot Join"). Verified in browser: 0 fallback lines, band colors rgb(234,241,236) / rgb(243,240,235), no overflow; 22 contact/glance tests passed.
