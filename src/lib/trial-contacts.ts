@@ -11,7 +11,7 @@ export const CONTACT_SOURCE_NOTE = "Contact details come from ClinicalTrials.gov
 export const NO_CONTACT = "No contact listed. Ask your care team to contact the study team.";
 
 export function visibleLocations<T>(locations: T[], expanded: boolean): T[] {
-  return expanded ? locations : locations.slice(0, 3);
+  return expanded ? locations : locations.slice(0, 5);
 }
 
 export type ContactDisplay = {

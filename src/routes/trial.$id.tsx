@@ -1,17 +1,17 @@
 import { StatusLabel, PhaseLabel } from "@/components/TrialLabels";
 import { statusLabel } from "@/lib/trial-status";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { logFirstRender, logLoadingTiming, trialTimingStart } from "@/lib/loading-timing";
 import { splitSummary, toRenderLines, type SummarySections } from "@/lib/summary.functions";
-import { fetchTrial, findCachedTrial, type Trial } from "@/lib/trials";
+import { fetchTrial, findCachedTrial, geocodeZip, haversine, isValidUSZip, loadSearch, type GeoPlace, type Trial } from "@/lib/trials";
 import { toast } from "sonner";
 import { setPendingSave } from "@/lib/saved";
 import { useAuth } from "@/lib/auth";
 import { Check, X, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CONTACT_FALLBACK_NOTE, CONTACT_SOURCE_NOTE, contactPhoneHref, contactPhoneLabel, locationContactRows, studyTeamContact, PDF_LOCATION_LIMIT, pdfLocationNote, visibleLocations } from "@/lib/trial-contacts";
-import { formatLastUpdated, phaseChipText, hasDisplayPhase } from "@/lib/trial-glance";
+import { formatLastUpdated, phaseChipText, hasDisplayPhase, titleParts } from "@/lib/trial-glance";
 
 export const Route = createFileRoute("/trial/$id")({
   head: ({ params }) => ({
@@ -24,6 +24,9 @@ export const Route = createFileRoute("/trial/$id")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  validateSearch: (s: Record<string, unknown>): { zip?: string | undefined } => ({
+    zip: /^\d{5}$/.test(String(s["zip"] ?? "")) ? String(s["zip"]) : undefined,
+  }),
   component: TrialPage,
 });
 
@@ -31,7 +34,6 @@ const card = "rounded-[14px] border border-border bg-card p-5";
 const h2 = "font-display text-[1.2rem] font-normal";
 // Tinted band behind a card's heading only. It fills the card's padding box
 // edge to edge, so its top corners match the card's own radius.
-const cardHead = "-mx-5 -mt-5 rounded-t-[13px] px-5 pb-3 pt-4";
 
 // Static questions card at the bottom of the trial page.
 const STUDY_TEAM_QUESTIONS = [
@@ -49,7 +51,8 @@ const STUDY_TEAM_QUESTIONS = [
 
 // Read once per page load: effects run twice in development, and the second
 // pass would see the flag already cleared.
-let fromResultsOnce: boolean | null = null;
+let fromOnce: "results" | "saved" | null | undefined;
+const ZIP_KEY = "fmt-zip";
 
 // The summary marks the lead phrase of each eligibility item with **asterisks**;
 // here they become bold so families can scan the list.
@@ -59,7 +62,20 @@ const leadBold = (t: string) =>
 function TrialPage() {
   const renderStarted = useRef(trialTimingStart());
   const { id } = Route.useParams();
-  const [trial, setTrial] = useState<Trial | null>(null);
+  const search = Route.useSearch();
+  const [rawTrial, setTrial] = useState<Trial | null>(null);
+  const [zip, setZip] = useState<string | null>(null);
+  const [zipDraft, setZipDraft] = useState("");
+  const [zipError, setZipError] = useState(false);
+  const [origin, setOrigin] = useState<GeoPlace | null>(null);
+  // Distances always come from the person's own zip, nearest first.
+  const trial = useMemo(() => {
+    if (!rawTrial || !origin) return rawTrial;
+    const locations = rawTrial.locations
+      .map((l) => ({ ...l, distance: l.geoPoint ? haversine(origin.lat, origin.lon, l.geoPoint.lat, l.geoPoint.lon) : Infinity }))
+      .sort((a, b) => a.distance - b.distance);
+    return { ...rawTrial, locations, distance: locations[0]?.distance ?? Infinity };
+  }, [rawTrial, origin]);
   useEffect(() => {
     if (trial) return logFirstRender("trial", renderStarted.current);
     return undefined;
@@ -68,7 +84,7 @@ function TrialPage() {
   const { user, savedIds, openSignIn, save, unsave } = useAuth();
   const isSaved = savedIds.has(id);
   const navigate = useNavigate();
-  const [fromResults, setFromResults] = useState(false);
+  const [from, setFrom] = useState<"results" | "saved" | null>(null);
   const [saveBusy, setSaveBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const actionBarRef = useRef<HTMLDivElement>(null);
@@ -107,12 +123,34 @@ function TrialPage() {
   }, []);
 
   useEffect(() => {
-    if (fromResultsOnce === null) {
-      fromResultsOnce = sessionStorage.getItem("fmt_from_results") === "1";
+    if (fromOnce === undefined) {
+      fromOnce = sessionStorage.getItem("fmt_from_results") === "1" ? "results" : sessionStorage.getItem("fmt_from_saved") === "1" ? "saved" : null;
       sessionStorage.removeItem("fmt_from_results");
+      sessionStorage.removeItem("fmt_from_saved");
     }
-    setFromResults(fromResultsOnce);
+    setFrom(fromOnce);
   }, []);
+
+  function applyZip(z: string, replaceUrl: boolean) {
+    setZip(z);
+    try { sessionStorage.setItem(ZIP_KEY, z); } catch { /* storage off */ }
+    if (replaceUrl) void navigate({ to: "/trial/$id", params: { id }, search: { zip: z }, replace: true });
+  }
+
+  useEffect(() => {
+    let stored: string | null = null;
+    try { stored = sessionStorage.getItem(ZIP_KEY); } catch { /* storage off */ }
+    const z = search.zip ?? loadSearch()?.zip ?? stored;
+    if (z && isValidUSZip(z)) applyZip(z, !search.zip);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search.zip, id]);
+
+  useEffect(() => {
+    if (!zip) return undefined;
+    let active = true;
+    geocodeZip(zip).then((place) => { if (active) setOrigin(place); }).catch(() => undefined);
+    return () => { active = false; };
+  }, [zip]);
 
   useEffect(() => {
     setLocationsExpanded(false);
@@ -381,8 +419,8 @@ function TrialPage() {
       {/* The bar itself spans the viewport; its inner row uses the shared container. */}
       <div className="sticky z-30 border-b border-border bg-background print:hidden" style={{ top: navH }}>
         <div className="page-shell py-[10px]">
-          <button type="button" onClick={() => navigate({ to: fromResults ? "/results" : "/search" })} className="text-[0.9rem] font-semibold text-green-text hover:underline">
-            {fromResults ? "← Back to results" : "← Back to search"}
+          <button type="button" onClick={() => navigate({ to: from === "results" ? "/results" : from === "saved" ? "/saved" : "/search" })} className="text-[0.9rem] font-semibold text-green-text hover:underline">
+            {from === "results" ? "← Back to results" : from === "saved" ? "← Back to saved trials" : "← Back to search"}
           </button>
         </div>
       </div>
@@ -397,7 +435,7 @@ function TrialPage() {
       {trial && (
         <>
           <header>
-          <h1 className="max-w-[900px] font-display text-[1.6rem] font-normal leading-[1.3] break-words">{trial.title}</h1>
+          <h1 className="max-w-[900px] font-display text-[1.6rem] font-normal leading-[1.3] break-words">{titleParts(trial.title).map((part, i) => part.code ? <span key={i} className="whitespace-nowrap">{part.text}</span> : part.text)}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-x-[10px] gap-y-2">
             <StatusLabel status={trial.status} />
             {hasDisplayPhase(trial.phase) && <PhaseLabel>{trial.phase}</PhaseLabel>}
@@ -420,6 +458,22 @@ function TrialPage() {
           <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-2`}><h2 className={h2}>What This Study Is Measuring</h2>{body(sum?.measuring, "Loading...")}</section>
           <section className={`${card} min-w-0 min-[1000px]:col-start-2 min-[1000px]:row-start-1 min-[1000px]:row-span-4`}>
             <h2 className={h2}>Nearby Locations <span className="font-sans text-[0.85rem] text-location-soft">({trial.locations.length})</span></h2>
+            {!zip && (
+              <form className="mt-3" onSubmit={(event) => {
+                event.preventDefault();
+                const z = zipDraft.trim();
+                if (!isValidUSZip(z)) { setZipError(true); return; }
+                setZipError(false);
+                applyZip(z, true);
+              }}>
+                <label htmlFor="trial-zip" className="block text-[0.85rem] text-muted-deep">Enter your zip code to see the nearest locations</label>
+                <div className="mt-2 flex gap-2">
+                  <input id="trial-zip" inputMode="numeric" maxLength={5} value={zipDraft} onChange={(e) => setZipDraft(e.target.value.replace(/\D/g, ""))} aria-invalid={zipError} className="h-10 w-28 rounded-[10px] border-[1.5px] border-input-border bg-card px-3 text-[0.95rem] outline-none placeholder:text-placeholder focus:border-primary focus:ring-[3px] focus:ring-focus-ring" placeholder="32789" />
+                  <button type="submit" className="btn-secondary h-10 rounded-[10px] px-4 text-[0.9rem]">Apply</button>
+                </div>
+                {zipError && <p className="mt-1 text-[0.8rem] text-destructive">Please enter a valid 5-digit US zip code.</p>}
+              </form>
+            )}
             {teamContact && (
               <div className="mt-3 space-y-1 rounded-[10px] border border-border bg-tag p-3 text-[0.85rem]">
                 <p className="text-[0.8rem] font-semibold text-green-text">Study team contact for this trial</p>
@@ -450,16 +504,16 @@ function TrialPage() {
                 ))}
               </ul>
             ) : <p className="mt-3 text-location-soft">No locations listed.</p>}
-            {trial.locations.length > 3 && <Button variant="link" onClick={() => setLocationsExpanded((expanded) => !expanded)} aria-expanded={locationsExpanded} className="mt-3 h-auto whitespace-normal p-0 text-[0.85rem] font-bold text-green-text">{locationsExpanded ? "Show fewer" : `Show all ${trial.locations.length} locations`}</Button>}
+            {trial.locations.length > 5 && <Button variant="link" onClick={() => setLocationsExpanded((expanded) => !expanded)} aria-expanded={locationsExpanded} className="mt-3 h-auto whitespace-normal p-0 text-[0.85rem] font-bold text-green-text">{locationsExpanded ? "Show fewer" : `Show all locations (${trial.locations.length})`}</Button>}
             <p className="mt-3 text-[0.8rem] text-location-soft">{CONTACT_SOURCE_NOTE}</p>
           </section>
 
           <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-3`}>
-            <div className={`${cardHead} bg-tag`}><h2 className={h2}>Who This Might Be For</h2></div>
+            <h2 className={h2}>Who This Might Be For</h2>
             {body(sum?.for, "Loading...", "check")}
           </section>
           <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-4`}>
-            <div className={`${cardHead} bg-phase-surface`}><h2 className={h2}>Who Cannot Join</h2></div>
+            <h2 className={h2}>Who Cannot Join</h2>
             {body(sum?.cannot, "Loading...", "x")}
           </section>
 
@@ -469,7 +523,7 @@ function TrialPage() {
           <div ref={actionBarRef} className="order-last mt-2 min-[700px]:fixed min-[700px]:right-0 min-[700px]:bottom-0 min-[700px]:left-0 min-[700px]:z-30 min-[700px]:border-t min-[700px]:border-border min-[700px]:bg-action-bar min-[700px]:backdrop-blur-[6px] min-[1000px]:col-start-1 min-[1000px]:row-start-6 print:hidden">
             <div className="grid grid-cols-1 gap-3 min-[700px]:page-shell min-[700px]:grid-cols-3 min-[700px]:py-[12px]">
               <button type="button" onClick={downloadPdf} disabled={!sumDone} title={sumDone ? undefined : "Waiting for the summary to finish loading"} className="btn-solid h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60">Download as PDF</button>
-              <button type="button" onClick={onSave} disabled={saveBusy} className={`${user && isSaved ? "btn-solid" : "btn-secondary"} h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60`}>{saveBusy ? "Saving…" : user && isSaved ? "Saved ✓" : "Save This Trial"}</button>
+              <button type="button" onClick={onSave} disabled={saveBusy} className={`${user && isSaved ? "btn-secondary border-2" : "btn-secondary"} h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60`}>{saveBusy ? "Saving…" : user && isSaved ? "Saved ✓" : "Save This Trial"}</button>
               <button type="button" onClick={copy} className="btn-secondary h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60">{copied ? "Link copied" : "Copy link to this trial"}</button>
             </div>
           </div>
