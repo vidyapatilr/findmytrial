@@ -10,7 +10,7 @@ import { setPendingSave } from "@/lib/saved";
 import { useAuth } from "@/lib/auth";
 import { Check, X, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CONTACT_FALLBACK_NOTE, CONTACT_SOURCE_NOTE, NO_SITE_CONTACT, contactPhoneHref, contactPhoneLabel, locationContactRows, studyTeamContact, PDF_LOCATION_LIMIT, pdfLocationNote, visibleLocations } from "@/lib/trial-contacts";
+import { CONTACT_FALLBACK_NOTE, CONTACT_SOURCE_NOTE, contactPhoneHref, contactPhoneLabel, locationContactRows, studyTeamContact, PDF_LOCATION_LIMIT, pdfLocationNote, visibleLocations } from "@/lib/trial-contacts";
 import { formatLastUpdated, phaseChipText, hasDisplayPhase } from "@/lib/trial-glance";
 
 export const Route = createFileRoute("/trial/$id")({
@@ -29,6 +29,9 @@ export const Route = createFileRoute("/trial/$id")({
 
 const card = "rounded-[14px] border border-border bg-card p-5";
 const h2 = "font-display text-[1.2rem] font-normal";
+// Tinted band behind a card's heading only. It fills the card's padding box
+// edge to edge, so its top corners match the card's own radius.
+const cardHead = "-mx-5 -mt-5 rounded-t-[13px] px-5 pb-3 pt-4";
 
 // Static questions card at the bottom of the trial page.
 const STUDY_TEAM_QUESTIONS = [
@@ -338,7 +341,6 @@ function TrialPage() {
         if (contact.note) para(contact.note, undefined, { color: SOFT, size: 9.5, lh: 12 });
         if (contact.email) para(`Email: ${contact.email}`, undefined, { size: 9.5, lh: 12 });
       });
-      if (row?.noContact) para(NO_SITE_CONTACT, undefined, { color: SOFT, size: 9.5, lh: 12 });
       y += 2;
     });
     y += 8;
@@ -444,7 +446,6 @@ function TrialPage() {
                         {contact.email && <a href={`mailto:${contact.email}`} className="flex items-center gap-2 text-green-text-soft break-all hover:text-green-text hover:underline"><Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />Email: {contact.email}</a>}
                       </div>
                     ))}
-                    {contactRows[i]?.noContact && <p className="mt-2 text-[0.85rem] text-location-soft">{NO_SITE_CONTACT}</p>}
                   </li>
                 ))}
               </ul>
@@ -453,8 +454,14 @@ function TrialPage() {
             <p className="mt-3 text-[0.8rem] text-location-soft">{CONTACT_SOURCE_NOTE}</p>
           </section>
 
-          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-3`}><h2 className={h2}>Who This Might Be For</h2>{body(sum?.for, "Loading...", "check")}</section>
-          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-4`}><h2 className={h2}>Who Cannot Join</h2>{body(sum?.cannot, "Loading...", "x")}</section>
+          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-3`}>
+            <div className={`${cardHead} bg-tag`}><h2 className={h2}>Who This Might Be For</h2></div>
+            {body(sum?.for, "Loading...", "check")}
+          </section>
+          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-4`}>
+            <div className={`${cardHead} bg-phase-surface`}><h2 className={h2}>Who Cannot Join</h2></div>
+            {body(sum?.cannot, "Loading...", "x")}
+          </section>
 
           {/* Pinned to both viewport edges with left-0/right-0 and no width of its
               own, so the bar is exactly as wide as the window. The buttons sit in

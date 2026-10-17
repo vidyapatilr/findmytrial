@@ -9,7 +9,6 @@ export type TrialContact = {
 export const CONTACT_FALLBACK_NOTE = "Some sites do not list their own contact. The study team contact applies to all of them.";
 export const CONTACT_SOURCE_NOTE = "Contact details come from ClinicalTrials.gov and are provided by the study team. Confirm with your care team before reaching out.";
 export const NO_CONTACT = "No contact listed. Ask your care team to contact the study team.";
-export const NO_SITE_CONTACT = "No site contact listed — use the study team contact above.";
 
 export function visibleLocations<T>(locations: T[], expanded: boolean): T[] {
   return expanded ? locations : locations.slice(0, 3);
