@@ -151,7 +151,7 @@ function RootComponent() {
         <footer className="mt-auto border-t border-border bg-card">
           {pathname === "/" && (
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-[14px] text-sm">
-              <span className="flex items-center gap-1.5 font-semibold text-foreground"><Heart className="h-5 w-5 fill-accent text-accent" />Lovable</span>
+              <span className="flex items-center gap-1.5 font-semibold text-foreground"><Heart className="h-5 w-5 fill-lovable text-lovable" />Lovable</span>
               <span className="h-8 w-px bg-border" />
               <span className="leading-tight"><span className="block font-bold text-foreground">SheBuilds</span><span className="block text-[10px] tracking-[0.16em] text-gold">SEASON 04</span></span>
               <span className="hidden h-8 w-px bg-border sm:block" />
