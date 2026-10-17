@@ -25,7 +25,7 @@ const plans = [
   {
     icon: Mail,
     t: "Email a trial summary",
-    d: "Send the plain English summary of any trial to your own inbox or to your doctor, so nothing gets lost between appointments.",
+    d: "Send the plain English summary of any trial to your own inbox or to your care team, so nothing gets lost between appointments.",
   },
   {
     icon: Bell,
