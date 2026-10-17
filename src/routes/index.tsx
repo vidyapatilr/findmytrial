@@ -53,7 +53,7 @@ function Landing() {
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">{i + 1}</span>
               <h3 className="mt-2 text-base font-semibold text-foreground">{s.t}</h3>
               <p className="mt-1.5 text-sm leading-snug text-foreground">{s.d}</p>
-              <div aria-hidden="true" className="mt-auto pt-4"><div className="rounded-[12px] border border-dashed border-[#CFC7BC] bg-background px-3 py-2.5 text-[0.78rem] text-muted-foreground">{previews[i]}</div></div>
+              <div aria-hidden="true" className="mt-auto pt-4"><div className="min-h-[88px] rounded-[12px] border border-dashed border-[#CFC7BC] bg-background px-3 py-2.5 text-[0.78rem] text-muted-foreground">{previews[i]}</div></div>
             </div>
           ))}
         </div>
