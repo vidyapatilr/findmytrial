@@ -3,7 +3,7 @@ import { geocodeZip, isValidUSZip, isValidZip, saveSearch, searchTrials, UNREACH
 // Shared by the Search page and the Home page mini search so both check and
 // run a search exactly the same way.
 export type SearchFields = { cond: string; zip: string; age?: string; gender?: string };
-export type FieldErrors = { cond?: string; zip?: string; age?: string; submit?: string };
+export type FieldErrors = { cond?: string | undefined; zip?: string | undefined; age?: string | undefined; submit?: string | undefined };
 
 export function validateSearch(f: SearchFields): FieldErrors {
   const errs: FieldErrors = {};
