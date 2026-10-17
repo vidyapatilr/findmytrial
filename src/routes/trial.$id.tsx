@@ -289,6 +289,9 @@ function TrialPage() {
       y += 6;
       para(sum.note, undefined, { color: SOFT, size: 9, lh: 12 });
     }
+    heading("Questions to Ask the Study Team");
+    STUDY_TEAM_QUESTIONS.forEach((question) => para(`- ${question}`));
+
 
     doc.addPage();
     y = M;
@@ -457,7 +460,6 @@ function TrialPage() {
             </div>
           </div>
 
-          <a href={url} target="_blank" rel="noreferrer" className="min-w-0 text-[0.95rem] text-green-text underline min-[1000px]:col-start-1 min-[1000px]:row-start-7">View full listing on ClinicalTrials.gov</a>
           </div>
 
           <section className={card} aria-label="Questions to ask the study team">
