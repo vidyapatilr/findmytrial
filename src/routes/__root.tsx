@@ -153,7 +153,7 @@ function RootComponent() {
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-[14px] text-sm">
               <span className="flex items-center gap-1.5 font-semibold text-foreground"><Heart className="h-5 w-5 fill-lovable text-lovable" />Lovable</span>
               <span className="h-8 w-px bg-border" />
-              <span className="leading-tight"><span className="block font-bold text-foreground">SheBuilds</span><span className="block text-[10px] tracking-[0.16em] text-gold">SEASON 04</span></span>
+              <span className="leading-tight"><span className="block font-bold text-foreground">SheBuilds</span><span className="block text-[10px] font-semibold tracking-[0.16em] text-shebuilds">SEASON 04</span></span>
               <span className="hidden h-8 w-px bg-border sm:block" />
               <span className="text-[0.85rem] font-normal text-muted-foreground sm:ml-auto">Built by Women. Backed by Community. Shaping What's Next.</span>
               {/* gap-x-5 (20px) + ml-1 (4px) = 24px between the tagline and the credit */}
