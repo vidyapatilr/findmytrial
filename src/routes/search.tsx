@@ -105,6 +105,7 @@ function SearchPage() {
           {errors.zip && <p className={errMsg}>{errors.zip}</p>}
           <ZipConfirmation zip={zip} hidden={!!errors.zip} />
         </div>
+        <p className="-mb-2 text-[0.85rem] text-muted-foreground">Trials that don't accept your age or gender are hidden. Leave these blank to see every trial.</p>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label htmlFor="age" className="mb-2 block text-[0.9rem] font-medium">Age (optional)</label>
