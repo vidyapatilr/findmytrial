@@ -3,7 +3,8 @@
 export const REGISTRY_FIELDS = [
   "NCTId", "BriefTitle", "OverallStatus", "Phase", "Condition",
   "BriefSummary", "EligibilityCriteria", "MinimumAge", "MaximumAge", "Sex",
-  "StartDate", "LastUpdatePostDate", "LocationFacility", "LocationCity",
+  "StartDate", "LastUpdatePostDate", "EnrollmentCount", "LeadSponsorName",
+  "LocationFacility", "LocationCity",
   "LocationState", "LocationCountry", "LocationZip", "LocationGeoPoint",
   "LocationStatus", "LocationContact", "CentralContact", "OverallOfficial",
 ].join(",");

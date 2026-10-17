@@ -34,6 +34,10 @@ export type Trial = {
   status?: string | undefined;
   summary?: string | undefined;
   eligibility?: string | undefined;
+  /** designModule.enrollmentInfo.count, for the "Looking for about N people" chip. */
+  enrollment?: number | undefined;
+  /** sponsorCollaboratorsModule.leadSponsor.name, for the "Run by" chip. */
+  sponsor?: string | undefined;
   locations: TrialLocation[];
   centralContacts?: TrialContact[];
   /** Matched only the broad keyword search, not the condition search. */
@@ -229,6 +233,8 @@ function mapStudy(s: any, lat?: number, lon?: number): Trial {
       status: ps.statusModule?.overallStatus,
       summary: ps.descriptionModule?.briefSummary,
       eligibility: elig.eligibilityCriteria,
+      enrollment: ps.designModule?.enrollmentInfo?.count,
+      sponsor: ps.sponsorCollaboratorsModule?.leadSponsor?.name,
       locations: locations.sort((a, b) => a.distance - b.distance),
       centralContacts: ps.contactsLocationsModule?.centralContacts ?? [],
     };
