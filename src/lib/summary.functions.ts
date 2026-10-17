@@ -31,8 +31,11 @@ export type SummarySections = { testing: string; for: string; cannot: string; qu
 export function splitSummary(text: string): SummarySections {
   // Section headings never keep ** markers (they would break the heading match),
   // but body lines keep them so the page can bold the lead phrase of each item.
+  // Separator rules the model writes ("---", "***", "___") are dropped here so
+  // they never render as stray hyphen lines inside the cards.
   const clean = text
     .split("\n")
+    .filter((line) => !/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line))
     .map((line) =>
       /^\s*(?:\*\*)?\s*(?:\d\.\s*)?(WHAT THIS STUDY IS TESTING|WHO THIS MIGHT BE FOR|WHO CANNOT JOIN|QUESTIONS TO ASK YOUR CARE TEAM)/i.test(line)
         ? line.replace(/\*\*/g, "")
@@ -68,7 +71,8 @@ export function toRenderLines(text: string): RenderLine[] {
   return (text || "")
     .split("\n")
     .map((l) => l.trim())
-    .filter(Boolean)
+    // Markdown separator rules ("---", "***", "___") must never render as text.
+    .filter((l) => l && !/^(?:-{3,}|\*{3,}|_{3,})$/.test(l))
     .map((l) => {
       const m = l.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
       return m ? { text: m[1]!.trim(), bullet: true } : { text: l, bullet: false };

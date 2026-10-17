@@ -31,4 +31,12 @@ describe("plain English summary formatting", () => {
     expect(s.questions).toContain("side effects");
     expect(s.note).toContain("informational purposes only");
   });
+
+  it("drops markdown separator rules the model writes between sections", () => {
+    const withRules = ["WHAT THIS STUDY IS TESTING", "A once daily inhaler.", "---", "WHO THIS MIGHT BE FOR", "***", "1. **Are 18** or older", "___", "WHO CANNOT JOIN", "1. **Uses oxygen**"].join("\n");
+    const s = splitSummary(withRules);
+    expect(s.testing).toBe("A once daily inhaler.");
+    expect(s.for).toBe("1. **Are 18** or older");
+    expect(s.cannot).toBe("1. **Uses oxygen**");
+  });
 });
