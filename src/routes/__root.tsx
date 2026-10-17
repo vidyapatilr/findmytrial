@@ -135,16 +135,15 @@ function RootComponent() {
       <AuthProvider>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="flex min-h-screen flex-col">
-        <header className="border-b border-border bg-background">
-          <div className="flex h-12 items-center justify-between px-4 pt-[5px] sm:px-8">
-            <Link to="/" aria-label="FindMyTrial" className="font-display text-[24px] font-bold leading-none text-ink transition-colors hover:text-accent">
+        <header className="sticky top-0 z-40 border-b border-border bg-background">
+          <div className="flex h-12 items-center justify-between gap-3 px-4 pt-[5px] sm:px-8">
+            <Link to="/" aria-label="FindMyTrial" className="shrink-0 font-display text-[24px] font-bold leading-none text-ink transition-colors hover:text-accent">
               <Wordmark />
             </Link>
-            <nav className="flex items-center gap-4 sm:gap-7">
-              <Link to="/" className={navCls(welcomeActive)}>Welcome</Link>
+            <nav className="flex min-w-0 items-center gap-3 overflow-x-auto whitespace-nowrap sm:gap-7">
+              <Link to="/" className={navCls(welcomeActive)}>Home</Link>
               <Link to="/search" className={navCls(searchActive)}>Search</Link>
-              <Link to="/whats-next" className={navCls(whatsNextActive)}>What's Next</Link>
-              <AuthLinks navCls={navCls} savedActive={pathname.startsWith("/saved")} />
+              <AuthLinks navCls={navCls} savedActive={pathname.startsWith("/saved")} roadmap={<Link to="/whats-next" className={navCls(whatsNextActive)}>Roadmap</Link>} />
             </nav>
           </div>
         </header>
@@ -173,14 +172,33 @@ function RootComponent() {
   );
 }
 
-function AuthLinks({ navCls, savedActive }: { navCls: (a: boolean) => string; savedActive: boolean }) {
+function AuthLinks({ navCls, savedActive, roadmap }: { navCls: (a: boolean) => string; savedActive: boolean; roadmap: ReactNode }) {
   const { user, ready, openSignIn, signOut } = useAuth();
-  if (!ready) return null;
-  if (!user) return <button type="button" onClick={openSignIn} className={navCls(false)}>Sign in</button>;
+  if (!ready || !user) {
+    return (
+      <>
+        {roadmap}
+        {ready && (
+          <button type="button" onClick={openSignIn} className="shrink-0 rounded-full border-[1.5px] border-primary bg-transparent px-4 py-1.5 text-[0.88rem] font-semibold text-green-text transition-colors hover:bg-tag">
+            Sign in
+          </button>
+        )}
+      </>
+    );
+  }
+  const email = user.email ?? "";
   return (
     <>
       <Link to="/saved" className={navCls(savedActive)}>Saved Trials</Link>
-      <button type="button" onClick={signOut} className={navCls(false)}>Sign out</button>
+      {roadmap}
+      <span className="flex shrink-0 items-center gap-2">
+        <span title={email} className="flex h-[30px] w-[30px] items-center justify-center rounded-full border border-primary bg-tag text-[0.85rem] font-bold text-green-text">
+          {(email[0] ?? "?").toUpperCase()}
+        </span>
+        <button type="button" onClick={signOut} className="text-[0.85rem] font-semibold text-muted-foreground underline transition-colors hover:text-green-text">
+          Sign out
+        </button>
+      </span>
     </>
   );
 }
