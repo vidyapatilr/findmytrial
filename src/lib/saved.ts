@@ -8,17 +8,19 @@ export function setPendingSave(p: PendingSave) {
   localStorage.setItem(PENDING, JSON.stringify(p));
 }
 
-export function takePendingSave(nctId?: string): PendingSave | null {
+// The pending trial stays until a save actually succeeds, so whichever tab
+// finishes sign-in first can complete it (the save itself is idempotent).
+export function readPendingSave(): PendingSave | null {
   try {
     const raw = localStorage.getItem(PENDING);
-    if (!raw) return null;
-    const p = JSON.parse(raw) as PendingSave;
-    if (nctId && p.nct_id !== nctId) return null;
-    localStorage.removeItem(PENDING);
-    return p;
+    return raw ? (JSON.parse(raw) as PendingSave) : null;
   } catch {
     return null;
   }
+}
+
+export function clearPendingSave() {
+  localStorage.removeItem(PENDING);
 }
 
 export async function saveTrial(p: PendingSave) {
@@ -28,10 +30,12 @@ export async function saveTrial(p: PendingSave) {
   if (error) throw error;
 }
 
-export async function sendMagicLink(email: string, redirectPath: string) {
+// The sign-in link must land the person back on the page they were reading, so
+// callers pass the full current URL rather than a fixed path.
+export async function sendMagicLink(email: string, redirectTo: string) {
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${window.location.origin}${redirectPath}` },
+    options: { emailRedirectTo: redirectTo },
   });
   if (error) throw error;
 }

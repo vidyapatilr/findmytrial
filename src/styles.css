@@ -50,6 +50,9 @@
   --color-location-soft: var(--location-soft);
   --color-muted-ink: var(--muted-ink);
   --color-placeholder: var(--placeholder);
+  --color-input-border: var(--input-border);
+  --color-focus-ring: var(--focus-ring);
+  --color-action-bar: var(--action-bar);
 
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -103,6 +106,9 @@
   --location-soft: #4A4540;
   --muted-ink: #4A4540;
   --placeholder: #6B6560;
+  --input-border: #CFC7BC;
+  --focus-ring: rgba(79, 127, 99, 0.2);
+  --action-bar: rgba(250, 247, 242, 0.96);
 
   --accent-foreground: #FFFFFF;
   --tag: #EAF1EC;
@@ -175,12 +181,6 @@
     border-color: var(--color-border);
   }
 
-  input:focus-visible,
-  textarea:focus-visible,
-  select:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: -1px;
-  }
 
   body {
     background-color: var(--color-background);
@@ -250,4 +250,47 @@
   font-size: 0.8rem;
   line-height: 1.4;
   padding: 4px 12px;
+}
+
+/* Field focus + placeholder styling. Unlayered on purpose: these must win over
+   the per-component border utilities (border-input-border) without !important. */
+input:not([type="checkbox"], [type="radio"]):focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+input:not([type="checkbox"], [type="radio"])::placeholder,
+textarea::placeholder {
+  color: var(--color-placeholder);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Secondary action in the trial detail bar: white with a green outline that
+   softens to the light green tint on hover. */
+@utility btn-secondary {
+  background-color: var(--color-card);
+  border: 1.5px solid var(--color-primary);
+  color: var(--color-green-text);
+  font-weight: 600;
+  transition: background-color 150ms ease, color 150ms ease;
+
+  &:hover {
+    background-color: var(--tag);
+  }
+  &:active {
+    background-color: var(--tag);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }

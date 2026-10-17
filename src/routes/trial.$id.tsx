@@ -1,6 +1,6 @@
 import { StatusLabel, PhaseLabel } from "@/components/TrialLabels";
 import { statusLabel } from "@/lib/trial-status";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { splitSummary, toRenderLines, type SummarySections } from "@/lib/summary.functions";
 import { fetchTrial, findCachedTrial, type Trial } from "@/lib/trials";
@@ -28,12 +28,19 @@ export const Route = createFileRoute("/trial/$id")({
 const card = "rounded-[14px] border border-border bg-card p-5";
 const h2 = "font-display text-[1.2rem] font-normal";
 
+// The summary marks the lead phrase of each eligibility item with **asterisks**;
+// here they become bold so families can scan the list.
+const leadBold = (t: string) =>
+  t.split(/\*\*(.+?)\*\*/g).map((p, i) => (i % 2 ? <strong key={i} className="font-bold">{p}</strong> : p));
+
 function TrialPage() {
   const { id } = Route.useParams();
   const [trial, setTrial] = useState<Trial | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { user, savedIds, openSignIn, save, unsave } = useAuth();
   const isSaved = savedIds.has(id);
+  const navigate = useNavigate();
+  const [fromResults, setFromResults] = useState(false);
   const [saveBusy, setSaveBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [locationsExpanded, setLocationsExpanded] = useState(false);
@@ -42,6 +49,24 @@ function TrialPage() {
   const url = `https://clinicaltrials.gov/study/${id}`;
   const contactRows = locationContactRows(trial?.locations ?? [], trial?.centralContacts);
   const teamContact = studyTeamContact(trial?.centralContacts);
+
+  // The back bar sits directly under the nav, so it needs the nav's real height
+  // (the nav grows to two rows on narrow screens).
+  const [navH, setNavH] = useState(49);
+  useEffect(() => {
+    const header = document.querySelector("header");
+    if (!header) return;
+    const read = () => setNavH(Math.round(header.getBoundingClientRect().height));
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(header);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    setFromResults(sessionStorage.getItem("fmt_from_results") === "1");
+    sessionStorage.removeItem("fmt_from_results");
+  }, []);
 
   useEffect(() => {
     setLocationsExpanded(false);
@@ -67,7 +92,7 @@ function TrialPage() {
   async function onSave() {
     if (!trial) return;
     const p = { nct_id: trial.id, trial_name: trial.title, phase: trial.phase };
-    if (!user) { setPendingSave(p); openSignIn(); return; }
+    if (!user) { setPendingSave(p); openSignIn("save"); return; }
     setSaveBusy(true);
     try { isSaved ? await unsave(trial.id) : await save(p); }
     catch { toast.error("Something went wrong. Please try again."); }
@@ -123,10 +148,10 @@ function TrialPage() {
                 : marker === "x" ? <X aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-exclusion" />
                 : marker === "number" ? <span aria-hidden="true" className="mt-px flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-tag text-[0.8rem] font-semibold text-green-text">{number}</span>
                 : <span aria-hidden="true" className="text-accent">•</span>}
-              <span className="min-w-0 flex-1">{r.text}</span>
+              <span className="min-w-0 flex-1">{leadBold(r.text)}</span>
             </div>
           ) : (
-            <p key={i} className={`mt-2 leading-[1.6] first:mt-0 ${/^(This study might be relevant for people who:|You likely cannot join if you:)/.test(r.text) ? "text-muted-foreground" : ""}`}>{r.text}</p>
+            <p key={i} className={`mt-2 leading-[1.6] first:mt-0 ${/^(This study might be relevant for people who:|You likely cannot join if you:)/.test(r.text) ? "text-muted-foreground" : ""}`}>{leadBold(r.text)}</p>
           );
         })}
       </div>
@@ -182,7 +207,7 @@ function TrialPage() {
         y += item.bullet ? 3 : 1;
       }
     };
-    const noDash = (t: string) => t.replace(/\s*[—–]\s*/g, ", ");
+    const noDash = (t: string) => t.replace(/\s*[—–]\s*/g, ", ").replace(/\*\*/g, "");
 
     doc.setFont("times", "bold");
     doc.setFontSize(18);
@@ -290,10 +315,12 @@ function TrialPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <Link to="/results" className="inline-block rounded-lg btn-outline px-4 py-2 text-[0.9rem] print:hidden">
-        ← Back to Results
-      </Link>
+    <div className="space-y-4 min-[700px]:pb-28">
+      <div className="-mx-8 border-b border-border bg-background px-[28px] py-[10px] print:hidden" style={{ position: "sticky", top: navH, zIndex: 30 }}>
+        <button type="button" onClick={() => navigate({ to: fromResults ? "/results" : "/search" })} className="text-[0.9rem] font-semibold text-green-text hover:underline">
+          {fromResults ? "← Back to results" : "← Back to search"}
+        </button>
+      </div>
       {error && <p className="rounded-lg border border-border bg-card p-4 text-destructive">{error}</p>}
       {!trial && !error && (
         <div className="flex flex-col items-center gap-4 py-10 text-muted-foreground" role="status">
@@ -362,13 +389,10 @@ function TrialPage() {
             {sum?.note && <p className="mt-4 text-sm italic text-muted-foreground">{sum.note}</p>}
           </section>
 
-          <div className="min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-5">
-          <div className="grid grid-cols-2 gap-3 min-[600px]:grid-cols-3 min-[1000px]:grid-cols-2 min-[1200px]:grid-cols-3 print:hidden">
-            <Button variant="ghost" onClick={onSave} disabled={saveBusy} className={`h-auto min-h-11 whitespace-normal rounded-lg px-3 py-2 text-center text-[0.9rem] ${user && isSaved ? "btn-solid" : "btn-outline"}`}>{saveBusy ? "Saving…" : user && isSaved ? "✓ Saved" : "Save This Trial"}</Button>
-            <Button variant="ghost" onClick={downloadPdf} disabled={!sumDone} title={sumDone ? undefined : "Waiting for the summary to finish loading"} className="btn-outline h-auto min-h-11 whitespace-normal rounded-lg px-3 py-2 text-center text-[0.9rem]">Download as PDF</Button>
-            <Button variant="ghost" onClick={copy} className="btn-outline h-auto min-h-11 whitespace-normal rounded-lg px-3 py-2 text-center text-[0.9rem]">Copy link to this trial</Button>
-          </div>
-          {copied && <p className="text-center text-primary sm:text-left" role="status">Link copied!</p>}
+          <div className="mt-2 grid grid-cols-1 gap-3 min-[700px]:fixed min-[700px]:bottom-0 min-[700px]:left-1/2 min-[700px]:z-30 min-[700px]:w-full min-[700px]:max-w-[1040px] min-[700px]:-translate-x-1/2 min-[700px]:grid-cols-3 min-[700px]:border-t min-[700px]:border-border min-[700px]:bg-action-bar min-[700px]:p-[12px_28px] min-[700px]:backdrop-blur-[6px] min-[1000px]:col-start-1 min-[1000px]:row-start-5 print:hidden">
+            <button type="button" onClick={downloadPdf} disabled={!sumDone} title={sumDone ? undefined : "Waiting for the summary to finish loading"} className="btn-solid h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60">Download as PDF</button>
+            <button type="button" onClick={onSave} disabled={saveBusy} className={`${user && isSaved ? "btn-solid" : "btn-secondary"} h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60`}>{saveBusy ? "Saving…" : user && isSaved ? "Saved ✓" : "Save This Trial"}</button>
+            <button type="button" onClick={copy} className="btn-secondary h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60">{copied ? "Link copied" : "Copy link to this trial"}</button>
           </div>
 
           <a href={url} target="_blank" rel="noreferrer" className="min-w-0 text-[0.95rem] text-green-text underline min-[1000px]:col-start-1 min-[1000px]:row-start-6">View full listing on ClinicalTrials.gov</a>

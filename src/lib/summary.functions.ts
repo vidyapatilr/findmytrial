@@ -29,7 +29,17 @@ export const getTrialSummary = createServerFn({ method: "POST" })
 export type SummarySections = { testing: string; for: string; cannot: string; questions: string; note: string };
 
 export function splitSummary(text: string): SummarySections {
-  const clean = text.replace(/\*\*/g, "").replace(/^#+\s*/gm, "");
+  // Section headings never keep ** markers (they would break the heading match),
+  // but body lines keep them so the page can bold the lead phrase of each item.
+  const clean = text
+    .split("\n")
+    .map((line) =>
+      /^\s*(?:\d\.\s*)?(WHAT THIS STUDY IS TESTING|WHO THIS MIGHT BE FOR|WHO CANNOT JOIN|QUESTIONS TO ASK YOUR CARE TEAM)/i.test(line)
+        ? line.replace(/\*\*/g, "")
+        : line,
+    )
+    .join("\n")
+    .replace(/^#+\s*/gm, "");
   const re = /^\s*(?:\d\.\s*)?(WHAT THIS STUDY IS TESTING|WHO THIS MIGHT BE FOR|WHO CANNOT JOIN|QUESTIONS TO ASK YOUR CARE TEAM)[^\n]*\n?/gim;
   const parts: Record<string, string> = {};
   const marks = [...clean.matchAll(re)];
