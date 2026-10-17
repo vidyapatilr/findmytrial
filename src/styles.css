@@ -50,6 +50,8 @@
   --color-location-soft: var(--location-soft);
   --color-muted-ink: var(--muted-ink);
   --color-placeholder: var(--placeholder);
+  --color-input-border: var(--input-border);
+  --color-focus-ring: var(--focus-ring);
 
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -103,6 +105,8 @@
   --location-soft: #4A4540;
   --muted-ink: #4A4540;
   --placeholder: #6B6560;
+  --input-border: #CFC7BC;
+  --focus-ring: rgba(79, 127, 99, 0.2);
 
   --accent-foreground: #FFFFFF;
   --tag: #EAF1EC;
@@ -175,11 +179,17 @@
     border-color: var(--color-border);
   }
 
-  input:focus-visible,
-  textarea:focus-visible,
-  select:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: -1px;
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-placeholder);
   }
 
   body {
