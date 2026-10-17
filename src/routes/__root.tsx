@@ -160,7 +160,7 @@ function RootComponent() {
               <span className="ml-1 whitespace-nowrap text-[0.95rem]"><span className="font-medium text-credit-label">Built by</span>{" "}<span className="font-bold text-green-text">Vidya Patil</span></span>
             </div>
           )}
-          <div className={`${pathname === "/" ? "mx-auto max-w-6xl border-t border-border px-5 py-[14px]" : "mx-auto max-w-3xl px-4 py-3"} space-y-0.5 text-[13px] text-muted-foreground`}>
+          <div className={`${pathname === "/" ? "mx-auto max-w-6xl border-t border-border px-5 py-[14px]" : pathname.startsWith("/trial/") ? "page-shell py-3" : "mx-auto max-w-3xl px-4 py-3"} space-y-0.5 text-[13px] text-muted-foreground`}>
             <p>Data from ClinicalTrials.gov. This app does not provide medical advice.</p>
             <p className="font-medium text-foreground">If you are in crisis or need immediate help, call 911 or go to your nearest emergency room.</p>
           </div>

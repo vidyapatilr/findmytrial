@@ -95,6 +95,7 @@ function SavedPage() {
           <ul className="grid gap-4 min-[900px]:grid-cols-2">
             {rows.map((r) => (
               <TrialCard
+                onOpen={() => { sessionStorage.removeItem("fmt_from_results"); sessionStorage.setItem("fmt_from_saved", "1"); }}
                 key={r.id}
                 nctId={r.nct_id}
                 title={r.trial_name}

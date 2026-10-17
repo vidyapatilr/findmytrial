@@ -230,6 +230,7 @@ function ResultsPage() {
                   startTrialTiming();
                   sessionStorage.setItem(STATE, JSON.stringify({ sort, phase, status, scroll: window.scrollY }));
                   sessionStorage.setItem("fmt_from_results", "1");
+                  sessionStorage.removeItem("fmt_from_saved");
                 }}
                 onPrefetch={() => prefetchTrial(t.id)}
               />
