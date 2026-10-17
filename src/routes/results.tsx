@@ -1,4 +1,6 @@
 import { TrialCard } from "@/components/TrialCard";
+import { Button } from "@/components/ui/button";
+import { matchesPhase, matchesTrialFilters, PHASE_OPTIONS, statusCounts, type TrialStatusFilter } from "@/lib/trial-filters";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { suggestConditions } from "@/lib/conditions";
@@ -25,7 +27,7 @@ const STATE = "fmt_results_state";
 const readState = () => {
   try {
     const raw = sessionStorage.getItem(STATE);
-    const s = raw ? (JSON.parse(raw) as { sort?: Sort; phase?: string; scroll?: number }) : null;
+    const s = raw ? (JSON.parse(raw) as { sort?: Sort; phase?: string; status?: TrialStatusFilter; scroll?: number }) : null;
     return s && typeof s === "object" ? s : null;
   } catch {
     return null;
@@ -33,10 +35,10 @@ const readState = () => {
 };
 
 const chip = (active: boolean) =>
-  `shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-[14px] py-[7px] text-[0.85rem] font-semibold transition-colors focus-visible:outline-[3px] focus-visible:outline-primary focus-visible:outline-offset-2 ${
+  `trial-filter-chip shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-[14px] py-[7px] text-[0.85rem] font-semibold transition-colors focus-visible:outline-[3px] focus-visible:outline-primary focus-visible:outline-offset-2 ${
     active
-      ? "border-primary bg-primary text-primary-foreground"
-      : "border-input-border bg-card text-muted-deep hover:bg-tag"
+      ? "border-primary bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
+      : "border-input-border bg-card text-muted-deep hover:bg-tag hover:text-muted-deep"
   }`;
 
 function ResultsPage() {
@@ -45,6 +47,7 @@ function ResultsPage() {
   const [error, setError] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>("near");
   const [phase, setPhase] = useState("All");
+  const [status, setStatus] = useState<TrialStatusFilter>("All");
   const [scrollTo, setScrollTo] = useState<number | null>(null);
 
   const [widened, setWidened] = useState<Widened>(undefined);
@@ -64,6 +67,7 @@ function ResultsPage() {
     const s = readState();
     if (s?.sort) setSort(s.sort);
     if (s?.phase) setPhase(s.phase);
+    if (s?.status === "RECRUITING" || s?.status === "NOT_YET_RECRUITING") setStatus(s.status);
     if (typeof s?.scroll === "number") setScrollTo(s.scroll);
     if (!p) return;
     const cached = loadResults(p);
@@ -85,20 +89,24 @@ function ResultsPage() {
 
   const visible = useMemo(() => {
     if (!trials || !params) return [];
-    let list = params.age !== undefined ? trials.filter((t) => ageFits(t, params.age!)) : trials;
-    if (phase !== "All") list = list.filter((t) => t.phaseGroup === phase);
+    const age = params.age;
+    let list = age !== undefined ? trials.filter((t) => ageFits(t, age)) : trials;
+    list = list.filter((t) => matchesTrialFilters(t, status, phase));
     list = [...list];
     if (sort === "near") list.sort((a, b) => a.distance - b.distance);
     if (sort === "phase") list.sort((a, b) => a.phaseRank - b.phaseRank);
     if (sort === "recent") list.sort((a, b) => (b.startDate ?? "").localeCompare(a.startDate ?? ""));
     return list;
-  }, [trials, params, sort, phase]);
+  }, [trials, params, sort, phase, status]);
 
-  const counts = useMemo(() => {
-    const c: Record<string, number> = {};
-    for (const t of trials ?? []) c[t.phaseGroup] = (c[t.phaseGroup] ?? 0) + 1;
-    return ["Phase 1", "Phase 2", "Phase 3", "Phase 4", "Other"].filter((k) => c[k]).map((k) => [k, c[k]] as const);
-  }, [trials]);
+  const counts = useMemo(() => statusCounts(trials ?? []), [trials]);
+  const phases = useMemo(() => PHASE_OPTIONS.filter((p) => trials?.some((t) => matchesPhase(t, p.value))), [trials]);
+
+  useEffect(() => {
+    if (!trials) return;
+    if (phase !== "All" && !phases.some((p) => p.value === phase)) setPhase("All");
+    if (status === "NOT_YET_RECRUITING" && !counts.NOT_YET_RECRUITING) setStatus("All");
+  }, [trials, phases, phase, status, counts]);
 
   const showBadge = params?.age !== undefined && params?.gender && params.gender !== "Any";
 
@@ -139,11 +147,6 @@ function ResultsPage() {
           </div>
         </div>
       )}
-      {trials && trials.length > 0 && visible.length === 0 && (
-        <p className="mt-4 rounded-2xl border border-border bg-card p-6 text-lg">
-          No trials found near you — try a broader condition name (e.g. 'cancer' instead of 'lung adenocarcinoma')
-        </p>
-      )}
       {trials && trials.length > 0 && (
         <>
           <p className="mt-2 text-[0.85rem] text-muted-foreground">Results come from ClinicalTrials.gov. Not every trial is listed there, so ask your care team about other options.</p>
@@ -154,17 +157,27 @@ function ResultsPage() {
           )}
         </>
       )}
-      {visible.length > 0 && (
+      {trials && trials.length > 0 && (
         <>
-          <div className="mt-4 flex gap-2 overflow-x-auto no-scrollbar">
-            <button type="button" aria-pressed={phase === "All"} onClick={() => setPhase("All")} className={chip(phase === "All")}>
-              All phases ({trials?.length ?? 0})
-            </button>
-            {counts.map(([k, n]) => (
-              <button key={k} type="button" aria-pressed={phase === k} onClick={() => setPhase(k)} className={chip(phase === k)}>
-                {k} ({n})
-              </button>
-            ))}
+          <div className="mt-4 flex min-w-0 items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1" aria-label="Trial filters">
+            <Button variant="outline" type="button" aria-pressed={status === "All"} onClick={() => setStatus("All")} className={`h-auto shadow-none focus-visible:ring-0 focus-visible:outline-solid ${chip(status === "All")}`}>
+              All trials ({counts.All})
+            </Button>
+            <Button variant="outline" type="button" aria-pressed={status === "RECRUITING"} onClick={() => setStatus("RECRUITING")} className={`h-auto shadow-none focus-visible:ring-0 focus-visible:outline-solid ${chip(status === "RECRUITING")}`}>
+              Accepting participants ({counts.RECRUITING})
+            </Button>
+            {counts.NOT_YET_RECRUITING > 0 && (
+              <Button variant="outline" type="button" aria-pressed={status === "NOT_YET_RECRUITING"} onClick={() => setStatus("NOT_YET_RECRUITING")} className={`h-auto shadow-none focus-visible:ring-0 focus-visible:outline-solid ${chip(status === "NOT_YET_RECRUITING")}`}>
+                Opening soon ({counts.NOT_YET_RECRUITING})
+              </Button>
+            )}
+            <div className="ml-auto flex shrink-0 items-center gap-2 pl-2 text-[0.9rem]">
+              <label htmlFor="phase-filter" className="text-muted-foreground">Phase (optional)</label>
+              <select id="phase-filter" value={phase} onChange={(e) => setPhase(e.target.value)} className="max-w-[260px] rounded-lg border-[1.5px] border-input-border bg-card px-3 py-2">
+                <option value="All">Any phase</option>
+                {phases.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+              </select>
+            </div>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-[0.9rem]">
             <label htmlFor="sort" className="text-muted-foreground">Sort by</label>
@@ -175,6 +188,11 @@ function ResultsPage() {
             </select>
             <span className="text-muted-foreground">{visible.length} trials</span>
           </div>
+          {visible.length === 0 && (
+            <p className="mt-4 rounded-2xl border border-border bg-card p-6 text-lg">
+              No trials match these filters. Try changing the phase or choosing All trials.
+            </p>
+          )}
           <ul className="mt-4 grid gap-4 min-[900px]:grid-cols-2">
             {visible.map((t) => (
               <TrialCard
@@ -182,14 +200,15 @@ function ResultsPage() {
                 nctId={t.id}
                 title={t.title}
                 phase={t.phase}
+                phaseHelp
                 status={t.status}
-                badge={showBadge && ageFits(t, params!.age!) && genderFits(t, params!.gender!) ? (
+                badge={showBadge && params && params.age !== undefined && params.gender && ageFits(t, params.age) && genderFits(t, params.gender) ? (
                   <span className="text-[0.85rem] font-semibold text-green-text">✓ Matches your profile</span>
                 ) : undefined}
                 meta={<>{t.city ? `${t.city}${t.state ? `, ${t.state}` : ""}` : "Location not listed"}{Number.isFinite(t.distance) && ` · about ${Math.round(t.distance)} mi away`}</>}
                 note={t.broadOnly ? "Matched on study name, treatment or keyword" : undefined}
                 onOpen={() => {
-                  sessionStorage.setItem(STATE, JSON.stringify({ sort, phase, scroll: window.scrollY }));
+                  sessionStorage.setItem(STATE, JSON.stringify({ sort, phase, status, scroll: window.scrollY }));
                   sessionStorage.setItem("fmt_from_results", "1");
                 }}
               />

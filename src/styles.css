@@ -54,6 +54,8 @@
   --color-focus-ring: var(--focus-ring);
   --color-action-bar: var(--action-bar);
   --color-credit-label: var(--credit-label);
+  --color-phase-surface: var(--phase-surface);
+  --shadow-phase-tooltip: 0 4px 16px rgba(60, 50, 40, 0.12);
 
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -111,6 +113,7 @@
   --focus-ring: rgba(79, 127, 99, 0.2);
   --action-bar: rgba(250, 247, 242, 0.96);
   --credit-label: #6B6560;
+  --phase-surface: #F3F0EB;
 
   --accent-foreground: #FFFFFF;
   --tag: #EAF1EC;
@@ -274,6 +277,11 @@ textarea::placeholder {
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+.trial-filter-chip:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* Secondary action in the trial detail bar: white with a green outline that
