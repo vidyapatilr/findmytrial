@@ -125,7 +125,7 @@ function HeroSearch() {
           <ZipConfirmation zip={zip} hidden={!!errors.zip} />
         </div>
         <button type="submit" disabled={busy} className="h-11 shrink-0 rounded-[10px] bg-primary px-5 text-[0.9rem] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-          {busy ? "Searching…" : "Find Trials →"}
+          {busy ? "Searching…" : "Show Matching Trials →"}
         </button>
       </form>
       {msgs.length > 0 && <div role="alert" className="mt-2 space-y-1 text-[0.85rem] text-[#B04A3F]">{msgs.map((m) => <p key={m}>{m}</p>)}</div>}

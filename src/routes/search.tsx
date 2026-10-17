@@ -114,7 +114,7 @@ function SearchPage() {
             aria-expanded={showOptional}
             aria-controls="optional-filters"
             onClick={() => setShowOptional((v) => !v)}
-            className="flex w-full items-center justify-between text-left text-[0.9rem] font-medium text-foreground"
+            className="flex w-full items-center justify-between gap-2 rounded-[10px] bg-tag/40 px-4 py-2.5 text-left text-[0.9rem] font-bold text-green-text"
           >
             <span>Optional: narrow results by age and gender</span>
             <svg
@@ -124,7 +124,7 @@ function SearchPage() {
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${showOptional ? "rotate-180" : ""}`}
+              className={`h-4 w-4 shrink-0 text-green-text transition-transform ${showOptional ? "rotate-180" : ""}`}
               aria-hidden="true"
             >
               <path d="M5 7.5 10 12.5 15 7.5" />
@@ -163,7 +163,7 @@ function SearchPage() {
           disabled={busy}
           className="h-12 w-full rounded-lg btn-solid px-4 text-[1rem] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {busy ? "Searching..." : "Find Trials"}
+          {busy ? "Searching..." : "Show Matching Trials →"}
         </button>
         {errors.submit && <p className={errMsg}>{errors.submit}</p>}
       </form>
