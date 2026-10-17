@@ -50,7 +50,13 @@ One more thing I love: the AI also generates trial-specific questions you can br
 
 "Because families discuss these decisions at the kitchen table, not at a computer, every trial can be downloaded as a PDF — the plain-English summary, what's being measured, both numbered question lists, the locations, and a single clear disclaimer with the official record link and the date it was generated. It's designed to be printed and handed to a care team."
 
-### Chapter 7 — Privacy by design | 6:45–7:30
+### Chapter 7 — Saving trials and picking up where you left off | 6:30–7:00
+
+[Click "Save This Trial" on the trial page, sign in with the email link, then open Saved Trials.]
+
+"And because finding a trial is rarely a one-visit decision, you can save any trial and come back to it. Sign-in is a simple email link — no password to remember. Your saved list is private to you, it shows when you saved each trial, and if you change your mind, removing one offers an undo. And the whole app remembers where you were — leave a trial and your search, filters, and scroll position are exactly as you left them."
+
+### Chapter 8 — Privacy by design | 7:00–7:40
 
 [Return to the app; show the footer while speaking.]
 
