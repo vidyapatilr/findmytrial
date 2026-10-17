@@ -1,0 +1,1 @@
+ALTER TABLE public.trial_summaries ADD COLUMN IF NOT EXISTS questions_spelling_version integer NOT NULL DEFAULT 0;

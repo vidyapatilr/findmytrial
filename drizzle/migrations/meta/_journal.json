@@ -15,6 +15,13 @@
       "when": 1792244548457,
       "tag": "0001_version_trial_summary_cache",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792269545929,
+      "tag": "0002_version_question_spelling",
+      "breakpoints": true
     }
   ]
 }
