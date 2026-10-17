@@ -70,7 +70,7 @@ function SavedPage() {
   }
 
   return (
-    <div className="text-[0.95rem] leading-[1.6]">
+    <div className="page-shell pt-6 pb-10 text-[0.95rem] leading-[1.6]">
       <h1 className="font-display text-[1.6rem] font-normal leading-[1.25]">Your saved trials</h1>
       {user && <p className="mt-2 text-[0.85rem] text-muted-deep">Signed in as {user.email}. Only you can see this list.</p>}
 

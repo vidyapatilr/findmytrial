@@ -322,12 +322,16 @@ function TrialPage() {
   }
 
   return (
-    <div className="space-y-4 min-[700px]:pb-28">
-      <div className="-mx-8 border-b border-border bg-background px-[28px] py-[10px] print:hidden" style={{ position: "sticky", top: navH, zIndex: 30 }}>
-        <button type="button" onClick={() => navigate({ to: fromResults ? "/results" : "/search" })} className="text-[0.9rem] font-semibold text-green-text hover:underline">
-          {fromResults ? "← Back to results" : "← Back to search"}
-        </button>
+    <div className="flex flex-col">
+      {/* The bar itself spans the viewport; its inner row uses the shared container. */}
+      <div className="sticky z-30 border-b border-border bg-background print:hidden" style={{ top: navH }}>
+        <div className="page-shell py-[10px]">
+          <button type="button" onClick={() => navigate({ to: fromResults ? "/results" : "/search" })} className="text-[0.9rem] font-semibold text-green-text hover:underline">
+            {fromResults ? "← Back to results" : "← Back to search"}
+          </button>
+        </div>
       </div>
+      <div className="page-shell space-y-4 pt-6 min-[700px]:pb-28">
       {error && <p className="rounded-lg border border-border bg-card p-4 text-destructive">{error}</p>}
       {!trial && !error && (
         <div className="flex flex-col items-center gap-4 py-10 text-muted-foreground" role="status">
@@ -396,16 +400,22 @@ function TrialPage() {
             {sum?.note && <p className="mt-4 text-sm italic text-muted-foreground">{sum.note}</p>}
           </section>
 
-          <div className="mt-2 grid grid-cols-1 gap-3 min-[700px]:fixed min-[700px]:bottom-0 min-[700px]:left-1/2 min-[700px]:z-30 min-[700px]:w-full min-[700px]:max-w-[1040px] min-[700px]:-translate-x-1/2 min-[700px]:grid-cols-3 min-[700px]:border-t min-[700px]:border-border min-[700px]:bg-action-bar min-[700px]:p-[12px_28px] min-[700px]:backdrop-blur-[6px] min-[1000px]:col-start-1 min-[1000px]:row-start-5 print:hidden">
-            <button type="button" onClick={downloadPdf} disabled={!sumDone} title={sumDone ? undefined : "Waiting for the summary to finish loading"} className="btn-solid h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60">Download as PDF</button>
-            <button type="button" onClick={onSave} disabled={saveBusy} className={`${user && isSaved ? "btn-solid" : "btn-secondary"} h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60`}>{saveBusy ? "Saving…" : user && isSaved ? "Saved ✓" : "Save This Trial"}</button>
-            <button type="button" onClick={copy} className="btn-secondary h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60">{copied ? "Link copied" : "Copy link to this trial"}</button>
+          {/* Pinned to both viewport edges with left-0/right-0 and no width of its
+              own, so the bar is exactly as wide as the window. The buttons sit in
+              the shared container, so they line up with the content above. */}
+          <div className="mt-2 min-[700px]:fixed min-[700px]:right-0 min-[700px]:bottom-0 min-[700px]:left-0 min-[700px]:z-30 min-[700px]:border-t min-[700px]:border-border min-[700px]:bg-action-bar min-[700px]:backdrop-blur-[6px] min-[1000px]:col-start-1 min-[1000px]:row-start-5 print:hidden">
+            <div className="grid grid-cols-1 gap-3 min-[700px]:page-shell min-[700px]:grid-cols-3 min-[700px]:py-[12px]">
+              <button type="button" onClick={downloadPdf} disabled={!sumDone} title={sumDone ? undefined : "Waiting for the summary to finish loading"} className="btn-solid h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60">Download as PDF</button>
+              <button type="button" onClick={onSave} disabled={saveBusy} className={`${user && isSaved ? "btn-solid" : "btn-secondary"} h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60`}>{saveBusy ? "Saving…" : user && isSaved ? "Saved ✓" : "Save This Trial"}</button>
+              <button type="button" onClick={copy} className="btn-secondary h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60">{copied ? "Link copied" : "Copy link to this trial"}</button>
+            </div>
           </div>
 
           <a href={url} target="_blank" rel="noreferrer" className="min-w-0 text-[0.95rem] text-green-text underline min-[1000px]:col-start-1 min-[1000px]:row-start-6">View full listing on ClinicalTrials.gov</a>
           </div>
         </>
       )}
+      </div>
     </div>
   );
 }

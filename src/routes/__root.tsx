@@ -136,7 +136,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-40 border-b border-border bg-background">
-          <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pt-[18px] pb-1.5 sm:pt-[11px] sm:h-12 sm:flex-nowrap sm:px-8 sm:pb-0">
+          <div className="page-shell flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-[18px] pb-1.5 sm:pt-[11px] sm:h-12 sm:flex-nowrap sm:pb-0">
             <Link to="/" aria-label="FindMyTrial" className="shrink-0 font-display text-[24px] font-bold leading-none text-ink transition-colors hover:text-accent">
               <Wordmark />
             </Link>
@@ -147,7 +147,7 @@ function RootComponent() {
             </nav>
           </div>
         </header>
-        <main className={appPage ? `w-full ${pathname.startsWith("/trial/") ? "max-w-[1280px]" : "max-w-[1264px]"} flex-1 ${pathname.startsWith("/search") ? "mx-auto" : "px-8 pt-6 pb-10"}` : "mx-auto w-full max-w-3xl flex-1 px-4 py-8"}><Outlet /></main>
+        <main className={appPage ? "w-full flex-1" : "mx-auto w-full max-w-3xl flex-1 px-4 py-8"}><Outlet /></main>
         <footer className="mt-auto border-t border-border bg-card">
           {pathname === "/" && (
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-[14px] text-sm">
