@@ -273,3 +273,24 @@ textarea::placeholder {
     display: none;
   }
 }
+
+/* Secondary action in the trial detail bar: white with a green outline that
+   softens to the light green tint on hover. */
+@utility btn-secondary {
+  background-color: var(--color-card);
+  border: 1.5px solid var(--color-primary);
+  color: var(--color-green-text);
+  font-weight: 600;
+  transition: background-color 150ms ease, color 150ms ease;
+
+  &:hover {
+    background-color: var(--tag);
+  }
+  &:active {
+    background-color: var(--tag);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
