@@ -22,10 +22,6 @@ const input =
   "h-11 w-full rounded-lg border-[1.5px] border-input-border bg-card px-4 text-[0.95rem] text-foreground outline-none placeholder:text-placeholder";
 const inputInvalid = "border-[#B04A3F]!";
 const errMsg = "mt-2 text-[0.85rem] text-[#B04A3F]";
-const listBox =
-  "absolute left-0 right-0 top-full z-20 mt-1 max-h-80 overflow-auto rounded-[10px] border border-border bg-card py-1 font-sans shadow-[0_8px_24px_rgba(45,45,45,0.08)]";
-const listRow = "block w-full cursor-pointer px-4 py-2 text-left text-[0.95rem] leading-snug text-foreground";
-const listRowActive = "bg-tag";
 
 
 function SearchPage() {
