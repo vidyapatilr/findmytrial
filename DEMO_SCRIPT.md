@@ -95,7 +95,7 @@ Glance at these cues, then look back at the app. Keep the safeguards, but use yo
 
 ### Practice the two-minute run
 
-- Read only the quoted words. Aim for about 135–145 words per minute, with clicks while speaking.
+- Practice with the quoted lines first, then use the cheat sheet to speak naturally. Don't read the stage directions or judge notes aloud. Aim for about 135–145 words per minute, with clicks while speaking.
 - Check the clock at 0:50 (search), 1:10 (detail), and 1:40 (PDF).
 - Demonstrate one validation error on camera; explain the remaining rules verbally. Testing every failure belongs in rehearsal, not the two-minute recording.
 - If an uncached summary takes longer, pause the recording or honestly explain the wait. Do not describe a loading screen as a finished summary.
