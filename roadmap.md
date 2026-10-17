@@ -69,3 +69,4 @@
 - [x] Wordmark sprout: 0.7em, heavier stem, centered over the dotless i, nav top padding added so it clears the bar edge; sprout + favicon fill #3D9A67
 - [x] Nav: Home/Roadmap labels, Sign in pill, avatar + Sign out, sticky
 - [x] Home hero mini search bar (shared search logic) + step card previews
+- [x] Results: phase filter chips (single sideways scrolling row, "All phases" first, counts from merged results, solid green when selected) and whole-card links with a "View details" footer row in place of the Learn More button
