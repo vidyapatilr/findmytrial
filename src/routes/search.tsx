@@ -31,6 +31,7 @@ function SearchPage() {
   const [zip, setZip] = useState("");
   const [age, setAge] = useState("");
   const [gender, setGender] = useState("Any");
+  const [showOptional, setShowOptional] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
   const condRef = useRef<HTMLInputElement>(null);
@@ -44,6 +45,7 @@ function SearchPage() {
     setZip(s.zip);
     setAge(s.age ? String(s.age) : "");
     setGender(s.gender ?? "Any");
+    if (s.age || (s.gender && s.gender !== "Any")) setShowOptional(true);
   }, []);
 
   function clearError(key: keyof FieldErrors) {
@@ -55,6 +57,7 @@ function SearchPage() {
     if (busy) return;
     const errs = validateSearch({ cond, zip, age, gender });
     setErrors(errs);
+    if (errs.age) setShowOptional(true);
     const first = errs.cond ? condRef : errs.zip ? zipRef : errs.age ? ageRef : null;
     if (first) {
       first.current?.focus();
