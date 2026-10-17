@@ -5,7 +5,7 @@ const trials = [
   { status: "RECRUITING", phase: "Phase 1", phaseGroup: "Phase 1" },
   { status: "NOT_YET_RECRUITING", phase: "Phase 2", phaseGroup: "Phase 2" },
   { status: "RECRUITING", phase: "Phase 2 / 3", phaseGroup: "Phase 2" },
-];
+] as const;
 
 describe("trial filters", () => {
   it("counts statuses from all merged results", () => {

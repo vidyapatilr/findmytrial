@@ -37,8 +37,8 @@ const readState = () => {
 const chip = (active: boolean) =>
   `shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-[14px] py-[7px] text-[0.85rem] font-semibold transition-colors focus-visible:outline-[3px] focus-visible:outline-primary focus-visible:outline-offset-2 ${
     active
-      ? "border-primary bg-primary text-primary-foreground"
-      : "border-input-border bg-card text-muted-deep hover:bg-tag"
+      ? "border-primary bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
+      : "border-input-border bg-card text-muted-deep hover:bg-tag hover:text-muted-deep"
   }`;
 
 function ResultsPage() {
@@ -163,11 +163,11 @@ function ResultsPage() {
             <Button variant="outline" type="button" aria-pressed={status === "All"} onClick={() => setStatus("All")} className={`h-auto shadow-none focus-visible:ring-0 focus-visible:outline-solid ${chip(status === "All")}`}>
               All trials ({counts.All})
             </Button>
-            <Button variant="outline" type="button" aria-pressed={status === "RECRUITING"} onClick={() => setStatus("RECRUITING")} className={`h-auto shadow-none hover:text-muted-deep focus-visible:ring-0 focus-visible:outline-solid ${chip(status === "RECRUITING")}`}>
+            <Button variant="outline" type="button" aria-pressed={status === "RECRUITING"} onClick={() => setStatus("RECRUITING")} className={`h-auto shadow-none focus-visible:ring-0 focus-visible:outline-solid ${chip(status === "RECRUITING")}`}>
               Accepting participants ({counts.RECRUITING})
             </Button>
             {counts.NOT_YET_RECRUITING > 0 && (
-              <Button variant="outline" type="button" aria-pressed={status === "NOT_YET_RECRUITING"} onClick={() => setStatus("NOT_YET_RECRUITING")} className={`h-auto shadow-none hover:text-muted-deep focus-visible:ring-0 focus-visible:outline-solid ${chip(status === "NOT_YET_RECRUITING")}`}>
+              <Button variant="outline" type="button" aria-pressed={status === "NOT_YET_RECRUITING"} onClick={() => setStatus("NOT_YET_RECRUITING")} className={`h-auto shadow-none focus-visible:ring-0 focus-visible:outline-solid ${chip(status === "NOT_YET_RECRUITING")}`}>
                 Opening soon ({counts.NOT_YET_RECRUITING})
               </Button>
             )}

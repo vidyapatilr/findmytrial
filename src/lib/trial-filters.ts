@@ -19,7 +19,7 @@ export function matchesTrialFilters(trial: Pick<Trial, "phase" | "phaseGroup" | 
   return (status === "All" || trial.status === status) && matchesPhase(trial, phase);
 }
 
-export function statusCounts(trials: Pick<Trial, "status">[]) {
+export function statusCounts(trials: readonly Pick<Trial, "status">[]) {
   return {
     All: trials.length,
     RECRUITING: trials.filter((trial) => trial.status === "RECRUITING").length,
