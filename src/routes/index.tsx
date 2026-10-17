@@ -64,7 +64,6 @@ function Landing() {
   );
 }
 
-const bar = (w: string) => <div key={w} className="h-2 rounded-full bg-border" style={{ width: w }} />;
 const fake = (t: string) => <div className="flex-1 rounded-lg border border-input-border bg-card px-2 py-1.5 text-placeholder">{t}</div>;
 const previews: ReactNode[] = [
   <div className="flex gap-2">{fake("lung cancer")}{fake("32789")}</div>,
