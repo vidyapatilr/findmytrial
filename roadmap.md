@@ -1,4 +1,5 @@
 # FindMyTrial roadmap
+- [ ] Remove both question-copy buttons without other layout changes; apply American spelling to care-team question generation and refresh existing cached questions only.
 - [x] Final trial-detail UX: unavailable phases hidden; named, ordered site contacts; three inline locations; American spelling prompt; paired numbered questions with copy; single bottom summary disclaimer; measured action-bar clearance. Verified real trial expansion, both clipboard actions, named APOLLO contacts, no overflow at 1440/1024/390; 58 tests passed.
 - [x] Home How it works: update only the three titles/descriptions, using relevance wording (option A); preserve illustrations and aligned desktop previews. Verified descriptions and preview boxes level at 1440/1024, no overflow at 390.
 - [x] Measure and speed up Results and Trial Detail: narrow registry fields, avoid duplicate zip lookups, progressive summaries, update-date cache, card hover/focus prefetch; real search and versioned cache readback verified, 37 tests passed, no overflow at 1440/1024/390. Search 0.85s before/0.54s after; cached summary 0.17s; new AI generation remains the slowest stage (16–18s).

@@ -68,8 +68,6 @@ function TrialPage() {
   const [fromResults, setFromResults] = useState(false);
   const [saveBusy, setSaveBusy] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [questionsCopied, setQuestionsCopied] = useState(false);
-  const [careQuestionsCopied, setCareQuestionsCopied] = useState(false);
   const actionBarRef = useRef<HTMLDivElement>(null);
   const [actionBarHeight, setActionBarHeight] = useState(0);
   const [locationsExpanded, setLocationsExpanded] = useState(false);
@@ -215,18 +213,6 @@ function TrialPage() {
     setTimeout(() => setCopied(false), 2000);
   }
 
-  async function copyQuestions() {
-    await navigator.clipboard.writeText(STUDY_TEAM_QUESTIONS.map((q) => `- ${q}`).join("\n"));
-    setQuestionsCopied(true);
-    setTimeout(() => setQuestionsCopied(false), 2000);
-  }
-
-  async function copyCareQuestions() {
-    if (!sum?.questions) return;
-    await navigator.clipboard.writeText(toRenderLines(sum.questions).map((row) => row.text.replace(/\*\*/g, "")).join("\n"));
-    setCareQuestionsCopied(true);
-    setTimeout(() => setCareQuestionsCopied(false), 2000);
-  }
 
   async function downloadPdf() {
     if (!trial) return;
@@ -481,7 +467,6 @@ function TrialPage() {
           <section className={`${card} flex min-w-0 flex-col`} aria-label="Questions to ask your care team">
             <h2 className={h2}>Questions to Ask Your Care Team</h2>
             {body(sum?.questions, "Loading...", "number")}
-            <div className="mt-auto pt-4"><Button variant="outline" onClick={copyCareQuestions} disabled={!sumDone || !sum?.questions} className="btn-secondary h-10 rounded-[10px] px-4 text-[0.9rem]">{careQuestionsCopied ? "Questions copied" : "Copy questions"}</Button></div>
           </section>
           <section className={`${card} flex min-w-0 flex-col`} aria-label="Questions to ask the study team">
             <h2 className={h2}>Questions to Ask the Study Team</h2>
@@ -493,7 +478,6 @@ function TrialPage() {
                 </li>
               ))}
             </ul>
-            <div className="mt-auto pt-4"><Button variant="outline" onClick={copyQuestions} className="btn-secondary h-10 rounded-[10px] px-4 text-[0.9rem]">{questionsCopied ? "Questions copied" : "Copy questions"}</Button></div>
           </section>
           </div>
           <p className="text-[0.8rem] text-muted-foreground">Summaries are AI-generated from the official record and are not health advice. Always confirm details with the study team and your care team.</p>
