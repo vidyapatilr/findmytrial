@@ -1,4 +1,4 @@
-import type { Trial, Widened } from "@/lib/trials";
+import type { Widened } from "@/lib/trials";
 
 /**
  * The line shown above the filters when a search had to widen past 50 miles.
