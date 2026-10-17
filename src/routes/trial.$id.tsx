@@ -367,7 +367,8 @@ function TrialPage() {
 
           <div className="grid grid-cols-1 items-start gap-y-4 min-[1000px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[1000px]:gap-x-6">
           <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-1`}><h2 className={h2}>In Plain English</h2>{body(sum?.testing, "Reading this trial for you...")}</section>
-          <section className={`${card} min-w-0 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:col-start-2 min-[1000px]:row-start-1 min-[1000px]:row-span-7 min-[1000px]:max-h-[calc(100vh-48px)] min-[1000px]:overflow-y-auto`}>
+          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-2`}><h2 className={h2}>What This Study Is Measuring</h2>{body(sum?.measuring, "Loading...")}</section>
+          <section className={`${card} min-w-0 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:col-start-2 min-[1000px]:row-start-1 min-[1000px]:row-span-8 min-[1000px]:max-h-[calc(100vh-48px)] min-[1000px]:overflow-y-auto`}>
             <h2 className={h2}>Nearby Locations <span className="font-sans text-[0.85rem] text-location-soft">({trial.locations.length})</span></h2>
             {teamContact && (
               <div className="mt-3 space-y-1 rounded-[10px] border border-border bg-tag p-3 text-[0.85rem]">
@@ -405,9 +406,9 @@ function TrialPage() {
             <p className="mt-3 text-[0.8rem] text-location-soft">{CONTACT_SOURCE_NOTE}</p>
           </section>
 
-          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-2`}><h2 className={h2}>Who This Might Be For</h2>{body(sum?.for, "Loading...", "check")}</section>
-          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-3`}><h2 className={h2}>Who Cannot Join</h2>{body(sum?.cannot, "Loading...", "x")}</section>
-          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-4`}>
+          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-3`}><h2 className={h2}>Who This Might Be For</h2>{body(sum?.for, "Loading...", "check")}</section>
+          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-4`}><h2 className={h2}>Who Cannot Join</h2>{body(sum?.cannot, "Loading...", "x")}</section>
+          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-5`}>
             <h2 className={h2}>Questions to Ask Your Care Team</h2>
             {body(sum?.questions, "Loading...", "number")}
             {sum?.note && <p className="mt-4 text-sm italic text-muted-foreground">{sum.note}</p>}
@@ -416,7 +417,7 @@ function TrialPage() {
           {/* Pinned to both viewport edges with left-0/right-0 and no width of its
               own, so the bar is exactly as wide as the window. The buttons sit in
               the shared container, so they line up with the content above. */}
-          <div className="mt-2 min-[700px]:fixed min-[700px]:right-0 min-[700px]:bottom-0 min-[700px]:left-0 min-[700px]:z-30 min-[700px]:border-t min-[700px]:border-border min-[700px]:bg-action-bar min-[700px]:backdrop-blur-[6px] min-[1000px]:col-start-1 min-[1000px]:row-start-5 print:hidden">
+          <div className="mt-2 min-[700px]:fixed min-[700px]:right-0 min-[700px]:bottom-0 min-[700px]:left-0 min-[700px]:z-30 min-[700px]:border-t min-[700px]:border-border min-[700px]:bg-action-bar min-[700px]:backdrop-blur-[6px] min-[1000px]:col-start-1 min-[1000px]:row-start-6 print:hidden">
             <div className="grid grid-cols-1 gap-3 min-[700px]:page-shell min-[700px]:grid-cols-3 min-[700px]:py-[12px]">
               <button type="button" onClick={downloadPdf} disabled={!sumDone} title={sumDone ? undefined : "Waiting for the summary to finish loading"} className="btn-solid h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60">Download as PDF</button>
               <button type="button" onClick={onSave} disabled={saveBusy} className={`${user && isSaved ? "btn-solid" : "btn-secondary"} h-12 rounded-[10px] px-3 text-[0.9rem] disabled:cursor-not-allowed disabled:opacity-60`}>{saveBusy ? "Saving…" : user && isSaved ? "Saved ✓" : "Save This Trial"}</button>
@@ -424,7 +425,7 @@ function TrialPage() {
             </div>
           </div>
 
-          <a href={url} target="_blank" rel="noreferrer" className="min-w-0 text-[0.95rem] text-green-text underline min-[1000px]:col-start-1 min-[1000px]:row-start-6">View full listing on ClinicalTrials.gov</a>
+          <a href={url} target="_blank" rel="noreferrer" className="min-w-0 text-[0.95rem] text-green-text underline min-[1000px]:col-start-1 min-[1000px]:row-start-7">View full listing on ClinicalTrials.gov</a>
           </div>
         </>
       )}
