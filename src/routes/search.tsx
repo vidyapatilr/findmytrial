@@ -31,6 +31,7 @@ function SearchPage() {
   const [zip, setZip] = useState("");
   const [age, setAge] = useState("");
   const [gender, setGender] = useState("Any");
+  const [showOptional, setShowOptional] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
   const condRef = useRef<HTMLInputElement>(null);
@@ -44,6 +45,7 @@ function SearchPage() {
     setZip(s.zip);
     setAge(s.age ? String(s.age) : "");
     setGender(s.gender ?? "Any");
+    if (s.age || (s.gender && s.gender !== "Any")) setShowOptional(true);
   }, []);
 
   function clearError(key: keyof FieldErrors) {
@@ -55,6 +57,7 @@ function SearchPage() {
     if (busy) return;
     const errs = validateSearch({ cond, zip, age, gender });
     setErrors(errs);
+    if (errs.age) setShowOptional(true);
     const first = errs.cond ? condRef : errs.zip ? zipRef : errs.age ? ageRef : null;
     if (first) {
       first.current?.focus();
@@ -105,28 +108,55 @@ function SearchPage() {
           {errors.zip && <p className={errMsg}>{errors.zip}</p>}
           <ZipConfirmation zip={zip} hidden={!!errors.zip} />
         </div>
-        <p className="-mb-2 text-[0.85rem] text-muted-foreground">Trials that don't accept your age or gender are hidden. Leave these blank to see every trial.</p>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="age" className="mb-2 block text-[0.9rem] font-medium">Age (optional)</label>
-            <input
-              id="age"
-              ref={ageRef}
-              type="number"
-              min={0}
-              max={120}
-              className={errors.age ? `${input} ${inputInvalid}` : input}
-              value={age}
-              onChange={(e) => { setAge(e.target.value); clearError("age"); clearError("submit"); }}
-            />
-            {errors.age && <p className={errMsg}>{errors.age}</p>}
-          </div>
-          <div>
-            <label htmlFor="gender" className="mb-2 block text-[0.9rem] font-medium">Gender (optional)</label>
-            <select id="gender" className={input} value={gender} onChange={(e) => setGender(e.target.value)}>
-              <option>Any</option><option>Male</option><option>Female</option>
-            </select>
-          </div>
+        <div>
+          <button
+            type="button"
+            aria-expanded={showOptional}
+            aria-controls="optional-filters"
+            onClick={() => setShowOptional((v) => !v)}
+            className="flex w-full items-center justify-between text-left text-[0.9rem] font-medium text-foreground"
+          >
+            <span>Optional: narrow results by age and gender</span>
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${showOptional ? "rotate-180" : ""}`}
+              aria-hidden="true"
+            >
+              <path d="M5 7.5 10 12.5 15 7.5" />
+            </svg>
+          </button>
+          {showOptional && (
+            <div id="optional-filters" className="mt-5">
+              <p className="text-[0.85rem] text-muted-foreground">Trials that don't accept your age or gender are hidden. Leave these blank to see every trial.</p>
+              <div className="mt-4 grid grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="age" className="mb-2 block text-[0.9rem] font-medium">Age (optional)</label>
+                  <input
+                    id="age"
+                    ref={ageRef}
+                    type="number"
+                    min={0}
+                    max={120}
+                    className={errors.age ? `${input} ${inputInvalid}` : input}
+                    value={age}
+                    onChange={(e) => { setAge(e.target.value); clearError("age"); clearError("submit"); }}
+                  />
+                  {errors.age && <p className={errMsg}>{errors.age}</p>}
+                </div>
+                <div>
+                  <label htmlFor="gender" className="mb-2 block text-[0.9rem] font-medium">Gender (optional)</label>
+                  <select id="gender" className={input} value={gender} onChange={(e) => setGender(e.target.value)}>
+                    <option>Any</option><option>Male</option><option>Female</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
         <button
           type="submit"
