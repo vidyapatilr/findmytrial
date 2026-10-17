@@ -52,6 +52,7 @@
   --color-placeholder: var(--placeholder);
   --color-input-border: var(--input-border);
   --color-focus-ring: var(--focus-ring);
+  --color-action-bar: var(--action-bar);
 
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -107,6 +108,7 @@
   --placeholder: #6B6560;
   --input-border: #CFC7BC;
   --focus-ring: rgba(79, 127, 99, 0.2);
+  --action-bar: rgba(250, 247, 242, 0.96);
 
   --accent-foreground: #FFFFFF;
   --tag: #EAF1EC;

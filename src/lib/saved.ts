@@ -28,10 +28,12 @@ export async function saveTrial(p: PendingSave) {
   if (error) throw error;
 }
 
-export async function sendMagicLink(email: string, redirectPath: string) {
+// The sign-in link must land the person back on the page they were reading, so
+// callers pass the full current URL rather than a fixed path.
+export async function sendMagicLink(email: string, redirectTo: string) {
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${window.location.origin}${redirectPath}` },
+    options: { emailRedirectTo: redirectTo },
   });
   if (error) throw error;
 }

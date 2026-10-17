@@ -8,4 +8,5 @@ Please write:
 2. WHO THIS MIGHT BE FOR (key requirements in plain language, bullet points, avoid jargon)
 3. WHO CANNOT JOIN (main exclusions, plain language, bullet points, keep it short)
 4. QUESTIONS TO ASK YOUR CARE TEAM (3-5 questions someone could bring to their next appointment)
+For every eligibility item, wrap the first key phrase of 3 to 8 words in double asterisks, for example **Have type 2 diabetes** that has been treated with the same medicine for at least 3 months. Do not use dashes.
 Keep each section brief. Replace all scientific jargon with plain language. If something is unclear, say so honestly. End with: 'This summary is for informational purposes only and is not health advice. Always speak with your care team before making any decisions.'`;
