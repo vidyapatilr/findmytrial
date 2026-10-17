@@ -290,7 +290,7 @@ function TrialPage() {
       para(sum.note, undefined, { color: SOFT, size: 9, lh: 12 });
     }
     heading("Questions to Ask the Study Team");
-    STUDY_TEAM_QUESTIONS.forEach((question) => para(question));
+    STUDY_TEAM_QUESTIONS.forEach((question) => para(`- ${question}`));
 
 
     doc.addPage();
