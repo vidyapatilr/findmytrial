@@ -166,7 +166,7 @@ function RootComponent() {
           </div>
         </footer>
       </div>
-      <Toaster />
+      <Toaster position="top-center" />
       </AuthProvider>
     </QueryClientProvider>
   );
@@ -179,7 +179,7 @@ function AuthLinks({ navCls, savedActive, roadmap }: { navCls: (a: boolean) => s
       <>
         {roadmap}
         {ready && (
-          <button type="button" onClick={openSignIn} className="shrink-0 rounded-full border-[1.5px] border-primary bg-transparent px-4 py-1.5 text-[0.88rem] font-semibold text-green-text transition-colors hover:bg-tag">
+          <button type="button" onClick={() => openSignIn()} className="shrink-0 rounded-full border-[1.5px] border-primary bg-transparent px-4 py-1.5 text-[0.88rem] font-semibold text-green-text transition-colors hover:bg-tag">
             Sign in
           </button>
         )}

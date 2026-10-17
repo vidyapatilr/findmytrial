@@ -92,7 +92,7 @@ function TrialPage() {
   async function onSave() {
     if (!trial) return;
     const p = { nct_id: trial.id, trial_name: trial.title, phase: trial.phase };
-    if (!user) { setPendingSave(p); openSignIn(); return; }
+    if (!user) { setPendingSave(p); openSignIn("save"); return; }
     setSaveBusy(true);
     try { isSaved ? await unsave(trial.id) : await save(p); }
     catch { toast.error("Something went wrong. Please try again."); }
