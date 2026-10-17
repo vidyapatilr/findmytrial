@@ -39,6 +39,7 @@ export type TrialLocation = {
   facility?: string | undefined;
   city?: string | undefined;
   state?: string | undefined;
+  country?: string | undefined;
   contactName?: string | undefined;
   contactPhone?: string | undefined;
   contacts?: TrialContact[];
@@ -195,7 +196,7 @@ function mapStudy(s: any, lat?: number, lon?: number): Trial {
       const g = l.geoPoint;
       const d = g && lat !== undefined && lon !== undefined ? haversine(lat, lon, g.lat, g.lon) : Infinity;
       const c = (l.contacts ?? [])[0] ?? {};
-      locations.push({ facility: l.facility, city: l.city, state: l.state, contactName: c.name, contactPhone: c.phone, contacts: l.contacts ?? [], distance: d });
+      locations.push({ facility: l.facility, city: l.city, state: l.state, country: l.country, contactName: c.name, contactPhone: c.phone, contacts: l.contacts ?? [], distance: d });
       if (d < best.distance || best.city === undefined) best = { city: l.city, state: l.state, distance: d };
     }
     return {
