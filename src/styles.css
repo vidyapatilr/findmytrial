@@ -41,6 +41,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-gold: var(--gold);
+  --color-lovable: var(--lovable);
   --color-ink: var(--ink);
   --color-sage-deep: var(--sage-deep);
   --color-green-text: var(--green-text);
@@ -100,6 +101,7 @@
   --muted-foreground: #4A4540;
   --accent: #4F7F63;
   --gold: #B8963E;
+  --lovable: #FF5A60;
   --ink: #1A1A1A;
   --sage-deep: #4F7F63;
   --green-text: #2F5A43;
