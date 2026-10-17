@@ -4,7 +4,7 @@ import { hasNonUSResult, hasUSResult, resultsScopeMessage, WORLDWIDE_NOTE } from
 const usTrial = { locations: [{ country: "United States", city: "Albany", state: "NY" }] };
 const abroadTrial = { locations: [{ country: "Germany", city: "Heidelberg" }] };
 const mixedTrial = { locations: [{ country: "Canada", city: "Toronto" }, { country: "United States", city: "Detroit", state: "MI" }] };
-const noCountryTrial = { locations: [{ city: "Somewhere" }] };
+const noCountryTrial = { locations: [{ city: "Somewhere", country: undefined }] };
 
 describe("Results widened-search message", () => {
   it("says the results are in the US when every result is in the US", () => {
