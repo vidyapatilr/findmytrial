@@ -2,7 +2,8 @@ import { TrialCard } from "@/components/TrialCard";
 import { Button } from "@/components/ui/button";
 import { matchesPhase, matchesTrialFilters, PHASE_OPTIONS, statusCounts, type TrialStatusFilter } from "@/lib/trial-filters";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
+import { logFirstRender, resultsTimingStart, startTrialTiming } from "@/lib/loading-timing";
 import { suggestConditions } from "@/lib/conditions";
 import { resultsScopeMessage } from "@/lib/results-message";
 import { ageFits, genderFits, loadResults, loadSearch, loadWidened, searchTrials, UNREACHABLE, type SearchParams, type Trial, type Widened } from "@/lib/trials";
@@ -43,6 +44,7 @@ const chip = (active: boolean) =>
   }`;
 
 function ResultsPage() {
+  const renderStarted = useRef(resultsTimingStart());
   const [params, setParams] = useState<SearchParams | null | undefined>(undefined);
   const [trials, setTrials] = useState<Trial[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +55,9 @@ function ResultsPage() {
 
   const [widened, setWidened] = useState<Widened>(undefined);
   const [tips, setTips] = useState<string[]>([]);
+  useEffect(() => {
+    if (trials) return logFirstRender("results", renderStarted.current);
+  }, [trials]);
 
   function run(p: SearchParams) {
     setError(null);
@@ -207,6 +212,7 @@ function ResultsPage() {
                 meta={<>{t.city ? `${t.city}${t.state ? `, ${t.state}` : ""}` : "Location not listed"}{Number.isFinite(t.distance) && ` · about ${Math.round(t.distance)} mi away`}</>}
                 note={t.broadOnly ? "Matched on study name, treatment or keyword" : undefined}
                 onOpen={() => {
+                  startTrialTiming();
                   sessionStorage.setItem(STATE, JSON.stringify({ sort, phase, status, scroll: window.scrollY }));
                   sessionStorage.setItem("fmt_from_results", "1");
                 }}

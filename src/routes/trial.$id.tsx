@@ -1,7 +1,8 @@
 import { StatusLabel, PhaseLabel } from "@/components/TrialLabels";
 import { statusLabel } from "@/lib/trial-status";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { logFirstRender, logLoadingTiming, trialTimingStart } from "@/lib/loading-timing";
 import { splitSummary, toRenderLines, type SummarySections } from "@/lib/summary.functions";
 import { fetchTrial, findCachedTrial, type Trial } from "@/lib/trials";
 import { toast } from "sonner";
@@ -38,8 +39,12 @@ const leadBold = (t: string) =>
   t.split(/\*\*(.+?)\*\*/g).map((p, i) => (i % 2 ? <strong key={i} className="font-bold">{p}</strong> : p));
 
 function TrialPage() {
+  const renderStarted = useRef(trialTimingStart());
   const { id } = Route.useParams();
   const [trial, setTrial] = useState<Trial | null>(null);
+  useEffect(() => {
+    if (trial) return logFirstRender("trial", renderStarted.current);
+  }, [trial]);
   const [error, setError] = useState<string | null>(null);
   const { user, savedIds, openSignIn, save, unsave } = useAuth();
   const isSaved = savedIds.has(id);
@@ -115,6 +120,7 @@ function TrialPage() {
     setSum(null); setSumErr(false); setSumDone(false);
     const ac = new AbortController();
     (async () => {
+      const started = performance.now();
       try {
         const res = await fetch(`/api/public/summary/${trialId}`, { signal: ac.signal });
         if (!res.ok || !res.body) throw new Error("summary");
@@ -131,6 +137,7 @@ function TrialPage() {
         if (!text.trim()) throw new Error("empty");
         setSum(splitSummary(text));
         setSumDone(true);
+        logLoadingTiming("trial", "ai-summary", started, { cache: res.headers.get("X-Summary-Cache") ?? "unknown" });
       } catch {
         if (!ac.signal.aborted) setSumErr(true);
       }

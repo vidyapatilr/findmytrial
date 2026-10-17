@@ -1,4 +1,5 @@
 import { geocodeZip, isValidUSZip, isValidZip, saveSearch, searchTrials, UNREACHABLE, type SearchParams } from "@/lib/trials";
+import { startResultsTiming } from "@/lib/loading-timing";
 
 // Shared by the Search page and the Home page mini search so both check and
 // run a search exactly the same way.
@@ -20,6 +21,7 @@ export function validateSearch(f: SearchFields): FieldErrors {
 
 /** Looks up the zip, saves the search and loads trials. Returns errors, or null on success. */
 export async function performSearch(f: SearchFields): Promise<FieldErrors | null> {
+  startResultsTiming();
   try {
     const loc = await geocodeZip(f.zip.trim());
     if (!loc) return { zip: "That is not a valid US zip code. Please check it and try again." };

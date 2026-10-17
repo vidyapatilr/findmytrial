@@ -1,4 +1,5 @@
 import type { TrialContact } from "@/lib/trial-contacts";
+import { logLoadingTiming } from "@/lib/loading-timing";
 
 export type SearchParams = {
   cond: string;
@@ -131,9 +132,11 @@ async function fetchAll(key: "query.cond" | "query.term", text: string, geo?: st
     const q = new URLSearchParams({ [key]: text, "filter.overallStatus": STATUSES, fields: FIELDS, pageSize: "100" });
     if (geo) q.set("filter.geo", geo);
     if (token) q.set("pageToken", token);
+    const started = performance.now();
     const res = await fetch(`https://clinicaltrials.gov/api/v2/studies?${q}`);
     if (!res.ok) throw new Error(UNREACHABLE);
     const data = await res.json();
+    logLoadingTiming("results", "registry-request", started, { query: key, page: i + 1 });
     out.push(...(data.studies ?? []));
     token = data.nextPageToken;
     if (!token) break;
@@ -164,6 +167,7 @@ async function searchOnce(cond: string, lat?: number, lon?: number, miles?: numb
 
 /** Searches 50 mi, then widens to 100, 250, then the whole US. Sets p.widened when it had to widen. */
 export async function searchTrials(p: SearchParams): Promise<Trial[]> {
+  const started = performance.now();
   const loc = await geocodeZip(p.zip);
   if (!loc) throw new Error("We couldn't find that zip code. Please check it and try again.");
   const steps: Array<number | undefined> = [50, 100, 250, undefined];
@@ -177,6 +181,8 @@ export async function searchTrials(p: SearchParams): Promise<Trial[]> {
     }
   }
   saveResults(p, list, widened);
+  logLoadingTiming("results", "search-total", started);
+  console.info("[FindMyTrial timing]", JSON.stringify({ page: "results", step: "ai-summary", ms: 0, reason: "not-used-on-results" }));
   return list;
 }
 
@@ -222,9 +228,12 @@ function mapStudy(s: any, lat?: number, lon?: number): Trial {
 }
 
 export async function fetchTrial(id: string): Promise<Trial> {
+  const started = performance.now();
   const res = await fetch(`https://clinicaltrials.gov/api/v2/studies/${encodeURIComponent(id)}?fields=${FIELDS}`);
   if (!res.ok) throw new Error("We couldn't load this trial. Please try again.");
-  return mapStudy(await res.json());
+  const trial = mapStudy(await res.json());
+  logLoadingTiming("trial", "registry-request", started);
+  return trial;
 }
 
 const RKEY = "fmt-results";
