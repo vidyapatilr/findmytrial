@@ -1,12 +1,18 @@
 // Vidya's exact summary prompt, shared by every summary path.
-export const buildSummaryPrompt = (data: { briefTitle: string; briefSummary: string; eligibilityCriteria: string }) => `You are helping someone understand a clinical trial listing. Rewrite the following information in plain English for someone with no scientific background. Be warm, clear, and honest. Do not give health advice or make any recommendation about whether someone should join a trial. Do not use long dashes or hyphens as punctuation. Use commas or full stops instead.
+export const buildSummaryPrompt = (data: { briefTitle: string; briefSummary: string; eligibilityCriteria: string; primaryOutcomes?: string }) => `You are helping someone understand a clinical trial listing. Rewrite the following information in plain English for someone with no scientific background. Be warm, clear, and honest. Do not give health advice or make any recommendation about whether someone should join a trial. Do not use long dashes or hyphens as punctuation. Use commas or full stops instead.
 TRIAL NAME: ${data.briefTitle}
 WHAT THIS STUDY IS ABOUT: ${data.briefSummary}
 WHO CAN JOIN (raw eligibility criteria): ${data.eligibilityCriteria}
+WHAT RESEARCHERS WILL MEASURE (raw primary outcome measures): ${data.primaryOutcomes || "Not listed"}
 Please write:
 1. WHAT THIS STUDY IS TESTING (2-3 sentences, plain English)
-2. WHO THIS MIGHT BE FOR (key requirements in plain language, bullet points, avoid jargon)
-3. WHO CANNOT JOIN (main exclusions, plain language, bullet points, keep it short)
-4. QUESTIONS TO ASK YOUR CARE TEAM (3-5 questions someone could bring to their next appointment)
+2. WHAT THIS STUDY IS MEASURING (1-3 short bullet points: what researchers will check to decide if the approach worked, and over how long, in plain English. If not listed, say the listing does not say)
+3. WHO THIS MIGHT BE FOR (key requirements in plain language, bullet points, avoid jargon)
+4. WHO CANNOT JOIN (main exclusions, plain language, bullet points, keep it short)
+5. QUESTIONS TO ASK YOUR CARE TEAM (3-5 questions someone could bring to their next appointment; always include one asking what earlier studies of this approach showed about how well it worked and what side effects people had)
 For every eligibility item, wrap the first key phrase of 3 to 8 words in double asterisks, for example **Have type 2 diabetes** that has been treated with the same medicine for at least 3 months. Do not use dashes.
 Keep each section brief. Replace all scientific jargon with plain language. If something is unclear, say so honestly. End with: 'This summary is for informational purposes only and is not health advice. Always speak with your care team before making any decisions.'`;
+
+
+// Cached summaries without this section predate the outcome measures and are regenerated.
+export const SUMMARY_REQUIRED_SECTION = "WHAT THIS STUDY IS MEASURING";

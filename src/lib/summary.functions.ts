@@ -26,7 +26,7 @@ export const getTrialSummary = createServerFn({ method: "POST" })
     return { summary: json.choices?.[0]?.message?.content ?? "" };
   });
 
-export type SummarySections = { testing: string; for: string; cannot: string; questions: string; note: string };
+export type SummarySections = { testing: string; measuring: string; for: string; cannot: string; questions: string; note: string };
 
 export function splitSummary(text: string): SummarySections {
   // Section headings never keep ** markers (they would break the heading match),
@@ -37,13 +37,13 @@ export function splitSummary(text: string): SummarySections {
     .split("\n")
     .filter((line) => !/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line))
     .map((line) =>
-      /^\s*(?:\*\*)?\s*(?:\d\.\s*)?(WHAT THIS STUDY IS TESTING|WHO THIS MIGHT BE FOR|WHO CANNOT JOIN|QUESTIONS TO ASK YOUR CARE TEAM)/i.test(line)
+      /^\s*(?:\*\*)?\s*(?:\d\.\s*)?(WHAT THIS STUDY IS TESTING|WHAT THIS STUDY IS MEASURING|WHO THIS MIGHT BE FOR|WHO CANNOT JOIN|QUESTIONS TO ASK YOUR CARE TEAM)/i.test(line)
         ? line.replace(/\*\*/g, "")
         : line,
     )
     .join("\n")
     .replace(/^#+\s*/gm, "");
-  const re = /^\s*(?:\d\.\s*)?(WHAT THIS STUDY IS TESTING|WHO THIS MIGHT BE FOR|WHO CANNOT JOIN|QUESTIONS TO ASK YOUR CARE TEAM)[^\n]*\n?/gim;
+  const re = /^\s*(?:\d\.\s*)?(WHAT THIS STUDY IS TESTING|WHAT THIS STUDY IS MEASURING|WHO THIS MIGHT BE FOR|WHO CANNOT JOIN|QUESTIONS TO ASK YOUR CARE TEAM)[^\n]*\n?/gim;
   const parts: Record<string, string> = {};
   const marks = [...clean.matchAll(re)];
   marks.forEach((m, i) => {
@@ -57,6 +57,7 @@ export function splitSummary(text: string): SummarySections {
   if (ni >= 0) { note = q.slice(ni).replace(/[*_'"]+\s*$/g, "").trim(); q = q.slice(0, ni).trim(); }
   return {
     testing: parts["WHAT THIS STUDY IS TESTING"] ?? (marks.length ? "" : clean),
+    measuring: parts["WHAT THIS STUDY IS MEASURING"] ?? "",
     for: parts["WHO THIS MIGHT BE FOR"] ?? "",
     cannot: parts["WHO CANNOT JOIN"] ?? "",
     questions: q.replace(/(\s*(-{3,}|\*+|_+)\s*)+$/, "").trim(),

@@ -17,13 +17,14 @@ export const Route = createFileRoute("/api/public/summary/$id")({
         const supabaseAdmin = admin;
         const registryStarted = performance.now();
         const [t, { data: hit, error: cacheError }] = await Promise.all([
-          fetch(`https://clinicaltrials.gov/api/v2/studies/${id}?fields=NCTId,BriefTitle,BriefSummary,EligibilityCriteria,LastUpdatePostDate`).then(async (response) => {
+          fetch(`https://clinicaltrials.gov/api/v2/studies/${id}?fields=NCTId,BriefTitle,BriefSummary,EligibilityCriteria,LastUpdatePostDate,PrimaryOutcome`).then(async (response) => {
             if (!response.ok) return { ok: false, protocolSection: null };
             const data = await response.json() as { protocolSection?: {
               identificationModule?: { briefTitle?: string };
               descriptionModule?: { briefSummary?: string };
               eligibilityModule?: { eligibilityCriteria?: string };
               statusModule?: { lastUpdatePostDateStruct?: { date?: string } };
+              outcomesModule?: { primaryOutcomes?: Array<{ measure?: string; description?: string; timeFrame?: string }> };
             } };
             logLoadingTiming("trial", "registry-request-server", registryStarted);
             return { ok: true, protocolSection: data.protocolSection };
@@ -45,6 +46,7 @@ export const Route = createFileRoute("/api/public/summary/$id")({
           briefTitle: String(ps.identificationModule?.briefTitle ?? "").slice(0, 500),
           briefSummary: String(ps.descriptionModule?.briefSummary ?? "").slice(0, 5000),
           eligibilityCriteria: String(ps.eligibilityModule?.eligibilityCriteria ?? "").slice(0, 3000),
+          primaryOutcomes: (ps.outcomesModule?.primaryOutcomes ?? []).slice(0, 5).map((o) => [o.measure, o.description, o.timeFrame && `Time frame: ${o.timeFrame}`].filter(Boolean).join(". ")).join("\n").slice(0, 3000),
         });
 
         const aiStarted = performance.now();

@@ -246,6 +246,7 @@ function TrialPage() {
 
     heading("In Plain English", 24);
     para(sum?.testing, "Summary not available yet. Please try again in a moment.");
+    if (sum?.measuring) { heading("What This Study Is Measuring"); para(sum.measuring); }
     heading("Who This Might Be For");
     para(sum?.for);
     heading("Who Cannot Join");
