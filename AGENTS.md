@@ -9,6 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 - Trial search runs in the browser against public ClinicalTrials.gov APIs; the last search is kept in sessionStorage (no health data stored server-side) so Back restores the form.
+- Keep results status/phase filtering and phase explanations in a browser-safe shared helper so combined filters and phase labels stay consistent without changing search normalization.
 - Keep contact normalization and central fallback placement in a shared browser-safe helper used by trial detail and exports, so both show identical usable contact details.
 - Trial detail uses a single semantic content tree with responsive grid ordering; keep location expansion page-only so PDF exports retain all locations.
 - US zip → place lookup uses api.zippopotam.us (city, state abbreviation, centroid); Nominatim's US postal boundaries are mislabeled for some codes (e.g. 12345), so don't switch back.
