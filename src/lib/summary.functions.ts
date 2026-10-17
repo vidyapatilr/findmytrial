@@ -16,7 +16,7 @@ export const getTrialSummary = createServerFn({ method: "POST" })
     const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "openai/gpt-4o", messages: [{ role: "user", content: prompt }] }),
+      body: JSON.stringify({ model: "anthropic/claude-sonnet-4.6", messages: [{ role: "user", content: prompt }] }),
     });
     if (!res.ok) {
       console.error("OpenRouter error", res.status, await res.text());
