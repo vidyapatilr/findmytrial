@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { buildSummaryPrompt } from "@/lib/summary-prompt";
+import { buildSummaryPrompt, buildQuestionsSpellingPrompt, QUESTIONS_SPELLING_VERSION } from "@/lib/summary-prompt";
+import { questionSection, replaceQuestions } from "@/lib/summary-questions";
 import { logLoadingTiming } from "@/lib/loading-timing";
 import { summaryMatchesUpdate } from "@/lib/summary-cache";
 
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/api/public/summary/$id")({
             logLoadingTiming("trial", "registry-request-server", registryStarted);
             return { ok: true, protocolSection: data.protocolSection };
           }),
-          supabaseAdmin.from("trial_summaries").select("summary,study_last_update_date").eq("nct_id", id).maybeSingle(),
+          supabaseAdmin.from("trial_summaries").select("summary,study_last_update_date,questions_spelling_version").eq("nct_id", id).maybeSingle(),
         ]);
         if (cacheError) console.error("Summary cache read failed", cacheError.code);
         if (!t.ok) return new Response("Trial not found", { status: 404 });
@@ -37,6 +38,25 @@ export const Route = createFileRoute("/api/public/summary/$id")({
         const lastUpdateDate = ps.statusModule?.lastUpdatePostDateStruct?.date;
         const headers = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Study-Last-Update": lastUpdateDate ?? "" };
         if (summaryMatchesUpdate(hit, lastUpdateDate) && hit) {
+          if (hit.questions_spelling_version < QUESTIONS_SPELLING_VERSION) {
+            const section = questionSection(hit.summary);
+            const key = process.env["OPENROUTER_API_KEY"];
+            if (!section?.questions || !key) return new Response("Unable to refresh questions right now.", { status: 503 });
+            const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+              method: "POST",
+              headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+              body: JSON.stringify({ model: "anthropic/claude-sonnet-4.6", messages: [{ role: "user", content: buildQuestionsSpellingPrompt(section.questions) }] }),
+            });
+            if (!response.ok) return new Response("Unable to refresh questions right now.", { status: 502 });
+            const result = await response.json() as { choices?: Array<{ finish_reason?: string; message?: { content?: string } }> };
+            const choice = result.choices?.[0];
+            const questions = choice?.message?.content?.trim();
+            if (choice?.finish_reason !== "stop" || !questions) return new Response("Unable to refresh questions right now.", { status: 502 });
+            const refreshed = replaceQuestions(hit.summary, questions);
+            const { error } = await supabaseAdmin.from("trial_summaries").update({ summary: refreshed, questions_spelling_version: QUESTIONS_SPELLING_VERSION }).eq("nct_id", id).eq("study_last_update_date", lastUpdateDate ?? "");
+            if (error) return new Response("Unable to save refreshed questions right now.", { status: 503 });
+            return new Response(refreshed, { headers: { ...headers, "X-Summary-Cache": "questions-refreshed" } });
+          }
           logLoadingTiming("trial", "summary-cache", started);
           return new Response(hit.summary, { headers: { ...headers, "X-Summary-Cache": "hit", "Server-Timing": `summary-cache;dur=${Math.round(performance.now() - started)}` } });
         }
@@ -98,7 +118,7 @@ export const Route = createFileRoute("/api/public/summary/$id")({
                 }
               }
               if (completed && lastUpdateDate && full.trim().length > 200) {
-                const { error } = await supabaseAdmin.from("trial_summaries").upsert({ nct_id: id, summary: full, study_last_update_date: lastUpdateDate });
+                const { error } = await supabaseAdmin.from("trial_summaries").upsert({ nct_id: id, summary: full, study_last_update_date: lastUpdateDate, questions_spelling_version: QUESTIONS_SPELLING_VERSION });
                 if (error) console.error("Summary cache write failed", error.code);
               }
               logLoadingTiming("trial", "ai-generation-server", aiStarted);
