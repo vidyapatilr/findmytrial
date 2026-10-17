@@ -24,7 +24,7 @@ export const Route = createFileRoute("/whats-next")({
 const plans = [
   {
     icon: Mail,
-    t: "Email a trial to yourself or your care team",
+    t: "Email a trial summary",
     d: "Send the plain English summary of any trial to your own inbox or to your doctor, so nothing gets lost between appointments.",
   },
   {
@@ -77,7 +77,7 @@ function WhatsNext() {
                 <I size={28} strokeWidth={1.7} />
               </span>
               <div>
-                <h2 className="text-[1rem] font-semibold leading-[1.4] text-foreground min-[760px]:mt-5">
+                <h2 className="text-[1rem] font-semibold leading-[1.4] text-foreground min-[760px]:mt-5 min-[760px]:min-h-[2.8rem]">
                   {t}
                 </h2>
                 <p className="mt-1 text-[0.9rem] leading-[1.5] text-muted-ink">
