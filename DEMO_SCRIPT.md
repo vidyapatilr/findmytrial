@@ -1,105 +1,139 @@
-# FindMyTrial: two-minute hackathon demo
+# FindMyTrial: hackathon demo and technical walkthrough
 
-**Presenter:** Vidya Patil  
-**Target:** approximately 2 minutes, including clicks, after rehearsing with a loaded trial.  
-**Format:** the quoted lines are a starting point, not something you need to memorize. Use the cheat sheet to tell the story in your own words. Bracketed directions are actions, not spoken words. The cheat sheet, rehearsal guide, and judge notes are not extra narration.
+**Presenter:** Vidya Patil
+**Target:** approximately 7–8 minutes of talking and clicking, after one rehearsal with a loaded trial.
+**Format:** the quoted lines are a starting point, not something you need to memorize. Speak in your own words, pause naturally, and let the app breathe on screen. Bracketed directions are actions, not spoken words. The cheat sheet, rehearsal guide, and judge notes are not extra narration.
 
 ## Timed walkthrough
 
-### Step 1 — Why I built it | 0:00–0:20
+### Chapter 1 — Why I built this | 0:00–1:00
 
-[Start on Home.]
+[Start on the Home page. Scroll slowly through the story band.]
 
-“Hi, I'm Vidya. When my best friend's husband was diagnosed with cancer, a trial became their only hope. But the listings were so hard to understand. That's why I built FindMyTrial. It started with cancer in mind, but it's designed for any condition.”
+"Hi, I'm Vidya, and I want to start with why this project exists. When my best friend's husband was diagnosed with cancer, a clinical trial became their only hope. They only found one because their care team happened to mention it. And when I looked at the listings online myself, I understood why families give up — the pages are full of terminology no family should have to decode at the worst moment of their lives. That's the gap FindMyTrial fills. It takes the public listings on ClinicalTrials.gov and explains them in plain English, so a family can actually search for themselves. It started with cancer in mind, but it's designed to work for any condition."
 
-### Step 2 — Form safeguards | 0:20–0:35
+### Chapter 2 — A search that protects people from mistakes | 1:00–2:00
 
-[Open Search. Submit the empty form, then type “breast cancer” and zip 32789.]
+[Open Search. Submit the empty form first so the error appears, then type "breast cancer" and zip 32789.]
 
-“Let's try a search. You'll need a search term and a valid five-digit US zip. Age is optional, whole numbers from zero to 120. Miss something? It takes you to the field to fix.”
+"Let me show you a search, and I want to deliberately make a mistake first, because the form is built to protect people who are stressed and tired. If I submit with nothing filled in, it stops me and takes me straight to the field that needs attention. A search needs two things: a search term, and a valid five-digit US zip code — so we never invent a location. Age is optional, and if you do enter one it has to be a whole number between zero and 120. And notice what happens as I type the zip — the app confirms the city and state right under the field, so you know it understood where you are before you ever hit submit."
 
-### Step 3 — NLM suggestions are optional | 0:35–0:50
+### Chapter 3 — Smart suggestions that never block you | 2:00–3:00
 
-[Point to the suggestions and the first, typed-text row.]
+[Type slowly in the condition field; point to the suggestion dropdown and the first row showing the typed text.]
 
-“NLM helps with condition names, but you aren't limited to its list. Type any custom term. Not recognized? We'll still search keywords and study titles across ClinicalTrials.gov. Even if suggestions fail, you can search.”
+"As I type, the app asks the National Library of Medicine's clinical terminology service for recognized condition names — that's the same vocabulary doctors and registries use. But here's the design decision I care most about: suggestions help, they never gatekeep. The very first row is always whatever you typed, so you can search for anything — a custom phrase, a study title, even a drug code like PF-08634404. If the suggestion service is down or doesn't recognize your words, the search still works; we simply fall back to searching keywords and study titles across all of ClinicalTrials.gov. Nobody ever gets stuck because their condition has an unusual name."
 
-### Step 4 — Client-side matching | 0:50–1:10
+### Chapter 4 — Matching that happens in your browser, not a black box | 3:00–4:30
 
-[Open optional filters; enter age 45 and select Female. Click “Show Matching Trials →”. Point to status and phase controls.]
+[Open the optional age and gender panel; enter age 45 and select Female. Click "Show Matching Trials →". Point to the ranking, the status and phase chips, and the "Also studying" line on a card.]
 
-“Now, matching runs in your browser. We hide trials outside the official age and sex limits. Condition matches come first; broad keywords are a fallback when there aren't any. Best matches lead, distance breaks ties. You can filter by status and phase, too.”
+"Now here's where the engineering gets interesting, because all the matching runs right in your browser — there's no black box. When I enter an age and gender, the app checks them against the official eligibility limits published on each listing — minimum and maximum age, and sex restrictions. A trial restricted to men is actually hidden for a female searcher, not just badged differently. If a listing doesn't state a limit, we treat that boundary as open rather than guessing.
 
-### Step 5 — AI with boundaries | 1:10–1:40
+The ranking is transparent too. Trials that match your condition lead the list; broad keyword matches are only a fallback when no condition match exists, so unrelated studies don't pollute your results. We score for relevance — a title match counts most, then a condition match, then keywords — and we gently demote studies listing many unrelated conditions. Distance breaks the ties, so the closest good matches rise to the top. And when a trial studies more than your condition, the card honestly says so with an 'Also studying' line. From here you can filter by status and phase — and those filters combine. If nothing is nearby, the search automatically widens from 50 to 100 to 250 miles and then nationwide, and it tells you exactly what it did."
 
-[Open the rehearsed trial. Show “In Plain English,” “What This Study Is Measuring,” and both question sections.]
+### Chapter 5 — AI with strict boundaries | 4:30–6:00
 
-“Here's where AI helps. Claude Sonnet 4.6, through OpenRouter, turns official study details into plain English. I ask it to explain clearly, admit uncertainty, and never advise you to join. These questions help you talk with your care team and study team. We check saved summaries against the registry's update date. AI can still get things wrong.”
+[Open the rehearsed trial. Show the at-a-glance chips, "In Plain English," "What This Study Is Measuring," and both question sections.]
 
-### Step 6 — Takeaway and privacy | 1:40–2:00
+"Now, the AI — and I want to be precise about what it does and doesn't do. Every summary is generated by Claude Sonnet 4.6, accessed through OpenRouter. I chose Sonnet deliberately: its job here is faithful rewriting — turning official study text into plain English — and that's a task where care and restraint matter more than speed or cost. Lighter models like Haiku or GPT-4o-mini are cheaper, but for health-adjacent language I wanted the model least likely to embellish.
 
-[Click “Download PDF”. Point to the official listing link and closing disclaimer.]
+And the guardrails are structural, not just polite prompting. The summary service only accepts a trial ID — it retrieves the official title, description, eligibility, and outcome measures from the registry itself. A caller cannot inject their own text to be summarized. The prompt requires plain language, American English spelling, honest uncertainty, and it explicitly forbids recommending whether anyone should join. The AI never decides eligibility and never gives advice — that decision belongs to the person and their care team.
 
-“You can take both question lists and locations with you as a PDF, with a disclaimer, official link, and date. We keep search inputs in this tab, not our server. Account email and saved trials are stored separately. We're helping you find trials, not guiding care. A match doesn't guarantee you can join.”
+Freshness is checked too: each cached summary is validated against the registry's own last-update date, so if a listing changes, the summary is regenerated rather than served stale. And we're honest on screen that AI can still get things wrong — that's why the official record is always one click away.
 
-## Quick Bullet-Point Cheat Sheet
+One more thing I love: the AI also generates trial-specific questions you can bring to your care team, alongside a practical list of questions for the study team — things like travel, time commitment, and costs. It turns a confusing listing into a real conversation."
 
-Glance at these cues, then look back at the app. Keep the safeguards, but use your own words and pause naturally between steps.
+### Chapter 6 — Leaving with something in hand | 6:00–6:30
 
-### Step 1 — Why I built it
+[Click "Download PDF" and open it. Point to the numbered questions, the disclaimer, the official record link, and the date.]
 
+"Because families discuss these decisions at the kitchen table, not at a computer, every trial can be downloaded as a PDF — the plain-English summary, what's being measured, both numbered question lists, the locations, and a single clear disclaimer with the official record link and the date it was generated. It's designed to be printed and handed to a care team."
+
+### Chapter 7 — Saving trials and picking up where you left off | 6:30–7:00
+
+[Click "Save This Trial" on the trial page, sign in with the email link, then open Saved Trials.]
+
+"And because finding a trial is rarely a one-visit decision, you can save any trial and come back to it. Sign-in is a simple email link — no password to remember. Your saved list is private to you, it shows when you saved each trial, and if you change your mind, removing one offers an undo. And the whole app remembers where you were — leave a trial and your search, filters, and scroll position are exactly as you left them."
+
+### Chapter 8 — Privacy by design | 7:00–7:40
+
+[Return to the app; show the footer while speaking.]
+
+"Privacy was a design decision from day one. Your search terms, age, gender, and zip live in this browser tab's session storage — the app never saves your searches as records on our server. The AI receives the official study text, not your search form. If you sign in, only your email and your saved trials are stored, separately. Our diagnostics measure page load timings only — never what you searched for. And to be fully transparent: the public services involved — the registry, the suggestion service, the zip lookup — do receive the requests needed to answer you. I'd rather state that honestly than claim 'zero data.'"
+
+### Chapter 9 — What this is, and what it isn't | 7:40–8:00
+
+[Point to the footer lines, then stop on the Home page.]
+
+"I want to close on scope, because it matters. FindMyTrial is a discovery and explanation tool — it helps families find trials and understand them. It is not medical advice, it doesn't interpret symptoms, and a match never guarantees eligibility — that's always confirmed with the study team. That commitment is printed on every screen, along with a 911 crisis line. My hope is simple: no family should miss a trial that could help them just because the listing was written in jargon. Thank you."
+
+## Quick bullet-point cheat sheet
+
+Glance at these cues, then look back at the app. Keep the safeguards, but use your own words and pause naturally between chapters.
+
+### Chapter 1 — Why
 - Friend's husband; cancer; a trial became their only hope.
-- Listings were hard to understand → FindMyTrial makes them approachable.
+- Listings were impossible to understand → FindMyTrial explains them in plain English.
 - Started with cancer; designed for any condition.
 
-### Step 2 — Form safeguards
+### Chapter 2 — Form safeguards
+- Show the empty-form error on camera; required term + valid five-digit US zip.
+- Optional age: whole numbers 0–120; errors focus the field needing attention.
+- Zip confirms city and state as you type.
 
-- Show the empty-form error; required search term + valid five-digit US zip.
-- Optional age: whole numbers, 0–120.
-- Errors take you to the field needing attention.
+### Chapter 3 — Suggestions
+- NLM clinical terminology helps with names; it never limits what you can type.
+- Typed-text row is always first; custom terms, study titles, and drug codes all work.
+- Suggestion service down or no match → free-text search still works.
 
-### Step 3 — NLM suggestions are optional
+### Chapter 4 — Matching
+- Browser checks official age/sex limits and hides incompatible trials; missing limits treated as open.
+- Condition matches first; broad keywords only as fallback; relevance scored, distance breaks ties.
+- "Also studying" honesty; status and phase filters combine; radius widens 50 → 100 → 250 → US.
 
-- NLM helps with names; it doesn't limit what you can type.
-- Any custom term works; not in NLM → search keywords and study titles across ClinicalTrials.gov.
-- Suggestions unavailable? Search still works.
+### Chapter 5 — AI
+- Claude Sonnet 4.6 via OpenRouter; chosen for faithful rewriting over cheaper Haiku / GPT-4o-mini.
+- Service accepts only a trial ID and fetches official fields itself; no caller-supplied text.
+- Plain language, American English, honest uncertainty, never advises joining; cache validated against registry update date; AI can still make mistakes.
 
-### Step 4 — Client-side matching
+### Chapter 6 — PDF
+- Summary, measures, both numbered question lists, locations.
+- One final disclaimer, official record link, generation date.
 
-- Browser checks official age/sex limits and hides incompatible trials.
-- Condition matches first; broad keywords only if none. Relevance first, distance breaks ties.
-- Show status and phase filters; matching isn't a promise of eligibility.
+### Chapter 7 — Saved trials
 
-### Step 5 — AI with boundaries
+- Save This Trial; email-link sign-in, no password.
+- Private list with saved dates; remove offers undo.
+- Search, filters, and scroll position restored on return.
 
-- Claude Sonnet 4.6 via OpenRouter → official study details in plain English.
-- Clear explanations, honest uncertainty, no advice to join; both question lists support team conversations.
-- Cached summaries checked against registry update date; AI can still make mistakes.
+### Chapter 8 — Privacy
+- Search inputs stay in the tab's session storage; AI sees official study text, not the form.
+- Account email and saved trials stored separately; diagnostics are timings only.
+- Be honest: registry, NLM, and zip services do receive requests.
 
-### Step 6 — Takeaway and privacy
-
-- PDF: both numbered question lists, locations, disclaimer, official link, generation date.
-- Search inputs stay in tab, not app server; account email and saved trials stored separately. Search services still receive requests.
-- Discovery, not care; confirm with the teams. No guaranteed eligibility or compliance certification claims.
+### Chapter 9 — Scope
+- Discovery and explanation, not care; matching is not a promise of eligibility.
+- Footer: ClinicalTrials.gov credit, no-advice line, 911 crisis line — on every screen.
 
 ## Rehearsal guide
 
 ### Before recording
 
 1. Open https://plain-speak-trials.lovable.app in a clean tab. Keep this script in another window or print it.
-2. Use example inputs, not anyone's private circumstances: “breast cancer”, 32789, age 45, Female. These are demonstration values only.
+2. Use example inputs, not anyone's private circumstances: "breast cancer", 32789, age 45, Female. These are demonstration values only.
 3. Run that exact search once. Choose a trial that appears with those filters, open it, wait for all summary sections, and check the questions and contacts. Do not promise a specific trial or result count; the registry changes.
 4. Download its PDF once and confirm it contains both numbered question sections and the final disclaimer, official record URL, and generation date.
-5. Return to Search and clear the fields for Step 2. Keep the chosen trial ready in a second tab as a backup, but show the actual card-to-detail flow when possible.
+5. Return to Search and clear the fields for Chapter 2. Keep the chosen trial ready in a second tab as a backup, but show the actual card-to-detail flow when possible.
 6. Record screen and microphone; showing your face is optional. Hide notifications and personal email addresses. Make a 20-second test recording and play it back to check sound and readable text.
 
-### Practice the two-minute run
+### Practicing the run
 
 - Practice with the quoted lines first, then use the cheat sheet to speak naturally. Don't read the stage directions or judge notes aloud. Aim for about 135–145 words per minute, with clicks while speaking.
-- Check the clock at 0:50 (search), 1:10 (detail), and 1:40 (PDF).
-- Demonstrate one validation error on camera; explain the remaining rules verbally. Testing every failure belongs in rehearsal, not the two-minute recording.
+- Check the clock at 2:00 (form done), 4:30 (trial detail), 6:00 (PDF), and 7:00 (privacy).
+- Demonstrate one validation error on camera; explain the remaining rules verbally. Testing every failure belongs in rehearsal, not the recording.
 - If an uncached summary takes longer, pause the recording or honestly explain the wait. Do not describe a loading screen as a finished summary.
-- If the run exceeds two minutes, shorten pauses and scrolling rather than omit the safety limitations. Timing is approximate, not a guaranteed runtime.
+- If the run exceeds eight minutes, shorten pauses and scrolling rather than omitting the safety limitations. Timing is approximate, not a guaranteed runtime.
 
 ### Off-camera checks for judge questions
 
@@ -109,7 +143,7 @@ Glance at these cues, then look back at the app. Keep the safeguards, but use yo
 | Incomplete zip or 00000 | Validation error; no invented location. |
 | Age -1, 121, or 45.5 | Rejected; only whole numbers 0–120 accepted. |
 | Age 0 | Valid input; official trial age limits still apply. |
-| Type “lung” | NLM suggestions appear; typed-text row remains available. |
+| Type "lung" | NLM suggestions appear; typed-text row remains available. |
 | Type a custom study title or code | Can search without choosing an NLM suggestion; absence from NLM is not a validation error. |
 | NLM unavailable | Free-text submission remains available; try this only if comfortable using browser network tools. |
 | Female versus a male-only listing | Male-only listing hidden; all-sex listings remain eligible for this filter. |
@@ -121,18 +155,19 @@ Glance at these cues, then look back at the app. Keep the safeguards, but use yo
 
 - **Source and search:** public ClinicalTrials.gov APIs are called from the browser. Both condition and broad-term searches run; condition-field matches are used when available, with broad matches used only when none exist. NLM autocomplete helps with names but is not a gatekeeper or eligibility check. All pages of registry results are loaded.
 - **Matching is not AI:** browser code applies official minimum/maximum ages and sex restrictions. Missing limits are treated as unrestricted for that boundary. Other requirements still need confirmation with the study team. Ranking adds 100 for a title match, 50 for a condition match, and 20 for a keyword match, subtracts 30 for studies listing more than three conditions, then breaks ties by distance.
-- **Model and rationale:** the configured model is `anthropic/claude-sonnet-4.6` through OpenRouter. Its role is bounded rewriting and structured question generation, not diagnosis or autonomous decisions. That task fit is the rationale to explain; no comparative model evaluation or proof of superior accuracy is claimed.
+- **Model and rationale:** the configured model is `anthropic/claude-sonnet-4.6` through OpenRouter. Its role is bounded rewriting and structured question generation, not diagnosis or autonomous decisions. Sonnet was chosen for careful, faithful rewriting in a health-adjacent context; lighter models such as Haiku and GPT-4o-mini were considered and set aside on cost-versus-care grounds. No comparative benchmark evaluation was run, so present this as a deliberate task-fit choice, not a proven accuracy ranking.
 - **Grounding and freshness:** the summary service accepts a trial ID and retrieves official title, description, eligibility, and primary outcomes itself. It does not accept caller-supplied summary text. Complete summaries are cached by trial ID and registry update date; incomplete streams are not cached. The prompt asks for plain language, American English spelling, honest uncertainty, and no recommendation about joining. These are safeguards, not a guarantee against hallucinations or omissions.
 - **Care-team questions:** AI generates trial-specific care-team questions. The separate study-team list contains practical questions. Neither determines whether someone should join. The PDF preserves both numbered lists and includes one final AI disclaimer and source/date information.
-- **Privacy boundaries:** search terms, age, gender, zip, and search results are kept in the browser tab's session storage, not saved as search records on the app server. This does not mean no information leaves the browser: NLM receives suggestion text, ClinicalTrials.gov receives search requests, and the zip service receives the zip. The AI provider receives official study text rather than the search form. Account email and saved-trial associations are stored for signed-in saving, and a pending save may remain in browser local storage until completed. Saved choices can reveal interests, so never claim “zero sensitive data” or complete anonymity.
+- **Privacy boundaries:** search terms, age, gender, zip, and search results are kept in the browser tab's session storage, not saved as search records on the app server. This does not mean no information leaves the browser: NLM receives suggestion text, ClinicalTrials.gov receives search requests, and the zip service receives the zip. The AI provider receives official study text rather than the search form. Account email and saved-trial associations are stored for signed-in saving, and a pending save may remain in browser local storage until completed. Saved choices can reveal interests, so never claim "zero sensitive data" or complete anonymity.
 - **Diagnostics:** app loading measurements contain only page, stage, and duration, not search text, age, or place. This is not a claim about every hosting or third-party log.
 - **Compliance wording:** describe the app as a discovery and explanation tool, not a care service or emergency tool. The persistent footer identifies ClinicalTrials.gov, states the advice limitation, and includes the 911 crisis line. Do not claim HIPAA compliance, regulatory approval, clinical validation, guaranteed accuracy, or complete security certification; none is established by this demo. Keep secrets and personal account details off screen.
 
 ## Closing checklist
 
 - [ ] Personal reason and the plain-English gap are clear.
-- [ ] Step 3 explicitly demonstrates that NLM does not restrict custom terms.
+- [ ] Chapter 3 explicitly demonstrates that NLM does not restrict custom terms.
 - [ ] Official age/sex filtering is distinguished from AI rewriting.
+- [ ] Model choice (Sonnet 4.6 via OpenRouter) and its guardrails are explained.
 - [ ] Both question lists and the PDF are shown.
 - [ ] AI limitations, human confirmation, and privacy boundaries are stated honestly.
-- [ ] Final recording is approximately two minutes and microphone audio is clear.
+- [ ] Final recording is approximately seven to eight minutes and microphone audio is clear.
