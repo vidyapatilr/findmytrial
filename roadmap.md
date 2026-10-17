@@ -67,3 +67,5 @@
 - [x] Faster trial summaries: remember each summary + show words as they arrive
 - [x] Nearby Locations card colors/weights + sentence-case role labels (#4A4540, no #6B6560 in card)
 - [x] Wordmark sprout: 0.7em, heavier stem, centered over the dotless i, nav top padding added so it clears the bar edge; sprout + favicon fill #3D9A67
+- [x] Nav: Home/Roadmap labels, Sign in pill, avatar + Sign out, sticky
+- [ ] Home hero mini search bar (shared search logic) + step card previews
