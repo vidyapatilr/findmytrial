@@ -29,6 +29,44 @@ export const Route = createFileRoute("/trial/$id")({
 const card = "rounded-[14px] border border-border bg-card p-5";
 const h2 = "font-display text-[1.2rem] font-normal";
 
+// Static questions card at the bottom of the trial page.
+const STUDY_TEAM_QUESTIONS = [
+  "Who pays for study visits, tests, and the study treatment?",
+  "Will my insurance be billed for anything?",
+  "How often will I need to visit, and how long is each visit?",
+  "Is travel or parking reimbursed?",
+  "Can I keep seeing my own care team during the study?",
+  "What happens if I want to leave the study?",
+  "Will I be told the results when the study ends?",
+];
+
+// At-a-glance chip: plain-text phase description from the registry phase list.
+// Unmapped combinations (e.g. "Early Phase 1 / 2") and "N/A" hide the chip.
+function phaseChipText(phase: string | undefined): string | undefined {
+  if (!phase) return undefined;
+  if (/^Phase 1 \/ 2/.test(phase)) return "Phase 1/2 · Testing safety and early results";
+  if (/^Phase 2 \/ 3/.test(phase)) return "Phase 2/3 · Testing if it works in a larger group";
+  if (/^(Early Phase 1|Phase 1)$/.test(phase)) return "Phase 1 · Testing safety in a small group";
+  if (/^Phase 2$/.test(phase)) return "Phase 2 · Testing if it works and finding the right dose";
+  if (/^Phase 3$/.test(phase)) return "Phase 3 · Comparing with current treatment in a large group";
+  if (/^Phase 4$/.test(phase)) return "Phase 4 · Studying an approved treatment further";
+  return undefined;
+}
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+// "Month YYYY" from the registry update date; amber "(may be out of date)" after 12 months.
+function formatLastUpdated(date: string | undefined): { text: string; stale: boolean } | undefined {
+  const m = date?.match(/^(\d{4})-(\d{2})/);
+  if (!m) return undefined;
+  const month = Number(m[2]);
+  if (month < 1 || month > 12) return undefined;
+  const now = new Date();
+  const monthsOld = (now.getFullYear() - Number(m[1])) * 12 + now.getMonth() - (month - 1);
+  return { text: `${MONTHS[month - 1]} ${m[1]}`, stale: monthsOld > 12 };
+}
+
+
 // Read once per page load: effects run twice in development, and the second
 // pass would see the flag already cleared.
 let fromResultsOnce: boolean | null = null;
@@ -53,12 +91,15 @@ function TrialPage() {
   const [fromResults, setFromResults] = useState(false);
   const [saveBusy, setSaveBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [questionsCopied, setQuestionsCopied] = useState(false);
   const [locationsExpanded, setLocationsExpanded] = useState(false);
   const [sum, setSum] = useState<SummarySections | null>(null);
   const [sumErr, setSumErr] = useState(false);
   const url = `https://clinicaltrials.gov/study/${id}`;
   const contactRows = locationContactRows(trial?.locations ?? [], trial?.centralContacts);
   const teamContact = studyTeamContact(trial?.centralContacts);
+  const phaseChip = phaseChipText(trial?.phase);
+  const lastUpdated = formatLastUpdated(trial?.lastUpdateDate);
 
   // The back bar sits directly under the nav, so it needs the nav's real height
   // (the nav grows to two rows on narrow screens).
@@ -88,7 +129,7 @@ function TrialPage() {
     const c = findCachedTrial(id);
     setTrial(c);
     if (c) {
-      if (c.centralContacts !== undefined && c.lastUpdateDate) return undefined;
+      if (c.centralContacts !== undefined && c.lastUpdateDate && c.sponsor !== undefined) return undefined;
     }
     // Older session caches predate the full contacts module. Refresh contacts
     // while preserving the cached nearest-location order and distances.
@@ -181,6 +222,12 @@ function TrialPage() {
     await navigator.clipboard.writeText(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  async function copyQuestions() {
+    await navigator.clipboard.writeText(STUDY_TEAM_QUESTIONS.map((q) => `- ${q}`).join("\n"));
+    setQuestionsCopied(true);
+    setTimeout(() => setQuestionsCopied(false), 2000);
   }
 
   async function downloadPdf() {
@@ -363,6 +410,14 @@ function TrialPage() {
           {trial.status === "NOT_YET_RECRUITING" && (
             <p className="mt-2 text-[0.85rem] text-muted-foreground">Trials that are opening soon cannot enroll people yet. Ask your care team about timing.</p>
           )}
+          {(phaseChip || trial.enrollment || trial.sponsor || lastUpdated) && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {phaseChip && <span className="phase-pill">{phaseChip}</span>}
+              {trial.enrollment ? <span className="phase-pill">Looking for about {trial.enrollment} people</span> : null}
+              {trial.sponsor && <span className="phase-pill">Run by {trial.sponsor}</span>}
+              {lastUpdated && <span className={`phase-pill ${lastUpdated.stale ? "border-[#E3D5A8] bg-[#F7F0DB] text-status-soon" : ""}`}>Last updated {lastUpdated.text}{lastUpdated.stale ? " (may be out of date)" : ""}</span>}
+            </div>
+          )}
           </header>
 
           <div className="grid grid-cols-1 items-start gap-y-4 min-[1000px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[1000px]:gap-x-6">
@@ -427,6 +482,21 @@ function TrialPage() {
 
           <a href={url} target="_blank" rel="noreferrer" className="min-w-0 text-[0.95rem] text-green-text underline min-[1000px]:col-start-1 min-[1000px]:row-start-7">View full listing on ClinicalTrials.gov</a>
           </div>
+
+          <section className={card} aria-label="Questions to ask the study team">
+            <h2 className={h2}>Questions to Ask the Study Team</h2>
+            <ul className="mt-3 space-y-2 text-[0.95rem] leading-[1.6]">
+              {STUDY_TEAM_QUESTIONS.map((question) => (
+                <li key={question} className="flex items-start gap-2.5">
+                  <span aria-hidden="true" className="text-accent">•</span>
+                  <span className="min-w-0 flex-1">{question}</span>
+                </li>
+              ))}
+            </ul>
+            <button type="button" onClick={copyQuestions} className="btn-secondary mt-4 inline-flex h-10 items-center justify-center rounded-[10px] px-4 text-[0.9rem]">{questionsCopied ? "Questions copied" : "Copy questions"}</button>
+          </section>
+          <p className="text-[0.8rem] text-muted-foreground">Summaries are AI-generated from the official record and may contain errors. Always confirm details with the study team.</p>
+          <a href={url} target="_blank" rel="noreferrer" className="btn-secondary inline-flex h-10 items-center justify-center rounded-[10px] px-4 text-[0.9rem]">View official record on ClinicalTrials.gov</a>
         </>
       )}
       </div>
