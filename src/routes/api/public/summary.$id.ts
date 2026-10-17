@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { buildSummaryPrompt } from "@/lib/summary-prompt";
 import { logLoadingTiming } from "@/lib/loading-timing";
+import { summaryMatchesUpdate } from "@/lib/summary-cache";
 
 // Public: trial listings and their summaries are public data. The server reads
 // the trial itself from ClinicalTrials.gov, so callers can only pick a trial ID —
@@ -13,27 +14,33 @@ export const Route = createFileRoute("/api/public/summary/$id")({
         const id = params.id.toUpperCase();
         if (!/^NCT\d{8}$/.test(id)) return new Response("Invalid trial ID", { status: 400 });
         const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
-        // trial_summaries is newer than the generated types.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const supabaseAdmin = admin as any;
-
-        const { data: hit } = await supabaseAdmin.from("trial_summaries").select("summary").eq("nct_id", id).maybeSingle();
-        if (hit?.summary) {
+        const supabaseAdmin = admin;
+        const registryStarted = performance.now();
+        const [t, { data: hit, error: cacheError }] = await Promise.all([
+          fetch(`https://clinicaltrials.gov/api/v2/studies/${id}?fields=NCTId,BriefTitle,BriefSummary,EligibilityCriteria,LastUpdatePostDate`).then(async (response) => {
+            if (!response.ok) return { ok: false, protocolSection: null };
+            const data = await response.json() as { protocolSection?: {
+              identificationModule?: { briefTitle?: string };
+              descriptionModule?: { briefSummary?: string };
+              eligibilityModule?: { eligibilityCriteria?: string };
+              statusModule?: { lastUpdatePostDateStruct?: { date?: string } };
+            } };
+            logLoadingTiming("trial", "registry-request-server", registryStarted);
+            return { ok: true, protocolSection: data.protocolSection };
+          }),
+          supabaseAdmin.from("trial_summaries").select("summary,study_last_update_date").eq("nct_id", id).maybeSingle(),
+        ]);
+        if (cacheError) console.error("Summary cache read failed", cacheError.code);
+        if (!t.ok) return new Response("Trial not found", { status: 404 });
+        const ps = t.protocolSection ?? {};
+        const lastUpdateDate = ps.statusModule?.lastUpdatePostDateStruct?.date;
+        const headers = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Study-Last-Update": lastUpdateDate ?? "" };
+        if (summaryMatchesUpdate(hit, lastUpdateDate) && hit) {
           logLoadingTiming("trial", "summary-cache", started);
-          return new Response(hit.summary, { headers: { "Content-Type": "text/plain; charset=utf-8", "X-Summary-Cache": "hit" } });
+          return new Response(hit.summary, { headers: { ...headers, "X-Summary-Cache": "hit", "Server-Timing": `summary-cache;dur=${Math.round(performance.now() - started)}` } });
         }
-
         const key = process.env["OPENROUTER_API_KEY"];
         if (!key) return new Response("Summary service is not configured.", { status: 500 });
-
-        const registryStarted = performance.now();
-        const t = await fetch(
-          `https://clinicaltrials.gov/api/v2/studies/${id}?fields=NCTId,BriefTitle,BriefSummary,EligibilityCriteria`,
-        );
-        if (!t.ok) return new Response("Trial not found", { status: 404 });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const ps = ((await t.json()) as any).protocolSection ?? {};
-        logLoadingTiming("trial", "registry-request-server", registryStarted);
         const prompt = buildSummaryPrompt({
           briefTitle: String(ps.identificationModule?.briefTitle ?? "").slice(0, 500),
           briefSummary: String(ps.descriptionModule?.briefSummary ?? "").slice(0, 5000),
@@ -56,6 +63,8 @@ export const Route = createFileRoute("/api/public/summary/$id")({
         const encoder = new TextEncoder();
         let buf = "";
         let full = "";
+        let firstToken = true;
+        let completed = false;
         const stream = new ReadableStream<Uint8Array>({
           async start(controller) {
             try {
@@ -69,10 +78,15 @@ export const Route = createFileRoute("/api/public/summary/$id")({
                   const l = line.trim();
                   if (!l.startsWith("data:")) continue;
                   const payload = l.slice(5).trim();
-                  if (payload === "[DONE]") continue;
+                  if (payload === "[DONE]") { completed = true; continue; }
                   try {
-                    const piece = JSON.parse(payload).choices?.[0]?.delta?.content;
+                    const event = JSON.parse(payload);
+                    if (event.error) throw new Error("Summary stream failed");
+                    const choice = event.choices?.[0];
+                    if (choice?.finish_reason === "stop") completed = true;
+                    const piece = choice?.delta?.content;
                     if (piece) {
+                      if (firstToken) { logLoadingTiming("trial", "ai-first-token-server", aiStarted); firstToken = false; }
                       full += piece;
                       controller.enqueue(encoder.encode(piece));
                     }
@@ -81,8 +95,9 @@ export const Route = createFileRoute("/api/public/summary/$id")({
                   }
                 }
               }
-              if (full.trim().length > 200) {
-                await supabaseAdmin.from("trial_summaries").upsert({ nct_id: id, summary: full });
+              if (completed && lastUpdateDate && full.trim().length > 200) {
+                const { error } = await supabaseAdmin.from("trial_summaries").upsert({ nct_id: id, summary: full, study_last_update_date: lastUpdateDate });
+                if (error) console.error("Summary cache write failed", error.code);
               }
               logLoadingTiming("trial", "ai-generation-server", aiStarted);
               logLoadingTiming("trial", "summary-total-server", started);
@@ -95,7 +110,7 @@ export const Route = createFileRoute("/api/public/summary/$id")({
             reader.cancel();
           },
         });
-        return new Response(stream, { headers: { "Content-Type": "text/plain; charset=utf-8", "X-Summary-Cache": "miss" } });
+        return new Response(stream, { headers: { ...headers, "X-Summary-Cache": "miss", "Server-Timing": `summary-setup;dur=${Math.round(performance.now() - started)}` } });
       },
     },
   },

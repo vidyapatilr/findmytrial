@@ -34,7 +34,7 @@ export async function performSearch(f: SearchFields): Promise<FieldErrors | null
       place: loc.city ? { city: loc.city, state: loc.state } : undefined,
     };
     saveSearch(params);
-    await searchTrials(params);
+    await searchTrials(params, loc);
     return null;
   } catch (err) {
     return { submit: err instanceof Error && err.message === UNREACHABLE ? UNREACHABLE : "Unable to load trials right now. Please try again." };

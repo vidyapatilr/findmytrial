@@ -11,6 +11,8 @@ export const Route = createFileRoute("/whats-next")({
           "Where FindMyTrial is going: multi-language support, international trial search, email alerts and care team sharing.",
       },
       { property: "og:title", content: "Roadmap: FindMyTrial" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       {
         property: "og:description",
         content:

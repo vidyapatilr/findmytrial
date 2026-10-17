@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { logFirstRender, resultsTimingStart, startTrialTiming } from "@/lib/loading-timing";
 import { suggestConditions } from "@/lib/conditions";
 import { resultsScopeMessage } from "@/lib/results-message";
-import { ageFits, genderFits, loadResults, loadSearch, loadWidened, searchTrials, UNREACHABLE, type SearchParams, type Trial, type Widened } from "@/lib/trials";
+import { ageFits, genderFits, loadResults, loadSearch, loadWidened, prefetchTrial, searchTrials, UNREACHABLE, type SearchParams, type Trial, type Widened } from "@/lib/trials";
 
 export const Route = createFileRoute("/results")({
   head: () => ({
@@ -217,6 +217,7 @@ function ResultsPage() {
                   sessionStorage.setItem(STATE, JSON.stringify({ sort, phase, status, scroll: window.scrollY }));
                   sessionStorage.setItem("fmt_from_results", "1");
                 }}
+                onPrefetch={() => prefetchTrial(t.id)}
               />
             ))}
           </ul>

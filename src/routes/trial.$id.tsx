@@ -83,10 +83,12 @@ function TrialPage() {
 
   useEffect(() => {
     setLocationsExpanded(false);
+    setError(null);
+    let active = true;
     const c = findCachedTrial(id);
+    setTrial(c);
     if (c) {
-      setTrial(c);
-      if (c.centralContacts !== undefined) return;
+      if (c.centralContacts !== undefined && c.lastUpdateDate) return undefined;
     }
     // Older session caches predate the full contacts module. Refresh contacts
     // while preserving the cached nearest-location order and distances.
@@ -98,8 +100,9 @@ function TrialPage() {
         });
         fresh.locations.sort((a, b) => a.distance - b.distance);
       }
-      setTrial(fresh);
-    }).catch(() => setError("Unable to load trials right now. Please try again."));
+      if (active) setTrial(fresh);
+    }).catch(() => { if (active) setError("Unable to load trials right now. Please try again."); });
+    return () => { active = false; };
   }, [id]);
 
   async function onSave() {
@@ -116,6 +119,7 @@ function TrialPage() {
   // so the next visit to the same trial is instant.
   const [sumDone, setSumDone] = useState(false);
   const trialId = trial?.id;
+  const lastUpdateDate = trial?.lastUpdateDate;
   useEffect(() => {
     if (!trialId) return;
     setSum(null); setSumErr(false); setSumDone(false);
@@ -144,7 +148,7 @@ function TrialPage() {
       }
     })();
     return () => ac.abort();
-  }, [trialId]);
+  }, [trialId, lastUpdateDate]);
 
   const body = (text: string | undefined, placeholder: string, marker: "bullet" | "check" | "x" | "number" = "bullet") => {
     if (sumErr) return <p className="mt-3 text-muted-foreground">Plain-English summary unavailable for this trial. Please use the full listing below.</p>;
