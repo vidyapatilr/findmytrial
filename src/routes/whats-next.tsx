@@ -47,7 +47,7 @@ const plans = [
 function WhatsNext() {
   return (
     <div className="relative -my-8 left-1/2 w-screen -translate-x-1/2">
-      <div className="mx-auto w-full max-w-[1120px] px-5 pt-[44px] pb-12 min-[760px]:mx-0 min-[760px]:pl-[100px]">
+      <div className="mx-auto w-full max-w-[1100px] px-6 pt-[44px] pb-12">
         <h1 className="font-display text-[1.6rem] font-normal leading-[1.25] text-green-text">
           Where FindMyTrial is Going
         </h1>
@@ -56,28 +56,28 @@ function WhatsNext() {
         </p>
 
 
-        <ol className="relative mt-16 grid gap-8 min-[760px]:grid-cols-4 min-[760px]:gap-7">
-          {/* dashed connector: horizontal on desktop, vertical on mobile */}
+        <ol className="relative mt-16 grid gap-8 min-[900px]:grid-cols-4 min-[900px]:gap-7">
+          {/* dashed connector: horizontal on desktop, vertical on narrow screens */}
           <span
             aria-hidden
-            className="absolute hidden border-dashed border-primary min-[760px]:block min-[760px]:top-[29px] min-[760px]:left-[30px] min-[760px]:right-[calc(25%_-_51px)] min-[760px]:border-t-2"
+            className="absolute hidden border-dashed border-primary min-[900px]:block min-[900px]:top-[29px] min-[900px]:left-[30px] min-[900px]:right-[calc(25%_-_51px)] min-[900px]:border-t-2"
           />
           {plans.map(({ icon: I, t, d }, i) => (
             <li
               key={t}
-              className="relative flex gap-4 min-[760px]:block"
+              className="relative flex gap-4 min-[900px]:block"
             >
               {i < plans.length - 1 && (
                 <span
                   aria-hidden
-                  className="absolute left-[29px] top-[30px] h-[calc(100%_+_2rem)] border-l-2 border-dashed border-primary min-[760px]:hidden"
+                  className="absolute left-[29px] top-[30px] h-[calc(100%_+_2rem)] border-l-2 border-dashed border-primary max-[599px]:hidden min-[900px]:hidden"
                 />
               )}
               <span className="relative z-10 flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full border-2 border-primary bg-card text-sage-deep">
                 <I size={28} strokeWidth={1.7} />
               </span>
               <div>
-                <h2 className="text-[1rem] font-semibold leading-[1.4] text-foreground min-[760px]:mt-5 min-[760px]:min-h-[2.8rem]">
+                <h2 className="text-[1rem] font-semibold leading-[1.4] text-foreground min-[900px]:mt-5 min-[600px]:min-h-[2.8rem]">
                   {t}
                 </h2>
                 <p className="mt-1 text-[0.9rem] leading-[1.5] text-muted-ink">
