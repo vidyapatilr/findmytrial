@@ -35,7 +35,7 @@ describe("Registry loading", () => {
     const second = fetchTrial("NCT00000011");
     expect(first).toBe(second);
     const trial = await first;
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).startsWith("https://clinicaltrials.gov/"))).toHaveLength(1);
     expect(new URL(fetchMock.mock.calls[0]?.[0]).searchParams.get("fields")).toBe(REGISTRY_FIELDS);
     expect(trial.lastUpdateDate).toBe("2026-10-17");
     expect(trial.locations[0]?.zip).toBe("32789");

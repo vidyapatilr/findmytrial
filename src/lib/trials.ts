@@ -186,7 +186,7 @@ export async function searchTrials(p: SearchParams, knownPlace?: GeoPlace): Prom
   }
   saveResults(p, list, widened);
   logLoadingTiming("results", "search-total", started);
-  console.info("[FindMyTrial timing]", JSON.stringify({ page: "results", step: "ai-summary", ms: 0, reason: "not-used-on-results" }));
+  logLoadingTiming("results", "ai-summary", performance.now(), { reason: "not-used-on-results" });
   return list;
 }
 

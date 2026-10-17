@@ -19,3 +19,4 @@
 - Registry projections and request batch size live in one browser-safe module; retain the age/sex/start-date fields required by existing filters/sort and load all pages because results display the full merged list.
 - Trial card hover/focus prefetch and detail loads share deduplicated browser promises with a short freshness window; preserve result-location distances when refreshing registry data.
 - Loading timings use a browser-safe helper and record only page, stage and duration, never search text, age or place, to measure latency without logging health-related inputs.
+- Browser timings mirror to a same-origin, bounded public diagnostics endpoint without persistent storage so direct-browser registry calls and first render are visible in server logs too.
