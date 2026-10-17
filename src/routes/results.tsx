@@ -20,6 +20,18 @@ export const Route = createFileRoute("/results")({
 
 type Sort = "near" | "phase" | "recent";
 
+// Where the person was when they opened a trial: filters, sort and scroll.
+const STATE = "fmt_results_state";
+const readState = () => {
+  try {
+    const raw = sessionStorage.getItem(STATE);
+    const s = raw ? (JSON.parse(raw) as { sort?: Sort; phase?: string; scroll?: number }) : null;
+    return s && typeof s === "object" ? s : null;
+  } catch {
+    return null;
+  }
+};
+
 const chip = (active: boolean) =>
   `shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-[14px] py-[7px] text-[0.85rem] font-semibold transition-colors focus-visible:outline-[3px] focus-visible:outline-primary focus-visible:outline-offset-2 ${
     active
@@ -33,6 +45,7 @@ function ResultsPage() {
   const [error, setError] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>("near");
   const [phase, setPhase] = useState("All");
+  const [scrollTo, setScrollTo] = useState<number | null>(null);
 
   const [widened, setWidened] = useState<Widened>(undefined);
   const [tips, setTips] = useState<string[]>([]);
@@ -48,11 +61,23 @@ function ResultsPage() {
   useEffect(() => {
     const p = loadSearch();
     setParams(p);
+    const s = readState();
+    if (s?.sort) setSort(s.sort);
+    if (s?.phase) setPhase(s.phase);
+    if (typeof s?.scroll === "number") setScrollTo(s.scroll);
     if (!p) return;
     const cached = loadResults(p);
     if (cached) { setWidened(loadWidened()); setTrials(cached); return; }
     run(p);
   }, []);
+
+  // Coming back from a trial puts the page back where it was left.
+  useEffect(() => {
+    if (scrollTo === null || !trials) return;
+    const y = scrollTo;
+    setScrollTo(null);
+    requestAnimationFrame(() => window.scrollTo({ top: y }));
+  }, [scrollTo, trials]);
 
   useEffect(() => {
     if (trials?.length === 0 && params) suggestConditions(params.cond, 3).then(setTips).catch(() => setTips([]));
@@ -156,6 +181,10 @@ function ResultsPage() {
                 <Link
                   to="/trial/$id"
                   params={{ id: t.id }}
+                  onClick={() => {
+                    sessionStorage.setItem(STATE, JSON.stringify({ sort, phase, scroll: window.scrollY }));
+                    sessionStorage.setItem("fmt_from_results", "1");
+                  }}
                   className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-border bg-card transition-colors hover:border-primary hover:shadow-[0_8px_24px_rgba(60,50,40,0.1)] focus-visible:outline-[3px] focus-visible:outline-primary focus-visible:outline-offset-2"
                 >
                   <div className="flex flex-1 flex-col p-5">
