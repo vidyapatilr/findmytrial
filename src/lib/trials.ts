@@ -27,6 +27,7 @@ export type Trial = {
   startDate?: string | undefined;
   lastUpdateDate?: string | undefined;
   conditions?: string[];
+  keywords?: string[];
   overallOfficials?: Array<{ name?: string; affiliation?: string; role?: string }>;
   minAge?: number | undefined;
   maxAge?: number | undefined;
@@ -226,6 +227,7 @@ function mapStudy(s: any, lat?: number, lon?: number): Trial {
       startDate: ps.statusModule?.startDateStruct?.date,
       lastUpdateDate: ps.statusModule?.lastUpdatePostDateStruct?.date,
       conditions: ps.conditionsModule?.conditions ?? [],
+      keywords: ps.conditionsModule?.keywords ?? [],
       overallOfficials: ps.contactsLocationsModule?.overallOfficials ?? [],
       minAge: parseAge(elig.minimumAge),
       maxAge: parseAge(elig.maximumAge),
