@@ -9,6 +9,7 @@ export function TrialCard({
   nctId,
   title,
   phase,
+  phaseHelp = false,
   status,
   badge,
   meta,
@@ -19,6 +20,7 @@ export function TrialCard({
   nctId: string;
   title: string;
   phase?: string | null;
+  phaseHelp?: boolean;
   status?: string | undefined;
   badge?: ReactNode;
   meta?: ReactNode;
@@ -38,7 +40,7 @@ export function TrialCard({
           {(status || phase || badge) && (
             <div className="flex flex-wrap items-center gap-x-[10px] gap-y-2">
               {status && <StatusLabel status={status} />}
-              {phase && <PhaseLabel>{phase}</PhaseLabel>}
+              {phase && <PhaseLabel explain={phaseHelp}>{phase}</PhaseLabel>}
               {badge}
             </div>
           )}
