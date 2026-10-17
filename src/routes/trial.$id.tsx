@@ -24,7 +24,7 @@ export const Route = createFileRoute("/trial/$id")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  validateSearch: (s: Record<string, unknown>): { zip?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { zip?: string | undefined } => ({
     zip: /^\d{5}$/.test(String(s["zip"] ?? "")) ? String(s["zip"]) : undefined,
   }),
   component: TrialPage,
