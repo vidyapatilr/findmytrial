@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { lookupConditions } from "@/lib/conditions";
-import { geocodeZip, isValidUSZip, isValidZip, loadSearch, saveSearch, searchTrials, UNREACHABLE, type SearchParams } from "@/lib/trials";
+import { loadSearch } from "@/lib/trials";
+import { performSearch, validateSearch, type FieldErrors } from "@/lib/run-search";
 
 export const Route = createFileRoute("/search")({
   head: () => ({
@@ -26,7 +27,6 @@ const listBox =
 const listRow = "block w-full cursor-pointer px-4 py-2 text-left text-[0.95rem] leading-snug text-foreground";
 const listRowActive = "bg-tag";
 
-type FieldErrors = { cond?: string; zip?: string; age?: string; submit?: string };
 
 function SearchPage() {
   const navigate = useNavigate();
@@ -132,48 +132,19 @@ function SearchPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
-    const errs: FieldErrors = {};
-    if (!cond.trim()) errs.cond = "Enter a condition to search for.";
-    if (!isValidZip(zip.trim())) errs.zip = "Enter a 5 digit US zip code.";
-    else if (!isValidUSZip(zip.trim())) errs.zip = "That is not a valid US zip code. Please check it and try again.";
-    const ageTrim = age.trim();
-    if (ageTrim && (!/^\d+$/.test(ageTrim) || Number(ageTrim) < 0 || Number(ageTrim) > 120)) {
-      errs.age = "Enter an age between 0 and 120.";
-    }
+    const errs = validateSearch({ cond, zip, age, gender });
     setErrors(errs);
     const first = errs.cond ? condRef : errs.zip ? zipRef : errs.age ? ageRef : null;
     if (first) {
       first.current?.focus();
       return;
     }
-
-    runSearch();
-  }
-
-  async function runSearch() {
     setBusy(true);
-    try {
-      const loc = await geocodeZip(zip.trim());
-      if (!loc) {
-        setErrors({ zip: "That is not a valid US zip code. Please check it and try again." });
-        zipRef.current?.focus();
-        return;
-      }
-      const params: SearchParams = {
-        cond: cond.trim(),
-        zip: zip.trim(),
-        age: age.trim() ? Number(age.trim()) : undefined,
-        gender: gender as SearchParams["gender"],
-        place: loc.city ? { city: loc.city, state: loc.state } : undefined,
-      };
-      saveSearch(params);
-      await searchTrials(params);
-      navigate({ to: "/results" });
-    } catch (err) {
-      setErrors({ submit: err instanceof Error && err.message === UNREACHABLE ? UNREACHABLE : "Unable to load trials right now. Please try again." });
-    } finally {
-      setBusy(false);
-    }
+    const result = await performSearch({ cond, zip, age, gender });
+    setBusy(false);
+    if (!result) return navigate({ to: "/results" });
+    setErrors(result);
+    if (result.zip) zipRef.current?.focus();
   }
 
   return (

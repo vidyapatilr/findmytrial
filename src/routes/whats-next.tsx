@@ -4,13 +4,13 @@ import { Bell, Globe, Mail, Map } from "lucide-react";
 export const Route = createFileRoute("/whats-next")({
   head: () => ({
     meta: [
-      { title: "What's Next — FindMyTrial" },
+      { title: "Roadmap: FindMyTrial" },
       {
         name: "description",
         content:
           "Where FindMyTrial is going: multi-language support, international trial search, email alerts and care team sharing.",
       },
-      { property: "og:title", content: "What's Next — FindMyTrial" },
+      { property: "og:title", content: "Roadmap: FindMyTrial" },
       {
         property: "og:description",
         content:
