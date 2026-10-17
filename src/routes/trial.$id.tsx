@@ -25,7 +25,7 @@ export const Route = createFileRoute("/trial/$id")({
     ],
   }),
   validateSearch: (s: Record<string, unknown>): { zip?: string } => ({
-    zip: typeof s.zip === "string" && /^\d{5}$/.test(s.zip) ? s.zip : undefined,
+    zip: /^\d{5}$/.test(String(s["zip"] ?? "")) ? String(s["zip"]) : undefined,
   }),
   component: TrialPage,
 });
