@@ -279,6 +279,11 @@ textarea::placeholder {
   }
 }
 
+.trial-filter-chip:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
 /* Secondary action in the trial detail bar: white with a green outline that
    softens to the light green tint on hover. */
 @utility btn-secondary {

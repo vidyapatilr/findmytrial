@@ -35,7 +35,7 @@ const readState = () => {
 };
 
 const chip = (active: boolean) =>
-  `shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-[14px] py-[7px] text-[0.85rem] font-semibold transition-colors focus-visible:outline-[3px] focus-visible:outline-primary focus-visible:outline-offset-2 ${
+  `trial-filter-chip shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-[14px] py-[7px] text-[0.85rem] font-semibold transition-colors focus-visible:outline-[3px] focus-visible:outline-primary focus-visible:outline-offset-2 ${
     active
       ? "border-primary bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
       : "border-input-border bg-card text-muted-deep hover:bg-tag hover:text-muted-deep"
