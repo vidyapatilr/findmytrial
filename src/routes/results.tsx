@@ -57,6 +57,7 @@ function ResultsPage() {
   const [tips, setTips] = useState<string[]>([]);
   useEffect(() => {
     if (trials) return logFirstRender("results", renderStarted.current);
+    return undefined;
   }, [trials]);
 
   function run(p: SearchParams) {

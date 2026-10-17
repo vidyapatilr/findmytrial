@@ -44,6 +44,7 @@ function TrialPage() {
   const [trial, setTrial] = useState<Trial | null>(null);
   useEffect(() => {
     if (trial) return logFirstRender("trial", renderStarted.current);
+    return undefined;
   }, [trial]);
   const [error, setError] = useState<string | null>(null);
   const { user, savedIds, openSignIn, save, unsave } = useAuth();

@@ -1,7 +1,7 @@
 // Timings contain only stages/durations, never search text, place or age.
 export function logLoadingTiming(page: "results" | "trial", step: string, started: number, detail: Record<string, string | number> = {}) {
   const ms = Math.round(performance.now() - started);
-  console.info("[FindMyTrial timing]", JSON.stringify({ page, step, ms, ...detail }));
+  console.info("[FindMyTrial timing]", JSON.stringify({ ...detail, page, step, ms }));
   return ms;
 }
 
