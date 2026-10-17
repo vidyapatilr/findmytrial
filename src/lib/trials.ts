@@ -148,15 +148,16 @@ async function fetchAll(key: "query.cond" | "query.term", text: string, geo?: st
   return out;
 }
 
-/** Condition matches first, then broad-only matches; each group by distance. Deduped by NCT ID. */
+/**
+ * Condition matches win: when any study lists the searched condition, only those are shown.
+ * Broad keyword matches (study name, treatment, keyword) are a fallback used only when no
+ * condition match exists. Sorted by distance, deduped by NCT ID.
+ */
 export function mergeResults(condList: Trial[], termList: Trial[]): Trial[] {
   const seen = new Set<string>();
-  const a = [...condList].sort((x, y) => x.distance - y.distance).filter((t) => !seen.has(t.id) && seen.add(t.id));
-  const b = [...termList]
-    .sort((x, y) => x.distance - y.distance)
-    .filter((t) => !seen.has(t.id) && seen.add(t.id))
-    .map((t) => ({ ...t, broadOnly: true }));
-  return [...a, ...b];
+  const dedupe = (list: Trial[]) => [...list].sort((x, y) => x.distance - y.distance).filter((t) => !seen.has(t.id) && seen.add(t.id));
+  if (condList.length) return dedupe(condList);
+  return dedupe(termList).map((t) => ({ ...t, broadOnly: true }));
 }
 
 async function searchOnce(cond: string, lat?: number, lon?: number, miles?: number): Promise<Trial[]> {
