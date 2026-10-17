@@ -2,7 +2,7 @@
 
 **Presenter:** Vidya Patil  
 **Target:** approximately 2 minutes, including clicks, after rehearsing with a loaded trial.  
-**Format:** read the quoted text aloud; bracketed directions are actions, not spoken words. The rehearsal and judge notes below are not part of the timed script.
+**Format:** the quoted lines are a starting point, not something you need to memorize. Use the cheat sheet to tell the story in your own words. Bracketed directions are actions, not spoken words. The cheat sheet, rehearsal guide, and judge notes are not extra narration.
 
 ## Timed walkthrough
 
@@ -10,37 +10,77 @@
 
 [Start on Home.]
 
-“Hi, I'm Vidya. When my best friend's husband was diagnosed with cancer, a trial became their only hope. The listings were hard to understand. I built FindMyTrial to bridge that gap, starting with cancer but designed for any condition.”
+“Hi, I'm Vidya. When my best friend's husband was diagnosed with cancer, a trial became their only hope. But the listings were so hard to understand. That's why I built FindMyTrial. It started with cancer in mind, but it's designed for any condition.”
 
 ### Step 2 — Form safeguards | 0:20–0:35
 
 [Open Search. Submit the empty form, then type “breast cancer” and zip 32789.]
 
-“The form requires a search term and valid five-digit US zip. Optional age accepts whole numbers from zero to 120. Errors focus the field needing attention.”
+“Let's try a search. You'll need a search term and a valid five-digit US zip. Age is optional, whole numbers from zero to 120. Miss something? It takes you to the field to fix.”
 
 ### Step 3 — NLM suggestions are optional | 0:35–0:50
 
 [Point to the suggestions and the first, typed-text row.]
 
-“NLM suggests condition names, but search isn't restricted to recognized NLM terms. Anyone can type a custom term. If it's absent from NLM, search still checks keywords and study titles across ClinicalTrials.gov. Suggestion failures never block submission.”
+“NLM helps with condition names, but you aren't limited to its list. Type any custom term. Not recognized? We'll still search keywords and study titles across ClinicalTrials.gov. Even if suggestions fail, you can search.”
 
 ### Step 4 — Client-side matching | 0:50–1:10
 
 [Open optional filters; enter age 45 and select Female. Click “Show Matching Trials →”. Point to status and phase controls.]
 
-“Matching happens in the browser. Official age and sex limits hide incompatible trials. Condition matches take priority; broad keyword matches are fallback-only. Relevance ranks results, with distance breaking ties. Status and phase filters narrow them further.”
+“Now, matching runs in your browser. We hide trials outside the official age and sex limits. Condition matches come first; broad keywords are a fallback when there aren't any. Best matches lead, distance breaks ties. You can filter by status and phase, too.”
 
 ### Step 5 — AI with boundaries | 1:10–1:40
 
 [Open the rehearsed trial. Show “In Plain English,” “What This Study Is Measuring,” and both question sections.]
 
-“Claude Sonnet 4.6, through OpenRouter, rewrites official study fields in plain English. The prompt asks for clear explanations, honest uncertainty, and no advice about joining. These care-team and study-team questions support conversations, not decisions. Cached summaries are checked against the registry update date. AI can still make mistakes.”
+“Here's where AI helps. Claude Sonnet 4.6, through OpenRouter, turns official study details into plain English. I ask it to explain clearly, admit uncertainty, and never advise you to join. These questions help you talk with your care team and study team. We check saved summaries against the registry's update date. AI can still get things wrong.”
 
 ### Step 6 — Takeaway and privacy | 1:40–2:00
 
 [Click “Download PDF”. Point to the official listing link and closing disclaimer.]
 
-“The PDF includes both question lists, locations, a disclaimer, the official link, and generation date. Search inputs stay in this browser tab, not our server. Account email and saved trials are stored separately. This guides discovery, not care, and matching never guarantees eligibility.”
+“You can take both question lists and locations with you as a PDF, with a disclaimer, official link, and date. We keep search inputs in this tab, not our server. Account email and saved trials are stored separately. We're helping you find trials, not guiding care. A match doesn't guarantee you can join.”
+
+## Quick Bullet-Point Cheat Sheet
+
+Glance at these cues, then look back at the app. Keep the safeguards, but use your own words and pause naturally between steps.
+
+### Step 1 — Why I built it
+
+- Friend's husband; cancer; a trial became their only hope.
+- Listings were hard to understand → FindMyTrial makes them approachable.
+- Started with cancer; designed for any condition.
+
+### Step 2 — Form safeguards
+
+- Show the empty-form error; required search term + valid five-digit US zip.
+- Optional age: whole numbers, 0–120.
+- Errors take you to the field needing attention.
+
+### Step 3 — NLM suggestions are optional
+
+- NLM helps with names; it doesn't limit what you can type.
+- Any custom term works; not in NLM → search keywords and study titles across ClinicalTrials.gov.
+- Suggestions unavailable? Search still works.
+
+### Step 4 — Client-side matching
+
+- Browser checks official age/sex limits and hides incompatible trials.
+- Condition matches first; broad keywords only if none. Relevance first, distance breaks ties.
+- Show status and phase filters; matching isn't a promise of eligibility.
+
+### Step 5 — AI with boundaries
+
+- Claude Sonnet 4.6 via OpenRouter → official study details in plain English.
+- Clear explanations, honest uncertainty, no advice to join; both question lists support team conversations.
+- Cached summaries checked against registry update date; AI can still make mistakes.
+
+### Step 6 — Takeaway and privacy
+
+- PDF: both numbered question lists, locations, disclaimer, official link, generation date.
+- Search inputs stay in tab, not app server; account email and saved trials stored separately. Search services still receive requests.
+- Discovery, not care; confirm with the teams. No guaranteed eligibility or compliance certification claims.
 
 ## Rehearsal guide
 
@@ -55,7 +95,7 @@
 
 ### Practice the two-minute run
 
-- Read only the quoted words. Aim for about 135–145 words per minute, with clicks while speaking.
+- Practice with the quoted lines first, then use the cheat sheet to speak naturally. Don't read the stage directions or judge notes aloud. Aim for about 135–145 words per minute, with clicks while speaking.
 - Check the clock at 0:50 (search), 1:10 (detail), and 1:40 (PDF).
 - Demonstrate one validation error on camera; explain the remaining rules verbally. Testing every failure belongs in rehearsal, not the two-minute recording.
 - If an uncached summary takes longer, pause the recording or honestly explain the wait. Do not describe a loading screen as a finished summary.

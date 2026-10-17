@@ -1,4 +1,5 @@
 # FindMyTrial roadmap
+- [x] Warm up all timed demo narration while preserving safeguards; add a Quick Bullet-Point Cheat Sheet with 2–3 cues per step for natural delivery. Verified six spoken sections, 264 spoken words, and three cues per step; technical/privacy/compliance notes retained.
 - [x] Create root DEMO_SCRIPT.md: two-minute hackathon walkthrough and rehearsal guide, with Step 3 explicitly covering unrestricted custom terms and NLM keyword/study-title fallback; verified six timed steps and approximately 245 spoken words.
 - [x] Demo script v6: per-section speaking times within Vidya's 3–8 minute window (lands ~7 min end to end), plus expanded hackathon detail (Claude Sonnet 4.6, why chosen, guardrails, filters, constraints)
 - [x] Home How it works cards 2 and 3 previews: both reverted to the original abstract form (card 2 dot + "Accepting participants" + two grey bars; card 3 numbered circles + grey bars at 85%/95%/70%), no Phase 3 pill and no question text; card 1 lung cancer search, new description and the three title/description texts kept.
