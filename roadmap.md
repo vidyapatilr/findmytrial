@@ -93,3 +93,4 @@
 - [x] Roadmap page: shared nav confirmed (logo left; Home, Search, Roadmap active with dark-green underline; Sign in pill or avatar plus Sign out), first item retitled "Email a trial summary" with the given description, and the title area reserves two lines on screens where a title wraps so all four descriptions start at the same height
 - [x] Roadmap page: added the "Find a Trial Near You →" call to action under the closing line (solid green, links to /search, 20px below the line, same left edge, space below the button)
 - [x] Home credit strip: the Lovable heart now uses Lovable's own coral (#FF5A60, new --lovable token) instead of the site green, so the credit reads as Lovable's real brand; SheBuilds gold and "Built by Vidya Patil" unchanged
+- [x] Demo script: rewrite DEMO_SCRIPT.md as 7-8 min warm founder-voice walkthrough, plain B/W printable docx
