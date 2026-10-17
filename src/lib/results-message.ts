@@ -31,5 +31,3 @@ export function resultsScopeMessage(widened: Widened, trials: readonly TrialLike
   if (widened === "us") return "No trials within 50 miles. Showing the nearest trials in the US.";
   return `No trials within 50 miles. Showing the nearest trials within ${widened} miles.`;
 }
-
-export type { Trial };

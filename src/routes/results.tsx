@@ -4,6 +4,7 @@ import { matchesPhase, matchesTrialFilters, PHASE_OPTIONS, statusCounts, type Tr
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { suggestConditions } from "@/lib/conditions";
+import { resultsScopeMessage } from "@/lib/results-message";
 import { ageFits, genderFits, loadResults, loadSearch, loadWidened, searchTrials, UNREACHABLE, type SearchParams, type Trial, type Widened } from "@/lib/trials";
 
 export const Route = createFileRoute("/results")({
@@ -151,9 +152,7 @@ function ResultsPage() {
         <>
           <p className="mt-2 text-[0.85rem] text-muted-foreground">Results come from ClinicalTrials.gov. Not every trial is listed there, so ask your care team about other options.</p>
           {widened !== undefined && (
-            <p className="mt-3 text-[0.95rem]">
-              No trials within 50 miles. {widened === "us" ? "Showing the nearest trials in the US." : `Showing the nearest trials within ${widened} miles.`}
-            </p>
+            <p className="mt-3 text-[0.95rem]">{resultsScopeMessage(widened, trials)}</p>
           )}
         </>
       )}
