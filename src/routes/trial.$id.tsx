@@ -29,42 +29,6 @@ export const Route = createFileRoute("/trial/$id")({
 const card = "rounded-[14px] border border-border bg-card p-5";
 const h2 = "font-display text-[1.2rem] font-normal";
 
-// Static questions card at the bottom of the trial page.
-const STUDY_TEAM_QUESTIONS = [
-  "Who pays for study visits, tests, and the study treatment?",
-  "Will my insurance be billed for anything?",
-  "How often will I need to visit, and how long is each visit?",
-  "Is travel or parking reimbursed?",
-  "Can I keep seeing my own care team during the study?",
-  "What happens if I want to leave the study?",
-  "Will I be told the results when the study ends?",
-];
-
-// At-a-glance chip: plain-text phase description from the registry phase list.
-// Unmapped combinations (e.g. "Early Phase 1 / 2") and "N/A" hide the chip.
-function phaseChipText(phase: string | undefined): string | undefined {
-  if (!phase) return undefined;
-  if (/^Phase 1 \/ 2/.test(phase)) return "Phase 1/2 · Testing safety and early results";
-  if (/^Phase 2 \/ 3/.test(phase)) return "Phase 2/3 · Testing if it works in a larger group";
-  if (/^(Early Phase 1|Phase 1)$/.test(phase)) return "Phase 1 · Testing safety in a small group";
-  if (/^Phase 2$/.test(phase)) return "Phase 2 · Testing if it works and finding the right dose";
-  if (/^Phase 3$/.test(phase)) return "Phase 3 · Comparing with current treatment in a large group";
-  if (/^Phase 4$/.test(phase)) return "Phase 4 · Studying an approved treatment further";
-  return undefined;
-}
-
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
-// "Month YYYY" from the registry update date; amber "(may be out of date)" after 12 months.
-function formatLastUpdated(date: string | undefined): { text: string; stale: boolean } | undefined {
-  const m = date?.match(/^(\d{4})-(\d{2})/);
-  if (!m) return undefined;
-  const month = Number(m[2]);
-  if (month < 1 || month > 12) return undefined;
-  const now = new Date();
-  const monthsOld = (now.getFullYear() - Number(m[1])) * 12 + now.getMonth() - (month - 1);
-  return { text: `${MONTHS[month - 1]} ${m[1]}`, stale: monthsOld > 12 };
-}
 
 
 // Read once per page load: effects run twice in development, and the second
