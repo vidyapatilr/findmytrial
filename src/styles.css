@@ -304,3 +304,17 @@ textarea::placeholder {
     outline-offset: 2px;
   }
 }
+
+/* One shared page container: every page's content, the nav's inner row and the
+   inner content of the full-width bars sit inside this so their left edges line
+   up. The bars themselves stay the width of the viewport. */
+@utility page-shell {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 24px;
+
+  @media (max-width: 599px) {
+    padding-inline: 16px;
+  }
+}

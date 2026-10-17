@@ -112,7 +112,7 @@ function ResultsPage() {
   const showBadge = params?.age !== undefined && params?.gender && params.gender !== "Any";
 
   return (
-    <div className="">
+    <div className="page-shell pt-6 pb-10">
       <Link
         to="/search"
         className="inline-block rounded-lg btn-outline px-4 py-2 text-[0.9rem]"
