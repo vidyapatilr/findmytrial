@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { performSearch, validateSearch, type FieldErrors } from "@/lib/run-search";
+import { ConditionInput } from "@/components/ConditionInput";
 
 const TITLE = "FindMyTrial — Clinical trials in plain English";
 const DESC = "Because hope should not require a medical degree. Find clinical trials near you, explained in plain English.";
@@ -112,9 +113,10 @@ function HeroSearch() {
   return (
     <div className="mx-auto mt-5 max-w-[760px]">
       <form onSubmit={submit} noValidate className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card p-2.5 shadow-[0_4px_18px_rgba(60,50,40,0.06)] sm:flex-row">
-        <input ref={condRef} aria-label="Condition, treatment or study name" placeholder="Condition, treatment or study name" value={cond}
-          onChange={(e) => { setCond(e.target.value); setErrors((s) => ({ ...s, cond: undefined, submit: undefined })); }}
-          className={`${field} sm:flex-[2] ${errors.cond ? bad : ""}`} aria-invalid={!!errors.cond} />
+        <ConditionInput inputRef={condRef} placeholder="Condition, treatment or study name" value={cond}
+          onChange={(v) => { setCond(v); setErrors((s) => ({ ...s, cond: undefined, submit: undefined })); }}
+          onPick={() => zipRef.current?.focus()}
+          className={field} invalidClassName={bad} invalid={!!errors.cond} />
         <input ref={zipRef} aria-label="Zip code" placeholder="Zip code" inputMode="numeric" maxLength={5} value={zip}
           onChange={(e) => { setZip(e.target.value); setErrors((s) => ({ ...s, zip: undefined, submit: undefined })); }}
           className={`${field} sm:flex-1 ${errors.zip ? bad : ""}`} aria-invalid={!!errors.zip} />

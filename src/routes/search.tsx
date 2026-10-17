@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { lookupConditions } from "@/lib/conditions";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { loadSearch } from "@/lib/trials";
+import { ConditionInput } from "@/components/ConditionInput";
 import { performSearch, validateSearch, type FieldErrors } from "@/lib/run-search";
 
 export const Route = createFileRoute("/search")({
@@ -22,10 +22,6 @@ const input =
   "h-11 w-full rounded-lg border-[1.5px] border-input-border bg-card px-4 text-[0.95rem] text-foreground outline-none placeholder:text-placeholder";
 const inputInvalid = "border-[#B04A3F]!";
 const errMsg = "mt-2 text-[0.85rem] text-[#B04A3F]";
-const listBox =
-  "absolute left-0 right-0 top-full z-20 mt-1 max-h-80 overflow-auto rounded-[10px] border border-border bg-card py-1 font-sans shadow-[0_8px_24px_rgba(45,45,45,0.08)]";
-const listRow = "block w-full cursor-pointer px-4 py-2 text-left text-[0.95rem] leading-snug text-foreground";
-const listRowActive = "bg-tag";
 
 
 function SearchPage() {
@@ -36,17 +32,9 @@ function SearchPage() {
   const [gender, setGender] = useState("Any");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
   const condRef = useRef<HTMLInputElement>(null);
   const zipRef = useRef<HTMLInputElement>(null);
   const ageRef = useRef<HTMLInputElement>(null);
-  // Only suggest once the person is actually typing — a restored search should
-  // not pop a list open on arrival.
-  const typingRef = useRef(false);
-  const pickedRef = useRef(false);
-  const pickedTextRef = useRef<string | null>(null);
 
   useEffect(() => {
     const s = loadSearch();
@@ -57,76 +45,8 @@ function SearchPage() {
     setGender(s.gender ?? "Any");
   }, []);
 
-  useEffect(() => {
-    if (pickedRef.current) {
-      pickedRef.current = false;
-      setSuggestions([]);
-      setOpen(false);
-      setActive(-1);
-      return;
-    }
-    const q = cond.trim();
-    if (!typingRef.current || q.length < 2) {
-      setSuggestions([]);
-      setOpen(false);
-      setActive(-1);
-      return;
-    }
-    // The typed text is always the first row, so the list opens right away.
-    setOpen(true);
-    setActive(0);
-    const ac = new AbortController();
-    const timer = setTimeout(() => {
-      lookupConditions(q, 8, ac.signal).then((names) => {
-        setSuggestions(names.filter((n) => n.toLowerCase() !== q.toLowerCase()).slice(0, 8));
-      });
-    }, 300);
-    return () => {
-      clearTimeout(timer);
-      ac.abort();
-    };
-  }, [cond]);
-
   function clearError(key: keyof FieldErrors) {
     if (errors[key]) setErrors((s) => ({ ...s, [key]: undefined }));
-  }
-
-  function pick(name: string) {
-    pickedRef.current = true;
-    pickedTextRef.current = name;
-    typingRef.current = true;
-    setCond(name);
-    setSuggestions([]);
-    setOpen(false);
-    setActive(-1);
-    clearError("cond");
-    clearError("submit");
-    condRef.current?.focus();
-  }
-
-  function onCondKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    typingRef.current = true;
-    if (!open) return;
-    const total = suggestions.length + 1;
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setActive((i) => (i + 1) % total);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActive((i) => (i <= 0 ? total - 1 : i - 1));
-    } else if (e.key === "Enter") {
-      // Row 0 is the typed text: let Enter submit the form and search.
-      if (active > 0) {
-        e.preventDefault();
-        pick(suggestions[active - 1] as string);
-      } else {
-        setOpen(false);
-      }
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      setOpen(false);
-      setActive(-1);
-    }
   }
 
   async function submit(e: FormEvent) {
@@ -154,57 +74,18 @@ function SearchPage() {
         We search public listings on ClinicalTrials.gov and show studies currently looking for volunteers.
       </p>
       <form onSubmit={submit} className="mt-6 space-y-5 rounded-[14px] border border-border bg-card p-6 text-[0.95rem]" noValidate>
-        <div className="relative">
+        <div>
           <label htmlFor="cond" className="mb-2 block text-[0.9rem] font-medium">Condition, treatment or study name</label>
-          <input
+          <ConditionInput
             id="cond"
-            ref={condRef}
-            role="combobox"
-            aria-expanded={open}
-            aria-controls="cond-suggestions"
-            aria-autocomplete="list"
-            aria-activedescendant={active >= 0 ? `cond-suggestion-${active}` : undefined}
-            autoComplete="off"
-            className={errors.cond ? `${input} ${inputInvalid}` : input}
+            inputRef={condRef}
+            className={input}
+            invalidClassName={inputInvalid}
+            invalid={!!errors.cond}
             placeholder="For example: lung cancer, EGFR, Keynote"
             value={cond}
-            onChange={(e) => { typingRef.current = true; pickedTextRef.current = null; setCond(e.target.value); clearError("cond"); clearError("submit"); }}
-            onKeyDown={onCondKeyDown}
-            onBlur={() => { setOpen(false); setActive(-1); }}
+            onChange={(v) => { setCond(v); clearError("cond"); clearError("submit"); }}
           />
-          {open && cond.trim().length >= 2 && (
-            <ul
-              id="cond-suggestions"
-              role="listbox"
-              aria-label="Condition names"
-              className={listBox}
-              onMouseDown={(e) => e.preventDefault()}
-            >
-              <li
-                id="cond-suggestion-0"
-                role="option"
-                aria-selected={active === 0}
-                className={`${listRow} border-b border-border font-bold text-green-text ${active === 0 ? listRowActive : ""}`}
-                onMouseEnter={() => setActive(0)}
-                onClick={() => pick(cond.trim())}
-              >
-                Search all trials for “{cond.trim()}”
-              </li>
-              {suggestions.map((s, i) => (
-                <li
-                  key={s}
-                  id={`cond-suggestion-${i + 1}`}
-                  role="option"
-                  aria-selected={i + 1 === active}
-                  className={`${listRow} hover:bg-tag ${i + 1 === active ? listRowActive : ""}`}
-                  onMouseEnter={() => setActive(i + 1)}
-                  onClick={() => pick(s)}
-                >
-                  {s}
-                </li>
-              ))}
-            </ul>
-          )}
           <p className="mt-2 text-[0.85rem] text-muted-foreground">Not sure of the exact name? Type what you know. We search study names, treatments and keywords too.</p>
           {errors.cond && <p className={errMsg}>{errors.cond}</p>}
         </div>
