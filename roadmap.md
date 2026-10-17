@@ -2,7 +2,7 @@
 - [x] Results status chips and optional phase dropdown, combined empty state, accessible phase explanations on cards and trial detail (real search and seven filter/merge tests verified)
 - [x] Trial-only redesign: columns, list icons, five nearest locations and expansion, equal action buttons (11 tests passed; loaded trial verified at desktop and 930px; existing narrow-screen nav overflow left unchanged as requested)
 - [x] Trial detail: site contacts, single central fallback, cleanup, tap-to-call/email and PDF location details (contact tests, real trial links and downloaded PDF verified)
-- [ ] Contact details in Email to myself: blocked because app email sending is unavailable without a verified owned sender domain; existing Resend credential stays unchanged
+- [ ] Contact details in Email to myself: blocked because app email sending is unavailable without a verified owned sender domain; the unused Resend key was deleted on 2026-10-17 at Vidya's request
 - [x] Search form (Screen 1) + results (Screen 2)
 - [x] Centered welcome, loading spinner, teal Learn More, mobile layout
 - [x] Trial Detail page (layout, locations+contacts, copy link, print)
@@ -76,3 +76,4 @@
 - [x] Saved Trials: left-aligned page with "Your saved trials" heading and "Signed in as [email]" line, results-style cards with "Saved [date]" + NCT number, Remove button with "Removed from saved" + Undo toast (6s), empty-state card with Find Trials button, signed-out sign-in box
 - [x] Polish: nav sprout never clipped (at least 8px clear of the nav top edge), "How it works" preview boxes equal height (min 88px) and bottom aligned, footer credit "Built by" 500 in #6B6560 with "Vidya Patil" 700 in #2F5A43
 - [x] Polish Home "How it works" preview boxes: keep equal height and bottom alignment, vertically center content (flex column, justify center) with 14px 16px padding, min height 96px if needed; card 1 keeps the two fake inputs side by side; card 2 keeps the green dot label plus two grey bars centered as one group with 10px between label and bars; card 3 becomes three rows of a 16px #EAF1EC circle with a 0.65rem/700 #2F5A43 number plus an 8px #E8E2DA rounded bar at 85%, 95%, 70% widths with 8px between rows; keep previews aria-hidden
+- [x] Polish trio (re-sent 2026-10-17, already in place, re-verified in browser): sprout clears the nav top by 8.4px desktop / 8.9px mobile with the bar still 49px; the three dashed previews are equal height (96px min, 112px shown) and bottom-aligned; "Built by" 500/#6B6560 and "Vidya Patil" 700/#2F5A43
