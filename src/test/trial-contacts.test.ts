@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { displayContact, contactPhoneHref, locationContactRows, visibleLocations, studyTeamContact, pdfLocationNote } from "@/lib/trial-contacts";
 
 describe("Trial contacts", () => {
-  it("initially shows only the five nearest locations in their distance order", () => {
-    expect(visibleLocations([1, 2, 3, 4, 5, 6, 7], false)).toEqual([1, 2, 3, 4, 5]);
+  it("initially shows only the three nearest locations in their distance order", () => {
+    expect(visibleLocations([1, 2, 3, 4, 5, 6, 7], false)).toEqual([1, 2, 3]);
   });
   it("shows every location when expanded", () => {
     expect(visibleLocations([1, 2, 3, 4, 5, 6, 7], true)).toEqual([1, 2, 3, 4, 5, 6, 7]);
@@ -50,11 +50,18 @@ describe("Trial contacts", () => {
   it("never repeats the study team contact under sites", () => {
     const rows = locationContactRows([{ contacts: [{ name: "Jane Smith" }] }, { contacts: [] }], [{ name: "Central team" }]);
     expect(rows[1]?.contacts).toEqual([]);
-    expect(rows[1]?.noContact).toBe(false);
+    expect(rows[1]?.noContact).toBe(true);
     expect(studyTeamContact([{ name: "Central team" }])?.name).toBe("Central team");
   });
   it("PDF note names 5 nearest of the total", () => {
     expect(pdfLocationNote(40, "NCT1")).toBe("Showing the 5 nearest of 40 locations. See the full list at clinicaltrials.gov/study/NCT1.");
+  });
+  it("hides unnamed and degree-only site contacts even with usable contact details", () => {
+    const contacts = ["", "MD", "M.D.", "MD, PhD", "Ph.D."].map((name) => ({ name, phone: "212-555-1234", email: "site@example.org" }));
+    const rows = locationContactRows([{ contacts }], [{ name: "Central team" }]);
+    expect(rows[0]?.contacts).toEqual([]);
+    expect(rows[0]?.noContact).toBe(true);
+    expect(locationContactRows([{ contacts: [{ name: "Jane Smith, MD", phone: "212-555-1234" }] }])[0]?.contacts[0]?.name).toBe("Jane Smith, MD");
   });
   it("marks sites with neither usable site nor central details as missing", () => {
     expect(locationContactRows([{ contacts: [{ name: "Site 0366", phone: "000-000-0000" }] }])[0]?.noContact).toBe(true);

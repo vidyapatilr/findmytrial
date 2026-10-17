@@ -9,9 +9,10 @@ export type TrialContact = {
 export const CONTACT_FALLBACK_NOTE = "Some sites do not list their own contact. The study team contact applies to all of them.";
 export const CONTACT_SOURCE_NOTE = "Contact details come from ClinicalTrials.gov and are provided by the study team. Confirm with your care team before reaching out.";
 export const NO_CONTACT = "No contact listed. Ask your care team to contact the study team.";
+export const NO_SITE_CONTACT = "No site contact listed — use the study team contact above.";
 
 export function visibleLocations<T>(locations: T[], expanded: boolean): T[] {
-  return expanded ? locations : locations.slice(0, 5);
+  return expanded ? locations : locations.slice(0, 3);
 }
 
 export type ContactDisplay = {
@@ -29,6 +30,7 @@ export type ContactDisplay = {
 /** Sentences, instructions and phone numbers are notes, not names. */
 const NOTE_WORDS = /\b(calling|questions?|please|e-?mail|phone|toll[- ]?free|contact us|for more information|dial|reach)\b|\bcall\b(?!\s+center)/i;
 const NOTE_PHONE = /\d[\d\s().-]{6,}\d/;
+const DEGREE_ONLY = /^(?:(?:md|do|phd|mbbs|mbchb|msc|ms|rn|np|pa|mph|frcp|facp|facs|bs|bsc|ma|mba)[\s,]*)+$/i;
 
 function looksLikeNote(value: string): boolean {
   return NOTE_PHONE.test(value) || NOTE_WORDS.test(value) || value.split(/\s+/).length > 6 || /[.:;]$/.test(value);
@@ -41,7 +43,7 @@ export function displayContact(contact: TrialContact): ContactDisplay | null {
   const email = contact.email?.trim().includes("@") ? contact.email.trim() : undefined;
   let name: string | undefined;
   let note: string | undefined;
-  if (rawName && !/^site\s*\d+$/i.test(rawName)) {
+  if (rawName && !/^site\s*\d+$/i.test(rawName) && !DEGREE_ONLY.test(rawName.replace(/\./g, ""))) {
     if (looksLikeNote(rawName)) note = rawName;
     else name = rawName;
   }
@@ -79,11 +81,10 @@ export function locationContactRows(
   locations: Array<{ contacts?: TrialContact[]; contactName?: string | undefined; contactPhone?: string | undefined }>,
   centralContacts: TrialContact[] = [],
 ) {
-  const hasCentral = studyTeamContact(centralContacts) !== null;
   return locations.map((location) => {
     const raw = location.contacts ?? [{ name: location.contactName, phone: location.contactPhone }];
-    const contacts = raw.map(displayContact).filter((contact): contact is ContactDisplay => contact !== null);
-    return { contacts, noContact: !contacts.length && !hasCentral };
+    const contacts = raw.map(displayContact).filter((contact): contact is ContactDisplay => Boolean(contact?.name));
+    return { contacts, noContact: !contacts.length };
   });
 }
 
