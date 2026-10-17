@@ -148,7 +148,6 @@ export function SignInForm({ purpose = "account", onDone }: { purpose?: SignInPu
       setWait(60);
     } catch (e) {
       const info = e as { status?: number; message?: string; code?: string; error_code?: string };
-      console.warn("[otp-error]", JSON.stringify({ name: (e as Error)?.name, message: info.message, status: info.status, code: info.code, error_code: info.error_code }));
       const text = `${info.message ?? ""} ${info.code ?? ""} ${info.error_code ?? ""}`;
       setErr(info.status === 429 || /too many|rate.?limit/i.test(text)
         ? "Too many requests. Please wait a minute and try again."
