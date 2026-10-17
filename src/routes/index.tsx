@@ -74,13 +74,14 @@ const previews: ReactNode[] = [
   </div>,
 
   <div className="space-y-2">
-    {["Who can join the lung cancer study?", "How long will it last?", "How often are the visits?"].map((q, i) => (
-      <div key={q} className="flex items-center gap-2">
+    {["85%", "95%", "70%"].map((w, i) => (
+      <div key={w} className="flex items-center gap-2">
         <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-tag text-[0.65rem] font-bold text-green-text">{i + 1}</span>
-        <span className="min-w-0 truncate">{q}</span>
+        <div className="h-2 rounded-full bg-border" style={{ width: w }} />
       </div>
     ))}
   </div>,
+
 ];
 
 const field =
