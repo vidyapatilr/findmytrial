@@ -7,7 +7,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("Summary update-date cache", () => {
   it("reuses a summary only for the same registry update date", () => {
-    expect(summaryMatchesUpdate({ summary: "complete", study_last_update_date: "2026-10-17" }, "2026-10-17")).toBe(true);
+    expect(summaryMatchesUpdate({ summary: "WHAT THIS STUDY IS MEASURING complete", study_last_update_date: "2026-10-17" }, "2026-10-17")).toBe(true);
   });
   it("regenerates after the registry update date changes", () => {
     expect(summaryMatchesUpdate({ summary: "complete", study_last_update_date: "2026-10-16" }, "2026-10-17")).toBe(false);
@@ -54,5 +54,10 @@ describe("Registry loading", () => {
     expect(trials.map((t) => t.id)).toEqual(["NCT00000021", "NCT00000023"]);
     expect(urls).toHaveLength(3);
     expect(urls.every((url) => url.hostname === "clinicaltrials.gov" && url.searchParams.get("fields") === REGISTRY_FIELDS && url.searchParams.get("pageSize") === String(RESULTS_REQUEST_PAGE_SIZE))).toBe(true);
+  });
+});
+describe("Summary outcome section", () => {
+  it("regenerates cached summaries written before the measuring section existed", () => {
+    expect(summaryMatchesUpdate({ summary: "old summary", study_last_update_date: "2026-01-01" }, "2026-01-01")).toBe(false);
   });
 });
