@@ -12,6 +12,7 @@
 - Keep results status/phase filtering and phase explanations in a browser-safe shared helper so combined filters and phase labels stay consistent without changing search normalization.
 - Keep contact normalization and central fallback placement in a shared browser-safe helper used by trial detail and exports, so both show identical usable contact details.
 - Trial detail uses a single semantic content tree with responsive grid ordering; keep location expansion page-only so PDF exports retain all locations.
+- Trial detail measures its fixed action bar with ResizeObserver for bottom clearance, and renders the two question cards as one responsive equal-column row so numbering and copy controls remain consistent.
 - US zip → place lookup uses api.zippopotam.us (city, state abbreviation, centroid); Nominatim's US postal boundaries are mislabeled for some codes (e.g. 12345), so don't switch back.
 - Home and Search use the shared ZipConfirmation component with a validated, optional browser lookup; stale replies cannot label a newer zip and lookup failures never block submission.
 - Condition-name suggestions and recognition use NLM's free Clinical Table Search Service fetched directly from the browser (it returns Access-Control-Allow-Origin: *, so no proxy, key, or stored data is needed); a failed lookup means "unknown" and must never block a search.

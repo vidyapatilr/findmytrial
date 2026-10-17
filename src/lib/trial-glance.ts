@@ -1,4 +1,7 @@
 // Display-only helpers for the trial detail page's at-a-glance chips.
+export function hasDisplayPhase(phase: string | undefined): boolean {
+  return Boolean(phase?.trim() && !/^(?:N\/?A|NOT APPLICABLE)$/i.test(phase.trim()));
+}
 
 // Plain-text phase description from the registry phase display string.
 // Unmapped combinations (e.g. "Early Phase 1 / 2") and "N/A" hide the chip.

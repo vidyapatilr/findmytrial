@@ -23,9 +23,9 @@ export const Route = createFileRoute("/")({
 
 
 const steps = [
-  { t: "Search by condition + location", d: "Type a condition, treatment or study name and your zip code. We show nearby trials, closest first." },
-  { t: "Read plain-English summaries", d: "Every trial explained in plain language. What it tests, who can join, who cannot." },
-  { t: "Bring questions to your care team", d: "AI-generated questions to ask at your next appointment, included in the PDF you can download." },
+  { t: "Search by condition + location", d: "Type a condition, treatment or study name and your zip code. We show the most relevant nearby trials first." },
+  { t: "Read plain-English summaries", d: "Every trial explained simply: what it tests, what it measures, who can join and who cannot." },
+  { t: "Take the next step", d: "Get questions for your care team and the study team, plus who to contact at nearby sites. Download it all as a PDF." },
 ];
 
 function Landing() {

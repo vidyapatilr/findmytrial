@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatLastUpdated, phaseChipText } from "@/lib/trial-glance";
+import { formatLastUpdated, phaseChipText, hasDisplayPhase } from "@/lib/trial-glance";
+
+it("does not display unavailable phases on trial detail", () => {
+  for (const phase of [undefined, "", "  ", "NA", "N/A"]) expect(hasDisplayPhase(phase)).toBe(false);
+  expect(hasDisplayPhase("Phase 2")).toBe(true);
+});
 
 describe("phaseChipText", () => {
   it("maps each phase combination to plain text", () => {
