@@ -29,3 +29,11 @@ describe("trial filters", () => {
     expect(statusCounts([trials[0], trials[2]]).NOT_YET_RECRUITING).toBe(0);
   });
 });
+import { genderFits, type Trial } from "@/lib/trials";
+describe("gender filter", () => {
+  it("hides male-only trials when Female is chosen but keeps open-to-all ones", () => {
+    expect(genderFits({ sex: "MALE" } as Trial, "Female")).toBe(false);
+    expect(genderFits({ sex: "ALL" } as Trial, "Female")).toBe(true);
+    expect(genderFits({ sex: "FEMALE" } as Trial, "Female")).toBe(true);
+  });
+});
