@@ -97,7 +97,9 @@ function ResultsPage() {
   const visible = useMemo(() => {
     if (!trials || !params) return [];
     const age = params.age;
-    let list = age !== undefined ? trials.filter((t) => ageFits(t, age)) : trials;
+    const g = params.gender;
+    let list = g && g !== "Any" ? trials.filter((t) => genderFits(t, g)) : trials;
+    if (age !== undefined) list = list.filter((t) => ageFits(t, age));
     list = list.filter((t) => matchesTrialFilters(t, status, phase));
     list = [...list];
     if (sort === "near") list.sort((a, b) => a.distance - b.distance);
