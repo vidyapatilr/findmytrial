@@ -44,7 +44,7 @@ Freshness is checked too: each cached summary is validated against the registry'
 
 One more thing I love: the AI also generates trial-specific questions you can bring to your care team, alongside a practical list of questions for the study team — things like travel, time commitment, and costs. It turns a confusing listing into a real conversation."
 
-### Chapter 6 — Leaving with something in hand | 6:00–6:45
+### Chapter 6 — Leaving with something in hand | 6:00–6:30
 
 [Click "Download PDF" and open it. Point to the numbered questions, the disclaimer, the official record link, and the date.]
 
