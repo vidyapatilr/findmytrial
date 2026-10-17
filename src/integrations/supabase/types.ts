@@ -45,16 +45,19 @@ export type Database = {
         Row: {
           created_at: string
           nct_id: string
+          study_last_update_date: string | null
           summary: string
         }
         Insert: {
           created_at?: string
           nct_id: string
+          study_last_update_date?: string | null
           summary: string
         }
         Update: {
           created_at?: string
           nct_id?: string
+          study_last_update_date?: string | null
           summary?: string
         }
         Relationships: []
