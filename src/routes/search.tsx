@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { loadSearch } from "@/lib/trials";
 import { ConditionInput } from "@/components/ConditionInput";
+import { ZipConfirmation } from "@/components/ZipConfirmation";
 import { performSearch, validateSearch, type FieldErrors } from "@/lib/run-search";
 
 export const Route = createFileRoute("/search")({
@@ -102,6 +103,7 @@ function SearchPage() {
             onChange={(e) => { setZip(e.target.value.replace(/[^0-9]/g, "")); clearError("zip"); clearError("submit"); }}
           />
           {errors.zip && <p className={errMsg}>{errors.zip}</p>}
+          <ZipConfirmation zip={zip} hidden={!!errors.zip} />
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>

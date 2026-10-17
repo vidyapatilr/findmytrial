@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { performSearch, validateSearch, type FieldErrors } from "@/lib/run-search";
 import { ConditionInput } from "@/components/ConditionInput";
+import { ZipConfirmation } from "@/components/ZipConfirmation";
 
 const TITLE = "FindMyTrial — Clinical trials in plain English";
 const DESC = "Because hope should not require a medical degree. Find clinical trials near you, explained in plain English.";
@@ -117,9 +118,12 @@ function HeroSearch() {
           onChange={(v) => { setCond(v); setErrors((s) => ({ ...s, cond: undefined, submit: undefined })); }}
           onPick={() => zipRef.current?.focus()}
           className={field} invalidClassName={bad} invalid={!!errors.cond} />
-        <input ref={zipRef} aria-label="Zip code" placeholder="Zip code" inputMode="numeric" maxLength={5} value={zip}
-          onChange={(e) => { setZip(e.target.value); setErrors((s) => ({ ...s, zip: undefined, submit: undefined })); }}
-          className={`${field} sm:flex-1 ${errors.zip ? bad : ""}`} aria-invalid={!!errors.zip} />
+        <div className="min-w-0 sm:flex-1">
+          <input ref={zipRef} aria-label="Zip code" placeholder="Zip code" inputMode="numeric" maxLength={5} value={zip}
+            onChange={(e) => { setZip(e.target.value.replace(/[^0-9]/g, "")); setErrors((s) => ({ ...s, zip: undefined, submit: undefined })); }}
+            className={`${field} ${errors.zip ? bad : ""}`} aria-invalid={!!errors.zip} />
+          <ZipConfirmation zip={zip} hidden={!!errors.zip} />
+        </div>
         <button type="submit" disabled={busy} className="h-11 shrink-0 rounded-[10px] bg-primary px-5 text-[0.9rem] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
           {busy ? "Searching…" : "Find Trials →"}
         </button>
