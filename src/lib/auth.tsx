@@ -16,7 +16,8 @@ type AuthCtx = {
   openSignIn: (purpose?: SignInPurpose) => void;
   signOut: () => Promise<void>;
   save: (p: PendingSave) => Promise<void>;
-  unsave: (nctId: string) => Promise<void>;
+  unsave: (nctId: string, opts?: { silent?: boolean }) => Promise<void>;
+  refreshSaved: () => Promise<void>;
 };
 
 // Keep one context object across hot reloads so the provider and consumers always match.
@@ -89,11 +90,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     savedToast();
   };
 
-  const unsave = async (nctId: string) => {
+  const unsave = async (nctId: string, opts?: { silent?: boolean }) => {
     const { error } = await supabase.from("saved_trials").delete().eq("nct_id", nctId);
     if (error) throw error;
     setSavedIds((s) => { const n = new Set(s); n.delete(nctId); return n; });
-    toast.success("Removed from saved trials");
+    if (!opts?.silent) toast.success("Removed from saved trials");
   };
 
   // Sign out cleanly: stop in-flight queries, drop cached saved-trial data,
@@ -107,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ user, ready, savedIds, openSignIn: (purpose = "account") => setDialog(purpose), signOut, save, unsave }}>
+    <Ctx.Provider value={{ user, ready, savedIds, openSignIn: (purpose = "account") => setDialog(purpose), signOut, save, unsave, refreshSaved: loadSaved }}>
       {children}
       {dialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4" onClick={() => setDialog(null)}>
