@@ -15,12 +15,13 @@ export function phaseChipText(phase: string | undefined): string | undefined {
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-// "Month YYYY" from the registry update date; stale after 12 months.
+// "Month YYYY" from the registry update date; stale once more than 12 months old.
 export function formatLastUpdated(date: string | undefined, now = new Date()): { text: string; stale: boolean } | undefined {
-  const m = date?.match(/^(\d{4})-(\d{2})/);
+  const m = date?.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/);
   if (!m) return undefined;
   const month = Number(m[2]);
   if (month < 1 || month > 12) return undefined;
-  const monthsOld = (now.getFullYear() - Number(m[1])) * 12 + now.getMonth() - (month - 1);
-  return { text: `${MONTHS[month - 1]} ${m[1]}`, stale: monthsOld > 12 };
+  const updated = new Date(Number(m[1]), month - 1, Number(m[3] ?? "1"));
+  const cutoff = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+  return { text: `${MONTHS[month - 1]} ${m[1]}`, stale: updated < cutoff };
 }
