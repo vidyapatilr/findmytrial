@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { loadSearch } from "@/lib/trials";
 import { ConditionInput } from "@/components/ConditionInput";
 import { performSearch, validateSearch, type FieldErrors } from "@/lib/run-search";
@@ -49,76 +49,8 @@ function SearchPage() {
     setGender(s.gender ?? "Any");
   }, []);
 
-  useEffect(() => {
-    if (pickedRef.current) {
-      pickedRef.current = false;
-      setSuggestions([]);
-      setOpen(false);
-      setActive(-1);
-      return;
-    }
-    const q = cond.trim();
-    if (!typingRef.current || q.length < 2) {
-      setSuggestions([]);
-      setOpen(false);
-      setActive(-1);
-      return;
-    }
-    // The typed text is always the first row, so the list opens right away.
-    setOpen(true);
-    setActive(0);
-    const ac = new AbortController();
-    const timer = setTimeout(() => {
-      lookupConditions(q, 8, ac.signal).then((names) => {
-        setSuggestions(names.filter((n) => n.toLowerCase() !== q.toLowerCase()).slice(0, 8));
-      });
-    }, 300);
-    return () => {
-      clearTimeout(timer);
-      ac.abort();
-    };
-  }, [cond]);
-
   function clearError(key: keyof FieldErrors) {
     if (errors[key]) setErrors((s) => ({ ...s, [key]: undefined }));
-  }
-
-  function pick(name: string) {
-    pickedRef.current = true;
-    pickedTextRef.current = name;
-    typingRef.current = true;
-    setCond(name);
-    setSuggestions([]);
-    setOpen(false);
-    setActive(-1);
-    clearError("cond");
-    clearError("submit");
-    condRef.current?.focus();
-  }
-
-  function onCondKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    typingRef.current = true;
-    if (!open) return;
-    const total = suggestions.length + 1;
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setActive((i) => (i + 1) % total);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActive((i) => (i <= 0 ? total - 1 : i - 1));
-    } else if (e.key === "Enter") {
-      // Row 0 is the typed text: let Enter submit the form and search.
-      if (active > 0) {
-        e.preventDefault();
-        pick(suggestions[active - 1] as string);
-      } else {
-        setOpen(false);
-      }
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      setOpen(false);
-      setActive(-1);
-    }
   }
 
   async function submit(e: FormEvent) {
