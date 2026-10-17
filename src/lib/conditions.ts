@@ -79,6 +79,13 @@ export async function recogniseCondition(text: string, signal?: AbortSignal): Pr
   return answered ? "no" : "unknown";
 }
 
+/** Like lookupConditions, but throws when the list could not be reached. */
+export async function fetchConditionNames(text: string, limit = 8, signal?: AbortSignal): Promise<string[]> {
+  const q = text.trim();
+  if (q.length < 2) return [];
+  return (await query(q, Math.max(limit, 4), signal)).names.slice(0, limit);
+}
+
 /** Condition names to show while typing. Never throws — an empty list is fine. */
 export async function lookupConditions(text: string, limit = 6, signal?: AbortSignal): Promise<string[]> {
   const q = text.trim();

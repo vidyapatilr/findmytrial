@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { lookupConditions } from "@/lib/conditions";
+import { fetchConditionNames } from "@/lib/conditions";
 
 const listBox =
   "absolute left-0 right-0 top-full z-30 mt-1 max-h-80 overflow-auto rounded-[10px] border border-border bg-card py-1 font-sans shadow-[0_8px_24px_rgba(45,45,45,0.08)]";
@@ -29,6 +29,7 @@ export function ConditionInput({ id, value, onChange, onPick, className, invalid
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [status, setStatus] = useState<"loading" | "done" | "failed">("loading");
   const innerRef = useRef<HTMLInputElement>(null);
   const ref = inputRef ?? innerRef;
   // Only suggest once the person is actually typing — a restored search should
@@ -54,11 +55,18 @@ export function ConditionInput({ id, value, onChange, onPick, className, invalid
     // The typed text is always the first row, so the list opens right away.
     setOpen(true);
     setActive(0);
+    setSuggestions([]);
+    setStatus("loading");
     const ac = new AbortController();
     const timer = setTimeout(() => {
-      lookupConditions(q, 8, ac.signal).then((names) => {
-        setSuggestions(names.filter((n) => n.toLowerCase() !== q.toLowerCase()).slice(0, 8));
-      });
+      fetchConditionNames(q, 8, ac.signal)
+        .then((names) => {
+          setSuggestions(names.filter((n) => n.toLowerCase() !== q.toLowerCase()).slice(0, 8));
+          setStatus("done");
+        })
+        .catch(() => {
+          if (!ac.signal.aborted) setStatus("failed");
+        });
     }, 300);
     return () => {
       clearTimeout(timer);
@@ -134,12 +142,20 @@ export function ConditionInput({ id, value, onChange, onPick, className, invalid
             id="cond-suggestion-0"
             role="option"
             aria-selected={active === 0}
-            className={`${listRow} border-b border-border font-bold text-green-text ${active === 0 ? listRowActive : ""}`}
+            className={`${listRow} font-bold text-green-text hover:bg-tag ${suggestions.length ? "border-b border-border" : ""} ${active === 0 ? listRowActive : ""}`}
             onMouseEnter={() => setActive(0)}
             onClick={() => pick(q)}
           >
             Search all trials for “{q}”
           </li>
+          {status === "loading" && (
+            <li role="presentation" className="px-4 py-2 text-[0.85rem] text-muted-foreground">Loading suggestions</li>
+          )}
+          {status === "done" && suggestions.length === 0 && (
+            <li role="presentation" className="px-4 py-2 text-[0.85rem] text-muted-foreground">
+              No matching condition names, but we will still search study names, treatments and keywords.
+            </li>
+          )}
           {suggestions.map((s, i) => (
             <li
               key={s}
