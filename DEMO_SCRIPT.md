@@ -62,7 +62,7 @@ One more thing I love: the AI also generates trial-specific questions you can br
 
 "Privacy was a design decision from day one. Your search terms, age, gender, and zip live in this browser tab's session storage — the app never saves your searches as records on our server. The AI receives the official study text, not your search form. If you sign in, only your email and your saved trials are stored, separately. Our diagnostics measure page load timings only — never what you searched for. And to be fully transparent: the public services involved — the registry, the suggestion service, the zip lookup — do receive the requests needed to answer you. I'd rather state that honestly than claim 'zero data.'"
 
-### Chapter 8 — What this is, and what it isn't | 7:30–8:00
+### Chapter 9 — What this is, and what it isn't | 7:40–8:00
 
 [Point to the footer lines, then stop on the Home page.]
 
