@@ -21,3 +21,4 @@
 - Trial card hover/focus prefetch and detail loads share deduplicated browser promises with a short freshness window; preserve result-location distances when refreshing registry data.
 - Loading timings use a browser-safe helper and record only page, stage and duration, never search text, age or place, to measure latency without logging health-related inputs.
 - Browser timings mirror to a same-origin, bounded public diagnostics endpoint without persistent storage so direct-browser registry calls and first render are visible in server logs too.
+- Search shows only condition-field matches when any exist; broad keyword (query.term) matches are a fallback only when no condition match exists, so unrelated studies never mix in.

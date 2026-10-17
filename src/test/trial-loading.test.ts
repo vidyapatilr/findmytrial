@@ -51,7 +51,7 @@ describe("Registry loading", () => {
       return new Response(JSON.stringify({ studies: [study(term ? "NCT00000022" : next ? "NCT00000023" : "NCT00000021")], ...(!term && !next ? { nextPageToken: "next" } : {}) }));
     }));
     const trials = await searchTrials({ cond: "example", zip: "32789" }, { lat: 28, lon: -81 });
-    expect(trials.map((t) => t.id)).toEqual(["NCT00000021", "NCT00000023", "NCT00000022"]);
+    expect(trials.map((t) => t.id)).toEqual(["NCT00000021", "NCT00000023"]);
     expect(urls).toHaveLength(3);
     expect(urls.every((url) => url.hostname === "clinicaltrials.gov" && url.searchParams.get("fields") === REGISTRY_FIELDS && url.searchParams.get("pageSize") === String(RESULTS_REQUEST_PAGE_SIZE))).toBe(true);
   });
