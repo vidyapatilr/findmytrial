@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bell, Globe, Mail, Map } from "lucide-react";
 
 export const Route = createFileRoute("/whats-next")({
@@ -94,6 +94,12 @@ function WhatsNext() {
             FindMyTrial was built for one family. The goal is to reach every
             family.
           </p>
+          <Link
+            to="/search"
+            className="btn-solid mt-[20px] inline-flex items-center gap-2 rounded-[10px] px-[22px] py-[12px] text-[0.9rem]"
+          >
+            Find a Trial Near You <span aria-hidden>→</span>
+          </Link>
         </div>
 
       </div>
