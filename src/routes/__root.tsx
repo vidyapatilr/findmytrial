@@ -136,7 +136,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-40 border-b border-border bg-background">
-          <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pt-[14px] pb-1.5 sm:pt-[5px] sm:h-12 sm:flex-nowrap sm:px-8 sm:pb-0">
+          <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pt-[18px] pb-1.5 sm:pt-[11px] sm:h-12 sm:flex-nowrap sm:px-8 sm:pb-0">
             <Link to="/" aria-label="FindMyTrial" className="shrink-0 font-display text-[24px] font-bold leading-none text-ink transition-colors hover:text-accent">
               <Wordmark />
             </Link>
@@ -157,7 +157,7 @@ function RootComponent() {
               <span className="hidden h-8 w-px bg-border sm:block" />
               <span className="text-[0.85rem] font-normal text-muted-foreground sm:ml-auto">Built by Women. Backed by Community. Shaping What's Next.</span>
               {/* gap-x-5 (20px) + ml-1 (4px) = 24px between the tagline and the credit */}
-              <span className="ml-1 whitespace-nowrap text-[0.95rem]"><span className="font-medium text-muted-foreground">Built by</span>{" "}<span className="font-bold text-green-text">Vidya Patil</span></span>
+              <span className="ml-1 whitespace-nowrap text-[0.95rem]"><span className="font-medium text-credit-label">Built by</span>{" "}<span className="font-bold text-green-text">Vidya Patil</span></span>
             </div>
           )}
           <div className={`${pathname === "/" ? "mx-auto max-w-6xl border-t border-border px-5 py-[14px]" : "mx-auto max-w-3xl px-4 py-3"} space-y-0.5 text-[13px] text-muted-foreground`}>

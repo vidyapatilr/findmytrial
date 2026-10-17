@@ -16,7 +16,8 @@ type AuthCtx = {
   openSignIn: (purpose?: SignInPurpose) => void;
   signOut: () => Promise<void>;
   save: (p: PendingSave) => Promise<void>;
-  unsave: (nctId: string) => Promise<void>;
+  unsave: (nctId: string, opts?: { silent?: boolean }) => Promise<void>;
+  refreshSaved: () => Promise<void>;
 };
 
 // Keep one context object across hot reloads so the provider and consumers always match.
@@ -89,11 +90,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     savedToast();
   };
 
-  const unsave = async (nctId: string) => {
+  const unsave = async (nctId: string, opts?: { silent?: boolean }) => {
     const { error } = await supabase.from("saved_trials").delete().eq("nct_id", nctId);
     if (error) throw error;
     setSavedIds((s) => { const n = new Set(s); n.delete(nctId); return n; });
-    toast.success("Removed from saved trials");
+    if (!opts?.silent) toast.success("Removed from saved trials");
   };
 
   // Sign out cleanly: stop in-flight queries, drop cached saved-trial data,
@@ -107,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ user, ready, savedIds, openSignIn: (purpose = "account") => setDialog(purpose), signOut, save, unsave }}>
+    <Ctx.Provider value={{ user, ready, savedIds, openSignIn: (purpose = "account") => setDialog(purpose), signOut, save, unsave, refreshSaved: loadSaved }}>
       {children}
       {dialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4" onClick={() => setDialog(null)}>
@@ -147,8 +148,9 @@ export function SignInForm({ purpose = "account", onDone }: { purpose?: SignInPu
       setSent(true);
       setWait(60);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "";
-      setErr(/too many/i.test(msg)
+      const info = e as { status?: number; message?: string; code?: string; error_code?: string };
+      const text = `${info.message ?? ""} ${info.code ?? ""} ${info.error_code ?? ""}`;
+      setErr(info.status === 429 || /too many|rate.?limit/i.test(text)
         ? "Too many requests. Please wait a minute and try again."
         : "We couldn't send the sign-in link. Please try again.");
     } finally {

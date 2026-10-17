@@ -53,6 +53,7 @@
   --color-input-border: var(--input-border);
   --color-focus-ring: var(--focus-ring);
   --color-action-bar: var(--action-bar);
+  --color-credit-label: var(--credit-label);
 
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -109,6 +110,7 @@
   --input-border: #CFC7BC;
   --focus-ring: rgba(79, 127, 99, 0.2);
   --action-bar: rgba(250, 247, 242, 0.96);
+  --credit-label: #6B6560;
 
   --accent-foreground: #FFFFFF;
   --tag: #EAF1EC;

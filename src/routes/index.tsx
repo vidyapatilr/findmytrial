@@ -53,7 +53,7 @@ function Landing() {
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">{i + 1}</span>
               <h3 className="mt-2 text-base font-semibold text-foreground">{s.t}</h3>
               <p className="mt-1.5 text-sm leading-snug text-foreground">{s.d}</p>
-              <div aria-hidden="true" className="mt-auto pt-4"><div className="rounded-[12px] border border-dashed border-[#CFC7BC] bg-background px-3 py-2.5 text-[0.78rem] text-muted-foreground">{previews[i]}</div></div>
+              <div aria-hidden="true" className="mt-auto pt-4"><div className="flex min-h-[96px] flex-col justify-center rounded-[12px] border border-dashed border-[#CFC7BC] bg-background px-4 py-3.5 text-[0.78rem] text-muted-foreground">{previews[i]}</div></div>
             </div>
           ))}
         </div>
@@ -66,11 +66,18 @@ const bar = (w: string) => <div key={w} className="h-2 rounded-full bg-border" s
 const fake = (t: string) => <div className="flex-1 rounded-lg border border-input-border bg-card px-2 py-1.5 text-placeholder">{t}</div>;
 const previews: ReactNode[] = [
   <div className="flex gap-2">{fake("obesity")}{fake("32789")}</div>,
-  <div className="space-y-2">
+  <div>
     <div className="flex items-center gap-[7px]"><span className="h-[9px] w-[9px] rounded-full bg-primary" /><span className="font-semibold text-green-text">Accepting participants</span></div>
-    {["90%", "70%"].map(bar)}
+    <div className="mt-2.5 space-y-2">{["90%", "70%"].map(bar)}</div>
   </div>,
-  <div className="space-y-2">{["85%", "95%", "60%"].map(bar)}</div>,
+  <div className="space-y-2">
+    {["85%", "95%", "70%"].map((w, i) => (
+      <div key={w} className="flex items-center gap-2">
+        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-tag text-[0.65rem] font-bold text-green-text">{i + 1}</span>
+        <div className="h-2 rounded-full bg-border" style={{ width: w }} />
+      </div>
+    ))}
+  </div>,
 ];
 
 const field =

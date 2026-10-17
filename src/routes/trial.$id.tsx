@@ -28,6 +28,10 @@ export const Route = createFileRoute("/trial/$id")({
 const card = "rounded-[14px] border border-border bg-card p-5";
 const h2 = "font-display text-[1.2rem] font-normal";
 
+// Read once per page load: effects run twice in development, and the second
+// pass would see the flag already cleared.
+let fromResultsOnce: boolean | null = null;
+
 // The summary marks the lead phrase of each eligibility item with **asterisks**;
 // here they become bold so families can scan the list.
 const leadBold = (t: string) =>
@@ -64,8 +68,11 @@ function TrialPage() {
   }, []);
 
   useEffect(() => {
-    setFromResults(sessionStorage.getItem("fmt_from_results") === "1");
-    sessionStorage.removeItem("fmt_from_results");
+    if (fromResultsOnce === null) {
+      fromResultsOnce = sessionStorage.getItem("fmt_from_results") === "1";
+      sessionStorage.removeItem("fmt_from_results");
+    }
+    setFromResults(fromResultsOnce);
   }, []);
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { StatusLabel, PhaseLabel } from "@/components/TrialLabels";
+import { TrialCard } from "@/components/TrialCard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { suggestConditions } from "@/lib/conditions";
@@ -177,37 +177,22 @@ function ResultsPage() {
           </div>
           <ul className="mt-4 grid gap-4 min-[900px]:grid-cols-2">
             {visible.map((t) => (
-              <li key={t.id} className="h-full">
-                <Link
-                  to="/trial/$id"
-                  params={{ id: t.id }}
-                  onClick={() => {
-                    sessionStorage.setItem(STATE, JSON.stringify({ sort, phase, scroll: window.scrollY }));
-                    sessionStorage.setItem("fmt_from_results", "1");
-                  }}
-                  className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-border bg-card transition-colors hover:border-primary hover:shadow-[0_8px_24px_rgba(60,50,40,0.1)] focus-visible:outline-[3px] focus-visible:outline-primary focus-visible:outline-offset-2"
-                >
-                  <div className="flex flex-1 flex-col p-5">
-                    <div className="flex flex-wrap items-center gap-x-[10px] gap-y-2">
-                      <StatusLabel status={t.status} />
-                      <PhaseLabel>{t.phase}</PhaseLabel>
-                      {showBadge && ageFits(t, params!.age!) && genderFits(t, params!.gender!) && (
-                        <span className="text-[0.85rem] font-semibold text-green-text">✓ Matches your profile</span>
-                      )}
-                    </div>
-                    <h2 className="mt-3 line-clamp-3 text-[1rem] font-semibold leading-[1.4]">{t.title}</h2>
-                    <p className="mt-2 mb-4 text-[0.85rem] text-muted-deep">
-                      {t.city ? `${t.city}${t.state ? `, ${t.state}` : ""}` : "Location not listed"}
-                      {Number.isFinite(t.distance) && ` · about ${Math.round(t.distance)} mi away`}
-                    </p>
-                    {t.broadOnly && <p className="-mt-2 mb-4 text-[0.8rem] text-muted-foreground">Matched on study name, treatment or keyword</p>}
-                  </div>
-                  <div className="mt-auto flex items-center justify-between border-t border-border bg-background px-[22px] py-[13px] text-[0.9rem] font-bold text-green-text group-hover:bg-tag">
-                    <span>View details</span>
-                    <span aria-hidden="true">→</span>
-                  </div>
-                </Link>
-              </li>
+              <TrialCard
+                key={t.id}
+                nctId={t.id}
+                title={t.title}
+                phase={t.phase}
+                status={t.status}
+                badge={showBadge && ageFits(t, params!.age!) && genderFits(t, params!.gender!) ? (
+                  <span className="text-[0.85rem] font-semibold text-green-text">✓ Matches your profile</span>
+                ) : undefined}
+                meta={<>{t.city ? `${t.city}${t.state ? `, ${t.state}` : ""}` : "Location not listed"}{Number.isFinite(t.distance) && ` · about ${Math.round(t.distance)} mi away`}</>}
+                note={t.broadOnly ? "Matched on study name, treatment or keyword" : undefined}
+                onOpen={() => {
+                  sessionStorage.setItem(STATE, JSON.stringify({ sort, phase, scroll: window.scrollY }));
+                  sessionStorage.setItem("fmt_from_results", "1");
+                }}
+              />
             ))}
           </ul>
         </>
