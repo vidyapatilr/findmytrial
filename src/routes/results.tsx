@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { logFirstRender, resultsTimingStart, startTrialTiming } from "@/lib/loading-timing";
 import { suggestConditions } from "@/lib/conditions";
 import { resultsScopeMessage } from "@/lib/results-message";
+import { otherConditions, rankTrials } from "@/lib/result-ranking";
 import { ageFits, genderFits, loadResults, loadSearch, loadWidened, prefetchTrial, searchTrials, UNREACHABLE, type SearchParams, type Trial, type Widened } from "@/lib/trials";
 
 export const Route = createFileRoute("/results")({
@@ -98,11 +99,12 @@ function ResultsPage() {
     if (!trials || !params) return [];
     const age = params.age;
     const g = params.gender;
-    let list = g && g !== "Any" ? trials.filter((t) => genderFits(t, g)) : trials;
+    let list = rankTrials(trials, params.cond);
+    if (g && g !== "Any") list = list.filter((t) => genderFits(t, g));
     if (age !== undefined) list = list.filter((t) => ageFits(t, age));
     list = list.filter((t) => matchesTrialFilters(t, status, phase));
     list = [...list];
-    if (sort === "near") list.sort((a, b) => a.distance - b.distance);
+    if (sort === "near") { /* ranked order: relevance, then distance */ }
     if (sort === "phase") list.sort((a, b) => a.phaseRank - b.phaseRank);
     if (sort === "recent") list.sort((a, b) => (b.startDate ?? "").localeCompare(a.startDate ?? ""));
     return list;
@@ -201,7 +203,9 @@ function ResultsPage() {
             </p>
           )}
           <ul className="mt-4 grid gap-4 min-[900px]:grid-cols-2">
-            {visible.map((t) => (
+            {visible.map((t) => {
+              const also = params ? otherConditions(t, params.cond) : "";
+              return (
               <TrialCard
                 key={t.id}
                 nctId={t.id}
@@ -213,7 +217,15 @@ function ResultsPage() {
                   <span className="text-[0.85rem] font-semibold text-green-text">✓ Matches your profile</span>
                 ) : undefined}
                 meta={<>{t.city ? `${t.city}${t.state ? `, ${t.state}` : ""}` : "Location not listed"}{Number.isFinite(t.distance) && ` · about ${Math.round(t.distance)} mi away`}</>}
-                note={t.broadOnly ? "Matched on study name, treatment or keyword" : undefined}
+                note={
+                  t.broadOnly || also ? (
+                    <>
+                      {t.broadOnly && <>Matched on study name, treatment or keyword</>}
+                      {t.broadOnly && also && <br />}
+                      {also}
+                    </>
+                  ) : undefined
+                }
                 onOpen={() => {
                   startTrialTiming();
                   sessionStorage.setItem(STATE, JSON.stringify({ sort, phase, status, scroll: window.scrollY }));
@@ -221,7 +233,8 @@ function ResultsPage() {
                 }}
                 onPrefetch={() => prefetchTrial(t.id)}
               />
-            ))}
+              );
+            })}
           </ul>
         </>
       )}
