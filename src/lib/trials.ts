@@ -93,7 +93,7 @@ function parseAge(s?: string): number | undefined {
   return u === "year" ? n : u === "month" ? n / 12 : u === "week" ? n / 52 : n / 365;
 }
 
-function haversine(a: number, b: number, c: number, d: number) {
+export function haversine(a: number, b: number, c: number, d: number) {
   const r = (x: number) => (x * Math.PI) / 180;
   const dLat = r(c - a), dLon = r(d - b);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(dLon / 2) ** 2;

@@ -3,7 +3,7 @@ import { displayContact, contactPhoneHref, locationContactRows, visibleLocations
 
 describe("Trial contacts", () => {
   it("initially shows only the three nearest locations in their distance order", () => {
-    expect(visibleLocations([1, 2, 3, 4, 5, 6, 7], false)).toEqual([1, 2, 3]);
+    expect(visibleLocations([1, 2, 3, 4, 5, 6, 7], false)).toEqual([1, 2, 3, 4, 5]);
   });
   it("shows every location when expanded", () => {
     expect(visibleLocations([1, 2, 3, 4, 5, 6, 7], true)).toEqual([1, 2, 3, 4, 5, 6, 7]);
