@@ -3,6 +3,31 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { performSearch, validateSearch, type FieldErrors } from "@/lib/run-search";
 import { ConditionInput } from "@/components/ConditionInput";
 import { ZipConfirmation } from "@/components/ZipConfirmation";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+
+// Paste the Loom share link here (https://www.loom.com/share/...). The button stays hidden while empty.
+const LOOM_SHARE_URL = "";
+const loomId = LOOM_SHARE_URL.match(/loom\.com\/(?:share|embed)\/([a-zA-Z0-9]+)/)?.[1];
+
+function DemoButton() {
+  if (!loomId) return null;
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button type="button" className="rounded-full border-[1.5px] border-primary bg-card px-4 py-1.5 text-[0.85rem] font-semibold text-green-text transition-colors hover:bg-primary hover:text-primary-foreground">
+          ▶ Watch the demo
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-w-[960px] bg-card p-4">
+        <DialogTitle className="font-display text-[1.2rem] font-normal text-foreground">FindMyTrial demo</DialogTitle>
+        <div className="aspect-video w-full overflow-hidden rounded-[10px] border border-border">
+          <iframe src={`https://www.loom.com/embed/${loomId}`} title="FindMyTrial demo video" allow="fullscreen" allowFullScreen className="h-full w-full" />
+        </div>
+        <DialogDescription className="text-[0.85rem] text-muted-foreground">Full walkthrough: how FindMyTrial works and the guardrails behind it (about 8 min)</DialogDescription>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 const TITLE = "FindMyTrial — Clinical trials in plain English";
 const DESC = "Because hope should not require a medical degree. Find clinical trials near you, explained in plain English.";
@@ -131,7 +156,10 @@ function HeroSearch() {
         </button>
       </form>
       {msgs.length > 0 && <div role="alert" className="mt-2 space-y-1 text-[0.85rem] text-[#B04A3F]">{msgs.map((m) => <p key={m}>{m}</p>)}</div>}
-      <p className="mt-2 text-[0.85rem] text-muted-foreground">Not sure of the exact name? Type what you know.</p>
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <p className="text-[0.85rem] text-muted-foreground">Not sure of the exact name? Type what you know.</p>
+        <DemoButton />
+      </div>
     </div>
   );
 }
