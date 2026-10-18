@@ -2,7 +2,7 @@
 
 ## Your two questions
 - **Linking a Loom video:** In Loom, click **Share** and then **Copy link**, and paste that link here in chat. Loom plays the video, so nothing has to be uploaded and a 10-minute video is fine.
-- **Should it show every feature?** For judges, yes. For families visiting the home page, 10 minutes is long. The pop-up will start at the beginning and include a short line saying it's a full walkthrough, so visitors know what to expect. If you record a short 1–2 minute version later, we can swap the link.
+- **Should the video explain all the guardrails and built-in features?** Yes. Judges will follow your home page link, so this video is your chance to show everything you thought about: privacy, the age and gender filters, the AI's limits and the questions. Your 7–8 minute script already covers all of it, so record that one. A line under the video will read "Full walkthrough: how FindMyTrial works and the guardrails behind it (about 8 min)" so families know how long it is before they press play.
 
 ## What gets built
 - A small outline button, "▶ Watch the demo", under the search bar next to the help line "Not sure of the exact name? Type what you know."
