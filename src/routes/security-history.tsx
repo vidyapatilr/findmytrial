@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { scanHistorySchema } from "@/lib/security-history";
 
 export const Route = createFileRoute("/security-history")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [
     { title: "FindMyTrial — Owner security history" },
     { name: "description", content: "Private record of reported finding detection and scan-run dates." },

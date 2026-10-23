@@ -5,6 +5,7 @@ const stages = new Set(["registry-request", "search-total", "ai-summary", "first
 // Public, nonpersistent diagnostic events. Accept only bounded timing values;
 // caller strings and health-related search inputs are never logged or stored.
 export const Route = createFileRoute("/api/public/loading-timing")({
+  staticData: { sitemap: false },
   server: { handlers: { POST: async ({ request }) => {
     if (request.headers.get("origin") !== new URL(request.url).origin) return new Response(null, { status: 403 });
     const raw = await request.text();

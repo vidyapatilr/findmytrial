@@ -9,6 +9,7 @@ import { useOwner } from "@/hooks/use-owner";
 import { explainRecords } from "@/lib/security-explanation.functions";
 
 export const Route = createFileRoute("/owner-security")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [
     { title: "FindMyTrial — Owner security records" },
     { name: "description", content: "Private owner review of supplied security findings and publication dates." },

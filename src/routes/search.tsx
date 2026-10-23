@@ -6,6 +6,7 @@ import { ZipConfirmation } from "@/components/ZipConfirmation";
 import { performSearch, validateSearch, type FieldErrors } from "@/lib/run-search";
 
 export const Route = createFileRoute("/search")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "FindMyTrial — Find clinical trials near you" },

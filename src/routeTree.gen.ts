@@ -15,6 +15,7 @@ import { Route as ResultsRouteImport } from './routes/results'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SecurityHistoryRouteImport } from './routes/security-history'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as WhatsNextRouteImport } from './routes/whats-next'
 import { Route as TrialIdRouteImport } from './routes/trial.$id'
 import { Route as ApiPublicLoadingTimingRouteImport } from './routes/api/public/loading-timing'
@@ -50,6 +51,11 @@ const SearchRoute = SearchRouteImport.update({
 const SecurityHistoryRoute = SecurityHistoryRouteImport.update({
   id: '/security-history',
   path: '/security-history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WhatsNextRoute = WhatsNextRouteImport.update({
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security-history': typeof SecurityHistoryRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/whats-next': typeof WhatsNextRoute
   '/trial/$id': typeof TrialIdRoute
   '/api/public/loading-timing': typeof ApiPublicLoadingTimingRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security-history': typeof SecurityHistoryRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/whats-next': typeof WhatsNextRoute
   '/trial/$id': typeof TrialIdRoute
   '/api/public/loading-timing': typeof ApiPublicLoadingTimingRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security-history': typeof SecurityHistoryRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/whats-next': typeof WhatsNextRoute
   '/trial/$id': typeof TrialIdRoute
   '/api/public/loading-timing': typeof ApiPublicLoadingTimingRoute
@@ -135,6 +144,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/search'
     | '/security-history'
+    | '/sitemap.xml'
     | '/whats-next'
     | '/trial/$id'
     | '/api/public/loading-timing'
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/search'
     | '/security-history'
+    | '/sitemap.xml'
     | '/whats-next'
     | '/trial/$id'
     | '/api/public/loading-timing'
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/search'
     | '/security-history'
+    | '/sitemap.xml'
     | '/whats-next'
     | '/trial/$id'
     | '/api/public/loading-timing'
@@ -178,6 +190,7 @@ export interface RootRouteChildren {
   SavedRoute: typeof SavedRoute
   SearchRoute: typeof SearchRoute
   SecurityHistoryRoute: typeof SecurityHistoryRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   WhatsNextRoute: typeof WhatsNextRoute
   TrialIdRoute: typeof TrialIdRoute
   ApiPublicLoadingTimingRoute: typeof ApiPublicLoadingTimingRoute
@@ -228,6 +241,13 @@ declare module '@tanstack/react-router' {
       path: '/security-history'
       fullPath: '/security-history'
       preLoaderRoute: typeof SecurityHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/whats-next': {
@@ -282,6 +302,7 @@ const rootRouteChildren: RootRouteChildren = {
   SavedRoute: SavedRoute,
   SearchRoute: SearchRoute,
   SecurityHistoryRoute: SecurityHistoryRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   WhatsNextRoute: WhatsNextRoute,
   TrialIdRoute: TrialIdRoute,
   ApiPublicLoadingTimingRoute: ApiPublicLoadingTimingRoute,

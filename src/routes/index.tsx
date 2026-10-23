@@ -29,10 +29,11 @@ function DemoButton() {
   );
 }
 
-const TITLE = "FindMyTrial — Clinical trials in plain English";
+const TITLE = "FindMyTrial — Find clinical trials near you, explained in plain English";
 const DESC = "Because hope should not require a medical degree. Find clinical trials near you, explained in plain English.";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: TITLE },
@@ -40,8 +41,10 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://plain-speak-trials.lovable.app/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://plain-speak-trials.lovable.app/" }],
   }),
   component: Landing,
 });

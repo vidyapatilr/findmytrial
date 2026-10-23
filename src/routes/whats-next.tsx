@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bell, Globe, Mail, Map } from "lucide-react";
 
 export const Route = createFileRoute("/whats-next")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Roadmap: FindMyTrial" },
