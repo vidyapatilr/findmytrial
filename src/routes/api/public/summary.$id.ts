@@ -8,6 +8,7 @@ import { summaryMatchesUpdate } from "@/lib/summary-cache";
 // the trial itself from ClinicalTrials.gov, so callers can only pick a trial ID —
 // they can never inject text into a remembered summary.
 export const Route = createFileRoute("/api/public/summary/$id")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       GET: async ({ params }) => {

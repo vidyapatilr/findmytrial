@@ -10,6 +10,7 @@ import { otherConditions, rankTrials } from "@/lib/result-ranking";
 import { ageFits, genderFits, loadResults, loadSearch, loadWidened, prefetchTrial, searchTrials, UNREACHABLE, type SearchParams, type Trial, type Widened } from "@/lib/trials";
 
 export const Route = createFileRoute("/results")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Trial results — FindMyTrial" },
