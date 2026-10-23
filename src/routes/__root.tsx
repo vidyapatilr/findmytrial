@@ -89,6 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Find clinical trials near you, explained in plain English." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "google-site-verification", content: "TV7X4gnfirlNCLk0OIucpNRwQ6ko-N5FtxPWdDPe2kI" },
     ],
     links: [
       {
