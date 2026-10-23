@@ -420,7 +420,7 @@ function TrialPage() {
       {/* The bar itself spans the viewport; its inner row uses the shared container. */}
       <div className="sticky z-30 border-b border-border bg-background print:hidden" style={{ top: navH }}>
         <div className="page-shell py-[10px]">
-          <button type="button" onClick={() => navigate({ to: from === "results" ? "/results" : from === "saved" ? "/saved" : "/search" })} className="text-[0.9rem] font-semibold text-green-text hover:underline">
+          <button type="button" onClick={() => navigate({ to: from === "results" ? "/results" : from === "saved" ? "/saved" : "/" })} className="text-[0.9rem] font-semibold text-green-text hover:underline">
             {from === "results" ? "← Back to results" : from === "saved" ? "← Back to saved trials" : "← Back to search"}
           </button>
         </div>
