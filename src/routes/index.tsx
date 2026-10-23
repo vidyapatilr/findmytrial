@@ -61,20 +61,22 @@ function Landing() {
   return (
     <div className="relative left-1/2 -my-8 w-screen -translate-x-1/2">
       {/* Hero: headline, one line of subtext, the search card, muted note */}
-      <section className="mx-auto max-w-[860px] px-5 pb-12 pt-6 text-center sm:pb-20 sm:pt-14">
-        <h1 className="font-display text-[1.5rem] italic leading-snug text-foreground text-balance">A clinical trial should be one search away.</h1>
-        <p className="mx-auto mt-3 max-w-[600px] text-[0.9rem] leading-[1.5] text-foreground">Finding a trial shouldn’t depend on who you know. Enter a condition and zip code to see nearby studies, explained in words that make sense.</p>
+      <section className="mx-auto max-w-[860px] px-5 pb-4 pt-4 text-center sm:pb-5 sm:pt-5">
+        <h1 className="font-display text-[1.35rem] italic leading-snug text-foreground text-balance">A clinical trial should be one search away.</h1>
+        <p className="mx-auto mt-2 max-w-[600px] text-[0.9rem] leading-[1.5] text-foreground">Finding a trial shouldn’t depend on who you know. Enter a condition and zip code to see nearby studies, explained in words that make sense.</p>
         <HeroSearch />
       </section>
 
       {/* How it works */}
-      <section className="mx-auto max-w-6xl px-5 pb-12 pt-2 sm:pb-16">
-        <h2 className="text-center font-display text-2xl text-foreground">How it works</h2>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
+      <section className="mx-auto max-w-6xl px-5 pb-6 pt-3 sm:pb-7">
+        <h2 className="text-center font-display text-xl text-foreground">How it works</h2>
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
           {steps.map((s, i) => (
-            <div key={s.t} className="rounded-2xl border border-border bg-card p-5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">{i + 1}</span>
-              <h3 className="mt-3 text-base font-semibold text-foreground">{s.t}</h3>
+            <div key={s.t} className="rounded-2xl border border-border bg-card p-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-[0.8rem] font-semibold text-primary-foreground">{i + 1}</span>
+                <h3 className="text-[0.95rem] font-semibold leading-[1.3] text-foreground">{s.t}</h3>
+              </div>
               <p className="mt-2 text-sm leading-[1.55] text-foreground">{s.d}</p>
             </div>
           ))}
@@ -133,7 +135,7 @@ function HeroSearch() {
   }
 
   return (
-    <div className="mx-auto mt-6 max-w-[760px] text-left">
+    <div className="mx-auto mt-4 max-w-[760px] text-left">
       <form onSubmit={submit} noValidate className="rounded-2xl border border-border bg-card p-4 shadow-[0_4px_18px_rgba(60,50,40,0.06)] sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="min-w-0 sm:flex-[2]">
