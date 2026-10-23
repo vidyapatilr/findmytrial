@@ -72,7 +72,15 @@ function Feedback() {
     if (errs.message) return messageRef.current?.focus();
     setBusy(true);
     try {
-      const result = await send({ data: payload as typeof payload & { kind: FeedbackKind } });
+      const result = await send({
+        data: {
+          name: payload.name,
+          email: payload.email,
+          kind: payload.kind as FeedbackKind,
+          message: payload.message,
+          company: payload.company,
+        },
+      });
       if (result.error) setFormError(result.error);
       else setSent(true);
     } catch {

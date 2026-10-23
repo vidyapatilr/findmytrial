@@ -12,12 +12,12 @@ export const FEEDBACK_KINDS = [
 export type FeedbackKind = (typeof FEEDBACK_KINDS)[number]["value"];
 
 export interface FeedbackPayload {
-  name?: string;
+  name?: string | undefined;
   email: string;
   kind: FeedbackKind;
   message: string;
   /** Honeypot: real people never see or fill this field. */
-  company?: string;
+  company?: string | undefined;
 }
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
