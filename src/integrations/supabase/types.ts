@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      feedback_messages: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          page: string | null
+          reply_to: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          page?: string | null
+          reply_to?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          page?: string | null
+          reply_to?: string | null
+        }
+        Relationships: []
+      }
       saved_trials: {
         Row: {
           id: string
