@@ -57,10 +57,6 @@ function About() {
 
         <h2 className="mt-7 font-display text-2xl text-foreground">Who built it</h2>
         <p className="mt-2 text-sm leading-[1.55] text-foreground">Built by Vidya Patil.</p>
-
-        <p className="mt-8 border-t border-border pt-3 text-[0.85rem] text-muted-foreground">
-          Originally built at SheBuilds Season 04.
-        </p>
       </section>
     </div>
   );
