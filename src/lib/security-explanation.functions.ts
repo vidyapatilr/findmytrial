@@ -19,6 +19,9 @@ export const explainRecords = createServerFn({ method: "POST" })
       const { explainSecurityRecords } = await import("@/lib/security-ai/explain.server");
       const { result } = explainSecurityRecords(getRequest(), key, data);
       // Consume the gateway stream on the server; this is a bounded one-shot explanation.
+      for await (const part of result.fullStream) {
+        if (part.type === "error") throw part.error;
+      }
       const text = await result.text;
       const reason = await result.finishReason;
       if (reason === "content-filter") return { error: "The AI service declined this request.", status: 403, text: "" };
