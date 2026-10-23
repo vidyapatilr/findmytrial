@@ -456,7 +456,7 @@ function TrialPage() {
           </header>
 
           <div className="grid grid-cols-1 items-start gap-y-4 min-[1000px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[1000px]:gap-x-6">
-          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-1`}><h2 className={h2}>In Plain English</h2>{body(sum?.testing, "Reading this trial for you...")}<p className="mt-3 text-[0.85rem] text-muted-foreground">This is a simplified summary of the public listing. <a href={`https://clinicaltrials.gov/study/${id}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-green-text underline">See the official ClinicalTrials.gov listing</a>.</p></section>
+          <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-1`}><h2 className={h2}>In Plain English</h2>{body(sum?.testing, "Reading this trial for you...")}</section>
           <section className={`${card} min-w-0 min-[1000px]:col-start-1 min-[1000px]:row-start-2`}><h2 className={h2}>What This Study Is Measuring</h2>{body(sum?.measuring, "Loading...")}</section>
           <section className={`${card} min-w-0 min-[1000px]:col-start-2 min-[1000px]:row-start-1 min-[1000px]:row-span-4`}>
             <h2 className={h2}>Nearby Locations <span className="font-sans text-[0.85rem] text-location-soft">({trial.locations.length})</span></h2>
@@ -550,7 +550,6 @@ function TrialPage() {
           </section>
           </div>
           <p className="text-[0.8rem] text-muted-foreground">Summaries are AI-generated from the official record and are not health advice. Always confirm details with the study team and your care team.</p>
-          <a href={url} target="_blank" rel="noreferrer" className="inline-block text-[0.95rem] text-green-text underline">View full listing on ClinicalTrials.gov</a>
         </>
       )}
       </div>
