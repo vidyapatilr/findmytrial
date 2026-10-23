@@ -14,7 +14,6 @@ import { CONTACT_FALLBACK_NOTE, CONTACT_SOURCE_NOTE, contactPhoneHref, contactPh
 import { formatLastUpdated, phaseChipText, hasDisplayPhase, titleParts } from "@/lib/trial-glance";
 
 export const Route = createFileRoute("/trial/$id")({
-  staticData: { sitemap: false },
   head: ({ params }) => ({
     meta: [
       { title: `Trial ${params.id} — FindMyTrial` },
@@ -36,16 +35,15 @@ const h2 = "font-display text-[1.2rem] font-normal";
 // Tinted band behind a card's heading only. It fills the card's padding box
 // edge to edge, so its top corners match the card's own radius.
 
-// Static questions card at the bottom of the trial page. The ** markers wrap the
-// lead phrase of each question so it renders bold, exactly like the care team list.
+// Static questions card at the bottom of the trial page.
 const STUDY_TEAM_QUESTIONS = [
-  "**Who pays for** study visits, tests, and the study treatment?",
-  "**Will my insurance** be billed for anything?",
-  "**How often will I need to visit,** and how long is each visit?",
-  "**Is travel or parking** reimbursed?",
-  "**Can I keep seeing my own care team** during the study?",
-  "**What happens if I want to leave** the study?",
-  "**Will I be told the results** when the study ends?",
+  "Who pays for study visits, tests, and the study treatment?",
+  "Will my insurance be billed for anything?",
+  "How often will I need to visit, and how long is each visit?",
+  "Is travel or parking reimbursed?",
+  "Can I keep seeing my own care team during the study?",
+  "What happens if I want to leave the study?",
+  "Will I be told the results when the study ends?",
 ];
 
 
@@ -421,7 +419,7 @@ function TrialPage() {
       {/* The bar itself spans the viewport; its inner row uses the shared container. */}
       <div className="sticky z-30 border-b border-border bg-background print:hidden" style={{ top: navH }}>
         <div className="page-shell py-[10px]">
-          <button type="button" onClick={() => navigate({ to: from === "results" ? "/results" : from === "saved" ? "/saved" : "/" })} className="text-[0.9rem] font-semibold text-green-text hover:underline">
+          <button type="button" onClick={() => navigate({ to: from === "results" ? "/results" : from === "saved" ? "/saved" : "/search" })} className="text-[0.9rem] font-semibold text-green-text hover:underline">
             {from === "results" ? "← Back to results" : from === "saved" ? "← Back to saved trials" : "← Back to search"}
           </button>
         </div>
@@ -543,7 +541,7 @@ function TrialPage() {
               {STUDY_TEAM_QUESTIONS.map((question, index) => (
                 <li key={question} className="flex items-start gap-2.5">
                   <span aria-hidden="true" className="mt-px flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-tag text-[0.8rem] font-semibold text-green-text">{index + 1}</span>
-                  <span className="min-w-0 flex-1">{leadBold(question)}</span>
+                  <span className="min-w-0 flex-1">{question}</span>
                 </li>
               ))}
             </ul>
