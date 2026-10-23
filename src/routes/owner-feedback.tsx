@@ -44,7 +44,7 @@ function OwnerFeedback() {
   return (
     <div className="relative left-1/2 -my-8 w-screen -translate-x-1/2">
       <section className="mx-auto max-w-[860px] px-5 pb-12 pt-6 sm:pb-20 sm:pt-14">
-        <h1 className="font-display text-[1.5rem] italic leading-snug text-foreground">Feedback submissions</h1>
+        <h1 className="font-display text-[1.5rem] leading-snug text-foreground">Feedback submissions</h1>
         <p className="mt-3 text-[0.85rem] text-muted-foreground">
           Newest first. Only you can see these. Each message was sent through the feedback form.
         </p>

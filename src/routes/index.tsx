@@ -62,7 +62,7 @@ function Landing() {
     <div className="relative left-1/2 -my-8 w-screen -translate-x-1/2">
       {/* Hero: headline, one line of subtext, the search card, muted note */}
       <section className="mx-auto max-w-[860px] px-5 pb-4 pt-4 text-center sm:pb-5 sm:pt-5">
-        <h1 className="font-display text-[1.35rem] italic leading-snug text-foreground text-balance">A clinical trial should be one search away.</h1>
+        <h1 className="font-display text-[1.35rem] leading-snug text-foreground text-balance">A clinical trial should be one search away.</h1>
         <p className="mx-auto mt-2 max-w-[600px] text-[0.9rem] leading-[1.5] text-foreground">Finding a trial shouldn’t depend on who you know. Enter a condition and zip code to see nearby studies, explained in words that make sense.</p>
         <HeroSearch />
       </section>

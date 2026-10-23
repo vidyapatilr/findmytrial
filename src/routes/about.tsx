@@ -24,7 +24,7 @@ function About() {
   return (
     <div className="relative left-1/2 -my-8 w-screen -translate-x-1/2">
       <section className="mx-auto max-w-[860px] px-5 pb-12 pt-6 sm:pb-20 sm:pt-10">
-        <h1 className="font-display text-[1.35rem] italic leading-snug text-foreground text-balance">About FindMyTrial</h1>
+        <h1 className="font-display text-[1.35rem] leading-snug text-foreground text-balance">About FindMyTrial</h1>
         <p className="mt-1 text-[0.95rem] italic font-medium text-green-text-soft">Why FindMyTrial exists and how it works.</p>
 
         <h2 className="mt-7 font-display text-2xl text-foreground">Why it exists</h2>

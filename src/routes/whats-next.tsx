@@ -51,7 +51,7 @@ function WhatsNext() {
   return (
     <div className="relative -my-8 left-1/2 w-screen -translate-x-1/2">
       <div className="mx-auto w-full max-w-[1100px] px-5 pt-6 pb-12 sm:pt-10">
-        <h1 className="font-display text-[1.35rem] italic leading-snug text-foreground text-balance">
+        <h1 className="font-display text-[1.35rem] leading-snug text-foreground text-balance">
           Where FindMyTrial is Going
         </h1>
         <p className="mt-1 text-[0.95rem] italic font-medium text-green-text-soft">
