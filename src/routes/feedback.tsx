@@ -92,10 +92,11 @@ function Feedback() {
 
   return (
     <div className="relative left-1/2 -my-8 w-screen -translate-x-1/2">
-      <section className="mx-auto max-w-[860px] px-5 pb-12 pt-6 sm:pb-20 sm:pt-14">
-        <h1 className="font-display text-[1.5rem] italic leading-snug text-foreground text-balance">Send feedback</h1>
+      <section className="mx-auto max-w-[860px] px-5 pb-12 pt-6 sm:pb-20 sm:pt-10">
+        <h1 className="font-display text-[1.35rem] italic leading-snug text-foreground text-balance">Send feedback</h1>
+        <p className="mt-1 text-[0.95rem] italic font-medium text-green-text-soft">Tell us what's working and what isn't.</p>
 
-        <div className="mx-auto mt-6 max-w-[760px] text-left">
+        <div className="mt-7 max-w-[760px] text-left">
           <p className="mb-3 text-[0.85rem] leading-[1.5] text-muted-foreground">
             This form is for feedback about FindMyTrial. Please don't include personal health information. We can't answer
             medical or eligibility questions. For questions about a specific trial, please contact the study team listed on

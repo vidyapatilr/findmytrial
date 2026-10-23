@@ -50,8 +50,8 @@ const plans = [
 function WhatsNext() {
   return (
     <div className="relative -my-8 left-1/2 w-screen -translate-x-1/2">
-      <div className="mx-auto w-full max-w-[1100px] px-6 pt-[44px] pb-12">
-        <h1 className="font-display text-[1.6rem] font-normal leading-[1.25] text-green-text">
+      <div className="mx-auto w-full max-w-[1100px] px-5 pt-6 pb-12 sm:pt-10">
+        <h1 className="font-display text-[1.35rem] italic leading-snug text-foreground text-balance">
           Where FindMyTrial is Going
         </h1>
         <p className="mt-1 text-[0.95rem] italic font-medium text-green-text-soft">
@@ -59,7 +59,7 @@ function WhatsNext() {
         </p>
 
 
-        <ol className="relative mt-16 grid gap-8 min-[900px]:grid-cols-4 min-[900px]:gap-7">
+        <ol className="relative mt-7 grid gap-8 min-[900px]:grid-cols-4 min-[900px]:gap-7">
           {/* dashed connector: horizontal on desktop, vertical on narrow screens */}
           <span
             aria-hidden
