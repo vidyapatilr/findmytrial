@@ -59,6 +59,36 @@ export type Database = {
         }
         Relationships: []
       }
+      security_scan_history: {
+        Row: {
+          findings: Json
+          id: string
+          recorded_at: string
+          scan_ran_at: string
+          scanner_name: string
+          source: string
+          user_id: string
+        }
+        Insert: {
+          findings?: Json
+          id?: string
+          recorded_at?: string
+          scan_ran_at: string
+          scanner_name: string
+          source: string
+          user_id?: string
+        }
+        Update: {
+          findings?: Json
+          id?: string
+          recorded_at?: string
+          scan_ran_at?: string
+          scanner_name?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       trial_summaries: {
         Row: {
           created_at: string
