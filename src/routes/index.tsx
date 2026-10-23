@@ -66,7 +66,7 @@ function Landing() {
       <section className="bg-tag/40">
         <div className="mx-auto max-w-[720px] px-5 py-2">
           <blockquote className="font-display text-[1.5rem] italic leading-snug text-foreground text-balance">A clinical trial should be one search away.</blockquote>
-          <p className="mt-2.5 text-[0.9rem] leading-[1.5] text-foreground">FindMyTrial reads public clinical trial listings and explains each one in plain English. Give it a condition and a zip code, and you’ll see nearby studies that are actively looking for participants — with the questions to bring to your care team.</p>
+          <p className="mt-2.5 text-[0.9rem] leading-[1.5] text-foreground">FindMyTrial began with one family’s search for a trial. Today it reads public listings and explains them in plain English, so a condition and a zip code are all you need to see nearby options and know exactly what to ask.</p>
 
         </div>
       </section>
