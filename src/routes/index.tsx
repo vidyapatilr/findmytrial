@@ -52,8 +52,8 @@ export const Route = createFileRoute("/")({
 
 const steps = [
   { t: "Search by condition + location", d: "Type a condition, treatment or study name and your zip code. We show nearby trials, closest first." },
-  { t: "Read plain-English summaries", d: "Every trial explained simply: what it tests, what it measures, who can join and who cannot." },
-  { t: "Take the next step", d: "Get questions for your care team and the study team, plus who to contact at nearby sites. Download it all as a PDF." },
+  { t: "Read plain-English summaries", d: "Each trial explained simply: what it tests, what it measures, who may be eligible and who may not." },
+  { t: "Take the next step", d: "Have helpful questions to bring to your care team and the study team, plus who to contact at nearby sites. Download it all as a PDF." },
 ];
 
 function Landing() {
@@ -69,7 +69,7 @@ function Landing() {
       <section className="bg-tag/40">
         <div className="mx-auto max-w-[720px] px-5 py-2">
           <blockquote className="font-display text-[1.5rem] italic leading-snug text-foreground text-balance">A clinical trial should be one search away.</blockquote>
-          <p className="mt-2.5 text-[0.9rem] leading-[1.5] text-foreground">FindMyTrial began with one family’s search for a trial. Today it reads public listings and explains them in plain English, so a condition and a zip code are all you need to see nearby options and know exactly what to ask.</p>
+          <p className="mt-2.5 text-[0.9rem] leading-[1.5] text-foreground">Finding a trial shouldn’t depend on who you know. Enter a condition and zip code to see nearby studies, explained in words that make sense.</p>
 
         </div>
       </section>

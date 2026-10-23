@@ -157,14 +157,6 @@ function ResultsPage() {
           <p className="text-lg">No trials found for {params?.cond} within 50 miles of {params?.zip}.</p>
           <p className="mt-2">Try a broader name, such as 'cancer' instead of a specific type, or check the spelling.</p>
           {tips.length > 0 && <p className="mt-2 text-[0.9rem] text-muted-foreground">Try: {tips.join(" · ")}</p>}
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Link
-              to="/search"
-              className="rounded-lg btn-outline px-4 py-2 text-[0.9rem]"
-            >
-              Back to search
-            </Link>
-          </div>
         </div>
       )}
       {trials && trials.length > 0 && (

@@ -98,7 +98,7 @@ function WhatsNext() {
             family.
           </p>
           <Link
-            to="/search"
+            to="/"
             className="btn-solid mt-[20px] inline-flex items-center gap-2 rounded-[10px] px-[22px] py-[12px] text-[0.9rem]"
           >
             Find a Trial Near You <span aria-hidden>→</span>

@@ -88,7 +88,7 @@ function SavedPage() {
         ) : rows.length === 0 ? (
           <div className="rounded-[14px] border border-border bg-card p-5">
             <p>You have not saved any trials yet. Search for trials and tap Save This Trial to keep them here.</p>
-            <Link to="/search" className="btn-solid mt-4 inline-flex h-12 items-center rounded-[10px] px-5 text-[0.95rem]">
+            <Link to="/" className="btn-solid mt-4 inline-flex h-12 items-center rounded-[10px] px-5 text-[0.95rem]">
               Find Trials
             </Link>
           </div>
