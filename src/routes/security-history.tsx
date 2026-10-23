@@ -40,6 +40,11 @@ function SecurityHistory() {
     if (error) throw new Error("Could not load scan history.");
     return data;
   } });
+  const observations = useQuery({ queryKey: ["security-observations", user?.id], enabled: isOwner, retry: false, queryFn: async () => {
+    const { data, error } = await supabase.from("security_owner_observations").select("*").order("event_date", { ascending: false });
+    if (error) throw new Error("Could not load owner observations.");
+    return data;
+  } });
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -63,6 +68,8 @@ function SecurityHistory() {
     <h1 className="flex items-center gap-3 font-display text-[1.6rem]"><History className="h-6 w-6 text-green-text" />Security history</h1>
     <nav className="flex gap-5 text-[0.9rem]"><Link to="/owner-security" className="text-green-text underline">Explain records</Link><span className="font-semibold">Scan history</span></nav>
     <p className="text-[0.85rem] text-muted-foreground">Reported first detection is a date supplied by the source. Scan dates show when scans ran—not when warnings appeared. Saved here does not mean a new scan was performed.</p>
+    {observations.data?.map(observation => <section key={observation.id} className="border-y border-border py-4"><h2 className="font-semibold">Owner-reported observation · {observation.event_date}</h2><p className="mt-2 text-[0.95rem]">{observation.note}</p><p className="mt-2 text-[0.85rem] text-muted-foreground">Recorded separately from scanner evidence; no historical scan result is attached.</p></section>)}
+    {observations.error && <p role="alert">{observations.error.message}</p>}
     <Button variant="outline" onClick={() => setAdding(!adding)}><Plus />Record a scan</Button>
     {adding && <form onSubmit={save} className="space-y-4 border-y border-border py-5">
       <div><label htmlFor="scanner" className="mb-1 block">Scanner</label><input id="scanner" required maxLength={100} className={field} value={scanner} onChange={e => setScanner(e.target.value)} /></div>
