@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { loadSearch } from "@/lib/trials";
 import { performSearch, validateSearch, type FieldErrors } from "@/lib/run-search";
 import { ConditionInput } from "@/components/ConditionInput";
 import { ZipConfirmation } from "@/components/ZipConfirmation";
@@ -115,52 +116,106 @@ const previews: ReactNode[] = [
 const field =
   "h-11 w-full rounded-[10px] border-[1.5px] border-input-border bg-card px-3 text-[0.95rem] text-foreground outline-none placeholder:text-placeholder";
 const bad = "border-[#B04A3F]!";
+const label = "mb-1.5 block text-[0.9rem] font-medium text-foreground";
+const errMsg = "mt-1.5 text-[0.85rem] text-[#B04A3F]";
 
 function HeroSearch() {
   const navigate = useNavigate();
   const [cond, setCond] = useState("");
   const [zip, setZip] = useState("");
+  const [age, setAge] = useState("");
+  const [gender, setGender] = useState("Any");
+  const [showOptional, setShowOptional] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
   const condRef = useRef<HTMLInputElement>(null);
   const zipRef = useRef<HTMLInputElement>(null);
+  const ageRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const s = loadSearch();
+    if (!s) return;
+    setCond(s.cond);
+    setZip(s.zip);
+    setAge(s.age !== undefined ? String(s.age) : "");
+    setGender(s.gender ?? "Any");
+    if (s.age !== undefined || (s.gender && s.gender !== "Any")) setShowOptional(true);
+  }, []);
+
+  const clear = (k: keyof FieldErrors) => setErrors((s) => ({ ...s, [k]: undefined, submit: undefined }));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
-    const errs = validateSearch({ cond, zip });
+    const errs = validateSearch({ cond, zip, age, gender });
     setErrors(errs);
+    if (errs.age) setShowOptional(true);
     if (errs.cond) return condRef.current?.focus();
     if (errs.zip) return zipRef.current?.focus();
+    if (errs.age) return ageRef.current?.focus();
     setBusy(true);
-    const result = await performSearch({ cond, zip });
+    const result = await performSearch({ cond, zip, age, gender });
     setBusy(false);
     if (!result) return navigate({ to: "/results" });
     setErrors(result);
     if (result.zip) zipRef.current?.focus();
   }
 
-  const msgs = [errors.cond, errors.zip, errors.submit].filter(Boolean);
   return (
-    <div className="mx-auto mt-5 max-w-[760px]">
-      <form onSubmit={submit} noValidate className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card p-2.5 shadow-[0_4px_18px_rgba(60,50,40,0.06)] sm:flex-row">
-        <ConditionInput inputRef={condRef} placeholder="Condition, treatment or study name" value={cond}
-          onChange={(v) => { setCond(v); setErrors((s) => ({ ...s, cond: undefined, submit: undefined })); }}
-          onPick={() => zipRef.current?.focus()}
-          className={field} invalidClassName={bad} invalid={!!errors.cond} />
-        <div className="min-w-0 sm:flex-1">
-          <input ref={zipRef} aria-label="Zip code" placeholder="Zip code" inputMode="numeric" maxLength={5} value={zip}
-            onChange={(e) => { setZip(e.target.value.replace(/[^0-9]/g, "")); setErrors((s) => ({ ...s, zip: undefined, submit: undefined })); }}
-            className={`${field} ${errors.zip ? bad : ""}`} aria-invalid={!!errors.zip} />
-          <ZipConfirmation zip={zip} hidden={!!errors.zip} />
+    <div className="mx-auto mt-4 max-w-[760px] text-left">
+      <form onSubmit={submit} noValidate className="rounded-2xl border border-border bg-card p-4 shadow-[0_4px_18px_rgba(60,50,40,0.06)] sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="min-w-0 sm:flex-[2]">
+            <label htmlFor="cond" className={label}>Condition, treatment or study name</label>
+            <ConditionInput id="cond" inputRef={condRef} placeholder="For example: lung cancer, EGFR, Keynote" value={cond}
+              onChange={(v) => { setCond(v); clear("cond"); }}
+              onPick={() => zipRef.current?.focus()}
+              className={field} invalidClassName={bad} invalid={!!errors.cond} />
+            {errors.cond && <p className={errMsg}>{errors.cond}</p>}
+          </div>
+          <div className="min-w-0 sm:flex-1">
+            <label htmlFor="zip" className={label}>Zip code</label>
+            <input id="zip" ref={zipRef} placeholder="e.g. 94110" inputMode="numeric" maxLength={5} value={zip}
+              onChange={(e) => { setZip(e.target.value.replace(/[^0-9]/g, "")); clear("zip"); }}
+              className={`${field} ${errors.zip ? bad : ""}`} aria-invalid={!!errors.zip} />
+            {errors.zip && <p className={errMsg}>{errors.zip}</p>}
+            <ZipConfirmation zip={zip} hidden={!!errors.zip} />
+          </div>
         </div>
-        <button type="submit" disabled={busy} className="h-11 shrink-0 rounded-[10px] bg-primary px-5 text-[0.9rem] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+        <p className="mt-2 text-[0.85rem] text-muted-foreground">Not sure of the exact name? Type what you know. We search study names, treatments and keywords too.</p>
+        <button type="button" aria-expanded={showOptional} aria-controls="optional-filters" onClick={() => setShowOptional((v) => !v)}
+          className="mt-3 flex w-full items-center justify-between gap-2 rounded-[10px] bg-tag/40 px-4 py-2 text-left text-[0.9rem] font-bold text-green-text">
+          <span>Optional: narrow results by age and gender</span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+            className={`h-4 w-4 shrink-0 transition-transform ${showOptional ? "rotate-180" : ""}`}><path d="M5 7.5 10 12.5 15 7.5" /></svg>
+        </button>
+        {showOptional && (
+          <div id="optional-filters" className="mt-3">
+            <p className="text-[0.85rem] text-muted-foreground">Trials that don't accept your age or gender are hidden. Leave these blank to see every trial.</p>
+            <div className="mt-3 grid grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="age" className={label}>Age (optional)</label>
+                <input id="age" ref={ageRef} type="number" min={0} max={120} value={age}
+                  onChange={(e) => { setAge(e.target.value); clear("age"); }}
+                  className={`${field} ${errors.age ? bad : ""}`} />
+                {errors.age && <p className={errMsg}>{errors.age}</p>}
+              </div>
+              <div>
+                <label htmlFor="gender" className={label}>Gender (optional)</label>
+                <select id="gender" className={field} value={gender} onChange={(e) => setGender(e.target.value)}>
+                  <option>Any</option><option>Male</option><option>Female</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        )}
+        <button type="submit" disabled={busy} className="mt-3 h-11 w-full rounded-[10px] bg-primary px-5 text-[0.95rem] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
           {busy ? "Searching…" : "Show Matching Trials →"}
         </button>
+        {errors.submit && <p role="alert" className={errMsg}>{errors.submit}</p>}
       </form>
-      {msgs.length > 0 && <div role="alert" className="mt-2 space-y-1 text-[0.85rem] text-[#B04A3F]">{msgs.map((m) => <p key={m}>{m}</p>)}</div>}
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-        <p className="text-[0.85rem] text-muted-foreground">Not sure of the exact name? Type what you know.</p>
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center">
+        <p className="text-[0.85rem] text-muted-foreground">We search public listings on ClinicalTrials.gov and show studies currently looking for volunteers.</p>
         <DemoButton />
       </div>
     </div>
