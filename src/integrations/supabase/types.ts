@@ -59,6 +59,30 @@ export type Database = {
         }
         Relationships: []
       }
+      security_owner_observations: {
+        Row: {
+          event_date: string
+          id: string
+          note: string
+          recorded_at: string
+          user_id: string
+        }
+        Insert: {
+          event_date: string
+          id?: string
+          note: string
+          recorded_at?: string
+          user_id?: string
+        }
+        Update: {
+          event_date?: string
+          id?: string
+          note?: string
+          recorded_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       security_scan_history: {
         Row: {
           findings: Json
