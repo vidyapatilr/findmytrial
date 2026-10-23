@@ -150,8 +150,8 @@ function RootComponent() {
           </div>
         </header>
         <main className={appPage ? "w-full flex-1" : "mx-auto w-full max-w-3xl flex-1 px-4 py-8"}><Outlet /></main>
-        <footer className="mt-auto border-t border-border bg-card">
-          <div className="page-shell py-3">
+        <footer className="mt-auto border-t border-border bg-background">
+          <div className="page-shell py-2">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[0.8rem] text-muted-foreground">
               <nav className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <Link to="/about" className="underline-offset-2 transition-colors hover:text-green-text hover:underline">About</Link>
@@ -162,9 +162,6 @@ function RootComponent() {
             </div>
             <p className="mt-1.5 text-[0.8rem] leading-[1.5] text-muted-foreground">
               Not medical advice. Trial details come from public ClinicalTrials.gov listings and may change. Always confirm eligibility with the study team. In an emergency, call 911.
-            </p>
-            <p className="mt-1 text-[0.75rem] leading-[1.45] text-muted-foreground">
-              For feedback about the app only. We can't answer medical or eligibility questions.
             </p>
           </div>
         </footer>
