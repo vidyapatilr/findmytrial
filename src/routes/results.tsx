@@ -70,7 +70,6 @@ function ResultsPage() {
       .catch(() => setError(UNREACHABLE));
   }
 
-
   useEffect(() => {
     const p = loadSearch();
     setParams(p);
