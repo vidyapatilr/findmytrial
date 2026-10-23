@@ -100,3 +100,4 @@
 - [x] Demo script: rewrite DEMO_SCRIPT.md as 7-8 min warm founder-voice walkthrough, plain B/W printable docx
 - [ ] Demo script: add saved-trials segment and full feature tour; regen docx
 - [x] Oct 23 cleanup: Search nav link removed, results search bar, SheBuilds/Lovable branding removed, softened copy, readable disclaimer
+- [ ] Slim footer: row 1 links (About · Privacy · Send feedback) left + "Built by Vidya Patil" right; row 2 one combined small muted disclaimer incl. 911; remove SheBuilds line and divider from footer; move "Originally built at SheBuilds Season 04." to bottom of About page; readable contrast; mobile stacks neatly with no cut-off text.
