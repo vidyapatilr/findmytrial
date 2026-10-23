@@ -157,7 +157,7 @@ function RootComponent() {
               <nav className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <Link to="/about" className="underline-offset-2 transition-colors hover:text-green-text hover:underline">About</Link>
                 <Link to="/privacy" className="underline-offset-2 transition-colors hover:text-green-text hover:underline">Privacy</Link>
-                <a href={FEEDBACK_MAILTO} className="underline-offset-2 transition-colors hover:text-green-text hover:underline">Send feedback</a>
+                <Link to="/feedback" className="underline-offset-2 transition-colors hover:text-green-text hover:underline">Send feedback</Link>
               </nav>
               <span className="whitespace-nowrap">Built by <span className="font-semibold text-green-text">Vidya Patil</span></span>
             </div>

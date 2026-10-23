@@ -102,6 +102,13 @@ function Privacy() {
           that stops being used.
         </ToReview>
 
+        <h2 className="mt-7 font-display text-2xl text-foreground">Feedback you send us</h2>
+        <p className="mt-2 text-sm leading-[1.55] text-foreground">
+          When you use the feedback form, we store your message, your email address, and your name if you chose to leave
+          one. Those details are used only to reply to you and to improve the app, and they are not shared with anyone
+          else.
+        </p>
+
         <h2 className="mt-7 font-display text-2xl text-foreground">Questions</h2>
         <p className="mt-2 text-sm leading-[1.55] text-foreground">
           For anything about your information, write to the address on the Send feedback link in the footer and say which
