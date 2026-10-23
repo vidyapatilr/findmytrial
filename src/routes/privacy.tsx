@@ -24,7 +24,7 @@ export const Route = createFileRoute("/privacy")({
 /* Clearly marked so the line can be checked before publishing. */
 function ToReview({ children }: { children: ReactNode }) {
   return (
-    <p className="mt-2 rounded-[10px] border border-dashed border-input-border bg-tag/40 px-3 py-2 text-[0.85rem] leading-[1.55] text-muted-foreground">
+    <p className="mt-2 rounded-[10px] border border-dashed border-input-border bg-tag/40 px-3 py-2 text-[0.85rem] text-muted-foreground">
       <span className="font-bold text-foreground">[TO REVIEW]</span> {children}
     </p>
   );
