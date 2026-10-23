@@ -1,4 +1,5 @@
 # FindMyTrial roadmap
+- [ ] Include confirmed email-link-only authentication context in private security explanations; no account uses a password.
 - [ ] Preserve Vidya's report: last publication October 17 with clean scans and no errors, as an owner-reported observation separate from current scanner records.
 - [ ] Owner-only security history: save reported first-detection dates and scan-run dates with source labels; never infer warning-display dates.
 - [ ] Owner-only security records page: verified role authorization, transient findings/publication inputs, AI Gateway evidence explanation and access tests; preserve intentional public trial summaries (no PHI) separately from private saved trials.
