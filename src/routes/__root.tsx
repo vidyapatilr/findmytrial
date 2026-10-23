@@ -124,7 +124,7 @@ function RootComponent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const welcomeActive = pathname === "/";
-  const searchActive = ["/search", "/results", "/trial"].some((p) => pathname.startsWith(p));
+  const searchActive = ["/results", "/trial"].some((p) => pathname.startsWith(p));
   const appPage = searchActive || pathname.startsWith("/saved");
   const whatsNextActive = pathname.startsWith("/whats-next");
   const navCls = (active: boolean) =>
