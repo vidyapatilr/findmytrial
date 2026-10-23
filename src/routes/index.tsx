@@ -143,8 +143,9 @@ function HeroSearch() {
             <ConditionInput id="cond" inputRef={condRef} placeholder="For example: lung cancer, EGFR, Keynote" value={cond}
               onChange={(v) => { setCond(v); clear("cond"); }}
               onPick={() => zipRef.current?.focus()}
-              className={field} invalidClassName={bad} invalid={!!errors.cond} />
+              className={field} invalidClassName={bad} invalid={!!errors.cond} ariaDescribedby="cond-help" />
             {errors.cond && <p className={errMsg}>{errors.cond}</p>}
+            <p id="cond-help" className="mt-1.5 text-[0.78rem] leading-[1.45] text-muted-foreground">Not sure of the exact name? Type what you know. We search study names, treatments and keywords too.</p>
           </div>
           <div className="min-w-0 sm:flex-1">
             <label htmlFor="zip" className={label}>Zip code</label>
@@ -155,7 +156,7 @@ function HeroSearch() {
             <ZipConfirmation zip={zip} hidden={!!errors.zip} />
           </div>
         </div>
-        <p className="mt-2 text-[0.78rem] leading-[1.45] text-muted-foreground">Not sure of the exact name? Type what you know. We search study names, treatments and keywords too.</p>
+
         <button type="button" aria-expanded={showOptional} aria-controls="optional-filters" onClick={() => setShowOptional((v) => !v)}
           className="mt-3 flex w-full items-center justify-between gap-2 rounded-[10px] bg-tag/40 px-4 py-2 text-left text-[0.9rem] font-bold text-green-text">
           <span>Optional: narrow results by age and gender</span>
