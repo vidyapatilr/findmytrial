@@ -148,15 +148,18 @@ function RootComponent() {
         </header>
         <main className={appPage ? "w-full flex-1" : "mx-auto w-full max-w-3xl flex-1 px-4 py-8"}><Outlet /></main>
         <footer className="mt-auto border-t border-border bg-card">
-          {pathname === "/" && (
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-1 px-5 py-[14px]">
-              <span className="text-[0.85rem] text-muted-foreground">Originally built at SheBuilds Season 04.</span>
-              <span className="whitespace-nowrap text-[0.95rem]"><span className="font-medium text-credit-label">Built by</span>{" "}<span className="font-bold text-green-text">Vidya Patil</span></span>
+          <div className="page-shell py-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[0.8rem] text-muted-foreground">
+              <nav className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <Link to="/about" className="underline-offset-2 transition-colors hover:text-green-text hover:underline">About</Link>
+                <Link to="/privacy" className="underline-offset-2 transition-colors hover:text-green-text hover:underline">Privacy</Link>
+                <Link to="/feedback" className="underline-offset-2 transition-colors hover:text-green-text hover:underline">Send feedback</Link>
+              </nav>
+              <span className="whitespace-nowrap">Built by <span className="font-semibold text-green-text">Vidya Patil</span></span>
             </div>
-          )}
-          <div className={`${pathname === "/" ? "mx-auto max-w-6xl border-t border-border px-5 py-[14px]" : pathname.startsWith("/trial/") ? "page-shell py-3" : "mx-auto max-w-3xl px-4 py-3"} space-y-1.5 text-[0.95rem] leading-[1.55] text-foreground`}>
-            <p>FindMyTrial is not medical advice. Trial information comes from public ClinicalTrials.gov listings and may change. Please confirm eligibility with the study team and talk with your care team before making any decisions.</p>
-            <p className="font-semibold">If you are in crisis or need immediate help, call 911 or go to your nearest emergency room.</p>
+            <p className="mt-1.5 text-[0.8rem] leading-[1.5] text-muted-foreground">
+              Not medical advice. Trial details come from public ClinicalTrials.gov listings and may change. Always confirm eligibility with the study team. In an emergency, call 911.
+            </p>
           </div>
         </footer>
       </div>
@@ -187,6 +190,7 @@ function AuthLinks({ navCls, savedActive, roadmap }: { navCls: (a: boolean) => s
       <Link to="/saved" className={navCls(savedActive)}>Saved Trials</Link>
       {roadmap}
       {isOwner && <Link to="/owner-security" className={navCls(false)}>Security</Link>}
+      {isOwner && <Link to="/owner-feedback" className={navCls(false)}>Feedback</Link>}
       <span className="flex shrink-0 items-center gap-2">
         <span title={email} className="flex h-[30px] w-[30px] items-center justify-center rounded-full border border-primary bg-tag text-[0.85rem] font-bold text-green-text">
           {(email[0] ?? "?").toUpperCase()}
