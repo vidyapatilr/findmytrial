@@ -175,7 +175,6 @@ function RootComponent() {
 
 function AuthLinks({ navCls, savedActive, roadmap }: { navCls: (a: boolean) => string; savedActive: boolean; roadmap: ReactNode }) {
   const { user, ready, openSignIn, signOut } = useAuth();
-  const { isOwner } = useOwner();
   if (!ready || !user) {
     return (
       <>
