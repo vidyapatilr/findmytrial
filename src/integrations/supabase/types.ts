@@ -38,6 +38,33 @@ export type Database = {
         }
         Relationships: []
       }
+      feedback_submissions: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          kind: string
+          message: string
+          name: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          kind: string
+          message: string
+          name?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          kind?: string
+          message?: string
+          name?: string | null
+        }
+        Relationships: []
+      }
       saved_trials: {
         Row: {
           id: string
@@ -184,6 +211,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      feedback_rate_ok: { Args: { _email: string }; Returns: boolean }
       is_project_owner: { Args: never; Returns: boolean }
     }
     Enums: {
