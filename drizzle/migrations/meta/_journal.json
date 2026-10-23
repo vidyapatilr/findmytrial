@@ -43,6 +43,13 @@
       "when": 1792731741354,
       "tag": "0005_security_owner_observations",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1792732127729,
+      "tag": "0006_server_only_trial_summary_cache",
+      "breakpoints": true
     }
   ]
 }
