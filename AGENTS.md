@@ -24,3 +24,5 @@
 - Loading timings use a browser-safe helper and record only page, stage and duration, never search text, age or place, to measure latency without logging health-related inputs.
 - Browser timings mirror to a same-origin, bounded public diagnostics endpoint without persistent storage so direct-browser registry calls and first render are visible in server logs too.
 - Search shows only condition-field matches when any exist; broad keyword (query.term) matches are a fallback only when no condition match exists, so unrelated studies never mix in.
+- Owner security explanations verify the protected public.user_roles owner role before AI work; never infer ownership from email, client flags or display names. Inputs are transient; only AI access-block state persists so reloads cannot replay denied calls.
+- New security explanations use request-scoped AI Gateway Responses SDK helpers in server-only modules; preserve the independent trial-summary provider and cache.
