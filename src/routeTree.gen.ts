@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as FeedbackRouteImport } from './routes/feedback'
+import { Route as OwnerFeedbackRouteImport } from './routes/owner-feedback'
 import { Route as OwnerSecurityRouteImport } from './routes/owner-security'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResultsRouteImport } from './routes/results'
@@ -33,6 +35,16 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedbackRoute = FeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OwnerFeedbackRoute = OwnerFeedbackRouteImport.update({
+  id: '/owner-feedback',
+  path: '/owner-feedback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OwnerSecurityRoute = OwnerSecurityRouteImport.update({
@@ -104,6 +116,8 @@ const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/feedback': typeof FeedbackRoute
+  '/owner-feedback': typeof OwnerFeedbackRoute
   '/owner-security': typeof OwnerSecurityRoute
   '/privacy': typeof PrivacyRoute
   '/results': typeof ResultsRoute
@@ -121,6 +135,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/feedback': typeof FeedbackRoute
+  '/owner-feedback': typeof OwnerFeedbackRoute
   '/owner-security': typeof OwnerSecurityRoute
   '/privacy': typeof PrivacyRoute
   '/results': typeof ResultsRoute
@@ -139,6 +155,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/feedback': typeof FeedbackRoute
+  '/owner-feedback': typeof OwnerFeedbackRoute
   '/owner-security': typeof OwnerSecurityRoute
   '/privacy': typeof PrivacyRoute
   '/results': typeof ResultsRoute
@@ -158,6 +176,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/feedback'
+    | '/owner-feedback'
     | '/owner-security'
     | '/privacy'
     | '/results'
@@ -175,6 +195,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/feedback'
+    | '/owner-feedback'
     | '/owner-security'
     | '/privacy'
     | '/results'
@@ -192,6 +214,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/feedback'
+    | '/owner-feedback'
     | '/owner-security'
     | '/privacy'
     | '/results'
@@ -210,6 +234,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  FeedbackRoute: typeof FeedbackRoute
+  OwnerFeedbackRoute: typeof OwnerFeedbackRoute
   OwnerSecurityRoute: typeof OwnerSecurityRoute
   PrivacyRoute: typeof PrivacyRoute
   ResultsRoute: typeof ResultsRoute
@@ -239,6 +265,20 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feedback': {
+      id: '/feedback'
+      path: '/feedback'
+      fullPath: '/feedback'
+      preLoaderRoute: typeof FeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/owner-feedback': {
+      id: '/owner-feedback'
+      path: '/owner-feedback'
+      fullPath: '/owner-feedback'
+      preLoaderRoute: typeof OwnerFeedbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/owner-security': {
@@ -338,6 +378,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  FeedbackRoute: FeedbackRoute,
+  OwnerFeedbackRoute: OwnerFeedbackRoute,
   OwnerSecurityRoute: OwnerSecurityRoute,
   PrivacyRoute: PrivacyRoute,
   ResultsRoute: ResultsRoute,

@@ -18,7 +18,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { useOwner } from "@/hooks/use-owner";
 
-const FEEDBACK_MAILTO = `mailto:vidyapatilr@gmail.com?subject=${encodeURIComponent("FindMyTrial feedback")}&body=${encodeURIComponent("Tell us what worked, what confused you, or what you'd like to see next.\n\nFor feedback about the app only. We can't answer medical or eligibility questions.\n")}`;
 
 function NotFoundComponent() {
   return (
@@ -197,6 +196,7 @@ function AuthLinks({ navCls, savedActive, roadmap }: { navCls: (a: boolean) => s
       <Link to="/saved" className={navCls(savedActive)}>Saved Trials</Link>
       {roadmap}
       {isOwner && <Link to="/owner-security" className={navCls(false)}>Security</Link>}
+      {isOwner && <Link to="/owner-feedback" className={navCls(false)}>Feedback</Link>}
       <span className="flex shrink-0 items-center gap-2">
         <span title={email} className="flex h-[30px] w-[30px] items-center justify-center rounded-full border border-primary bg-tag text-[0.85rem] font-bold text-green-text">
           {(email[0] ?? "?").toUpperCase()}
