@@ -550,6 +550,7 @@ function TrialPage() {
           </section>
           </div>
           <p className="text-[0.8rem] text-muted-foreground">Summaries are AI-generated from the official record and are not health advice. Always confirm details with the study team and your care team.</p>
+          <a href={url} target="_blank" rel="noreferrer" className="inline-block text-[0.95rem] text-green-text underline">View full listing on ClinicalTrials.gov</a>
         </>
       )}
       </div>
