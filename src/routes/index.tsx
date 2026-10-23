@@ -62,7 +62,7 @@ function Landing() {
     <div className="relative left-1/2 -my-8 w-screen -translate-x-1/2">
       {/* Hero: headline, one line of subtext, the search card, muted note */}
       <section className="mx-auto max-w-[860px] px-5 pb-4 pt-4 text-center sm:pb-5 sm:pt-5">
-        <h1 className="font-display text-[1.35rem] italic leading-snug text-foreground text-balance">A clinical trial should be one search away.</h1>
+        <h1 className="font-display text-[1.35rem] leading-snug text-foreground text-balance">A clinical trial should be one search away.</h1>
         <p className="mx-auto mt-2 max-w-[600px] text-[0.9rem] leading-[1.5] text-foreground">Finding a trial shouldn’t depend on who you know. Enter a condition and zip code to see nearby studies, explained in words that make sense.</p>
         <HeroSearch />
       </section>
@@ -143,8 +143,9 @@ function HeroSearch() {
             <ConditionInput id="cond" inputRef={condRef} placeholder="For example: lung cancer, EGFR, Keynote" value={cond}
               onChange={(v) => { setCond(v); clear("cond"); }}
               onPick={() => zipRef.current?.focus()}
-              className={field} invalidClassName={bad} invalid={!!errors.cond} />
+              className={field} invalidClassName={bad} invalid={!!errors.cond} ariaDescribedby="cond-help" />
             {errors.cond && <p className={errMsg}>{errors.cond}</p>}
+            <p id="cond-help" className="mt-1.5 text-[0.78rem] leading-[1.45] text-muted-foreground">Not sure of the exact name? Type what you know. We search study names, treatments and keywords too.</p>
           </div>
           <div className="min-w-0 sm:flex-1">
             <label htmlFor="zip" className={label}>Zip code</label>
@@ -155,7 +156,7 @@ function HeroSearch() {
             <ZipConfirmation zip={zip} hidden={!!errors.zip} />
           </div>
         </div>
-        <p className="mt-2 text-[0.78rem] leading-[1.45] text-muted-foreground">Not sure of the exact name? Type what you know. We search study names, treatments and keywords too.</p>
+
         <button type="button" aria-expanded={showOptional} aria-controls="optional-filters" onClick={() => setShowOptional((v) => !v)}
           className="mt-3 flex w-full items-center justify-between gap-2 rounded-[10px] bg-tag/40 px-4 py-2 text-left text-[0.9rem] font-bold text-green-text">
           <span>Optional: narrow results by age and gender</span>

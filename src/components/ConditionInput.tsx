@@ -17,7 +17,10 @@ type Props = {
   invalid?: boolean;
   placeholder: string;
   ariaLabel?: string;
+  /** id(s) of visible helper text to announce with the field. */
+  ariaDescribedby?: string;
   inputRef?: React.RefObject<HTMLInputElement | null>;
+
 };
 
 /**
@@ -25,7 +28,7 @@ type Props = {
  * page and the Home page mini search. Free text always works: the first row
  * is the typed text and pressing Enter searches.
  */
-export function ConditionInput({ id, value, onChange, onPick, className, invalidClassName = "", invalid, placeholder, ariaLabel = "Condition, treatment or study name", inputRef }: Props) {
+export function ConditionInput({ id, value, onChange, onPick, className, invalidClassName = "", invalid, placeholder, ariaLabel = "Condition, treatment or study name", ariaDescribedby, inputRef }: Props) {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -123,6 +126,8 @@ export function ConditionInput({ id, value, onChange, onPick, className, invalid
         autoComplete="off"
         aria-label={ariaLabel}
         aria-invalid={invalid}
+        aria-describedby={ariaDescribedby}
+
         className={invalid ? `${className} ${invalidClassName}` : className}
         placeholder={placeholder}
         value={value}
