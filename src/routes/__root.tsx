@@ -14,7 +14,6 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { Heart } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { useOwner } from "@/hooks/use-owner";
@@ -89,7 +88,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Find clinical trials near you, explained in plain English." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -144,7 +142,6 @@ function RootComponent() {
             </Link>
             <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap sm:gap-7">
               <Link to="/" className={navCls(welcomeActive)}>Home</Link>
-              <Link to="/search" className={navCls(searchActive)}>Search</Link>
               <AuthLinks navCls={navCls} savedActive={pathname.startsWith("/saved")} roadmap={<Link to="/whats-next" className={navCls(whatsNextActive)}>Roadmap</Link>} />
             </nav>
           </div>
@@ -152,19 +149,14 @@ function RootComponent() {
         <main className={appPage ? "w-full flex-1" : "mx-auto w-full max-w-3xl flex-1 px-4 py-8"}><Outlet /></main>
         <footer className="mt-auto border-t border-border bg-card">
           {pathname === "/" && (
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-[14px] text-sm">
-              <span className="flex items-center gap-1.5 font-semibold text-foreground"><Heart className="h-5 w-5 fill-lovable text-lovable" />Lovable</span>
-              <span className="h-8 w-px bg-border" />
-              <span className="leading-tight"><span className="block font-bold text-foreground">SheBuilds</span><span className="block text-[10px] tracking-[0.16em] text-shebuilds">SEASON 04</span></span>
-              <span className="hidden h-8 w-px bg-border sm:block" />
-              <span className="text-[0.85rem] font-normal text-muted-foreground sm:ml-auto">Built by Women. Backed by Community. Shaping What's Next.</span>
-              {/* gap-x-5 (20px) + ml-1 (4px) = 24px between the tagline and the credit */}
-              <span className="ml-1 whitespace-nowrap text-[0.95rem]"><span className="font-medium text-credit-label">Built by</span>{" "}<span className="font-bold text-green-text">Vidya Patil</span></span>
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-1 px-5 py-[14px]">
+              <span className="text-[0.85rem] text-muted-foreground">Originally built at SheBuilds Season 04.</span>
+              <span className="whitespace-nowrap text-[0.95rem]"><span className="font-medium text-credit-label">Built by</span>{" "}<span className="font-bold text-green-text">Vidya Patil</span></span>
             </div>
           )}
-          <div className={`${pathname === "/" ? "mx-auto max-w-6xl border-t border-border px-5 py-[14px]" : pathname.startsWith("/trial/") ? "page-shell py-3" : "mx-auto max-w-3xl px-4 py-3"} space-y-0.5 text-[13px] text-muted-foreground`}>
-            <p>Data from ClinicalTrials.gov. This app does not provide medical advice.</p>
-            <p className="font-medium text-foreground">If you are in crisis or need immediate help, call 911 or go to your nearest emergency room.</p>
+          <div className={`${pathname === "/" ? "mx-auto max-w-6xl border-t border-border px-5 py-[14px]" : pathname.startsWith("/trial/") ? "page-shell py-3" : "mx-auto max-w-3xl px-4 py-3"} space-y-1.5 text-[0.95rem] leading-[1.55] text-foreground`}>
+            <p>FindMyTrial is not medical advice. Trial information comes from public ClinicalTrials.gov listings and may change. Please confirm eligibility with the study team and talk with your care team before making any decisions.</p>
+            <p className="font-semibold">If you are in crisis or need immediate help, call 911 or go to your nearest emergency room.</p>
           </div>
         </footer>
       </div>
