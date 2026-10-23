@@ -18,6 +18,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { useOwner } from "@/hooks/use-owner";
 
+const FEEDBACK_MAILTO = `mailto:vidyapatilr@gmail.com?subject=${encodeURIComponent("FindMyTrial feedback")}&body=${encodeURIComponent("Tell us what worked, what confused you, or what you'd like to see next.\n\nFor feedback about the app only. We can't answer medical or eligibility questions.\n")}`;
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -127,6 +129,7 @@ function RootComponent() {
   const searchActive = ["/results", "/trial"].some((p) => pathname.startsWith(p));
   const appPage = searchActive || pathname.startsWith("/saved");
   const whatsNextActive = pathname.startsWith("/whats-next");
+  const aboutActive = pathname.startsWith("/about");
   const navCls = (active: boolean) =>
     `text-[15px] font-semibold text-foreground transition-colors hover:text-accent ${active ? "text-green-text underline decoration-primary decoration-2 underline-offset-[6px]" : ""}`;
 
@@ -142,21 +145,28 @@ function RootComponent() {
             </Link>
             <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap sm:gap-7">
               <Link to="/" className={navCls(welcomeActive)}>Home</Link>
+              <Link to="/about" className={navCls(aboutActive)}>About</Link>
               <AuthLinks navCls={navCls} savedActive={pathname.startsWith("/saved")} roadmap={<Link to="/whats-next" className={navCls(whatsNextActive)}>Roadmap</Link>} />
             </nav>
           </div>
         </header>
         <main className={appPage ? "w-full flex-1" : "mx-auto w-full max-w-3xl flex-1 px-4 py-8"}><Outlet /></main>
         <footer className="mt-auto border-t border-border bg-card">
-          {pathname === "/" && (
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-1 px-5 py-[14px]">
-              <span className="text-[0.85rem] text-muted-foreground">Originally built at SheBuilds Season 04.</span>
-              <span className="whitespace-nowrap text-[0.95rem]"><span className="font-medium text-credit-label">Built by</span>{" "}<span className="font-bold text-green-text">Vidya Patil</span></span>
+          <div className="page-shell py-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[0.8rem] text-muted-foreground">
+              <nav className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <Link to="/about" className="underline-offset-2 transition-colors hover:text-green-text hover:underline">About</Link>
+                <Link to="/privacy" className="underline-offset-2 transition-colors hover:text-green-text hover:underline">Privacy</Link>
+                <a href={FEEDBACK_MAILTO} className="underline-offset-2 transition-colors hover:text-green-text hover:underline">Send feedback</a>
+              </nav>
+              <span className="whitespace-nowrap">Built by <span className="font-semibold text-green-text">Vidya Patil</span></span>
             </div>
-          )}
-          <div className={`${pathname === "/" ? "mx-auto max-w-6xl border-t border-border px-5 py-[14px]" : pathname.startsWith("/trial/") ? "page-shell py-3" : "mx-auto max-w-3xl px-4 py-3"} space-y-1.5 text-[0.95rem] leading-[1.55] text-foreground`}>
-            <p>FindMyTrial is not medical advice. Trial information comes from public ClinicalTrials.gov listings and may change. Please confirm eligibility with the study team and talk with your care team before making any decisions.</p>
-            <p className="font-semibold">If you are in crisis or need immediate help, call 911 or go to your nearest emergency room.</p>
+            <p className="mt-1.5 text-[0.8rem] leading-[1.5] text-muted-foreground">
+              Not medical advice. Trial details come from public ClinicalTrials.gov listings and may change. Always confirm eligibility with the study team. In an emergency, call 911.
+            </p>
+            <p className="mt-1 text-[0.75rem] leading-[1.45] text-muted-foreground">
+              For feedback about the app only. We can't answer medical or eligibility questions.
+            </p>
           </div>
         </footer>
       </div>

@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { loadSearch } from "@/lib/trials";
 import { performSearch, validateSearch, type FieldErrors } from "@/lib/run-search";
 import { ConditionInput } from "@/components/ConditionInput";
@@ -60,31 +60,22 @@ const steps = [
 function Landing() {
   return (
     <div className="relative left-1/2 -my-8 w-screen -translate-x-1/2">
-      {/* Hero */}
-      <section className="mx-auto max-w-6xl px-5 py-5 text-center">
-        <h1 className="font-display text-[1.25rem] font-normal leading-tight text-foreground">Clinical trials in plain English</h1>
+      {/* Hero: headline, one line of subtext, the search card, muted note */}
+      <section className="mx-auto max-w-[860px] px-5 pb-12 pt-6 text-center sm:pb-20 sm:pt-14">
+        <h1 className="font-display text-[1.5rem] italic leading-snug text-foreground text-balance">A clinical trial should be one search away.</h1>
+        <p className="mx-auto mt-3 max-w-[600px] text-[0.9rem] leading-[1.5] text-foreground">Finding a trial shouldn’t depend on who you know. Enter a condition and zip code to see nearby studies, explained in words that make sense.</p>
         <HeroSearch />
       </section>
 
-      {/* Story */}
-      <section className="bg-tag/40">
-        <div className="mx-auto max-w-[720px] px-5 py-2">
-          <blockquote className="font-display text-[1.5rem] italic leading-snug text-foreground text-balance">A clinical trial should be one search away.</blockquote>
-          <p className="mt-2.5 text-[0.9rem] leading-[1.5] text-foreground">Finding a trial shouldn’t depend on who you know. Enter a condition and zip code to see nearby studies, explained in words that make sense.</p>
-
-        </div>
-      </section>
-
       {/* How it works */}
-      <section className="mx-auto max-w-6xl px-5 pt-6 pb-8">
+      <section className="mx-auto max-w-6xl px-5 pb-12 pt-2 sm:pb-16">
         <h2 className="text-center font-display text-2xl text-foreground">How it works</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <div className="mt-5 grid gap-4 md:grid-cols-3">
           {steps.map((s, i) => (
-            <div key={s.t} className="flex flex-col rounded-2xl border border-border bg-card p-4">
+            <div key={s.t} className="rounded-2xl border border-border bg-card p-5">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">{i + 1}</span>
-              <h3 className="mt-2 text-base font-semibold text-foreground">{s.t}</h3>
-              <p className="mt-1.5 text-sm leading-snug text-foreground">{s.d}</p>
-              <div aria-hidden="true" className="mt-auto pt-4"><div className="flex min-h-[96px] flex-col justify-center rounded-[12px] border border-dashed border-[#CFC7BC] bg-background px-4 py-3.5 text-[0.78rem] text-muted-foreground">{previews[i]}</div></div>
+              <h3 className="mt-3 text-base font-semibold text-foreground">{s.t}</h3>
+              <p className="mt-2 text-sm leading-[1.55] text-foreground">{s.d}</p>
             </div>
           ))}
         </div>
@@ -92,26 +83,6 @@ function Landing() {
     </div>
   );
 }
-
-const bar = (w: string) => <div key={w} className="h-2 rounded-full bg-border" style={{ width: w }} />;
-const fake = (t: string) => <div className="flex-1 rounded-lg border border-input-border bg-card px-2 py-1.5 text-placeholder">{t}</div>;
-const previews: ReactNode[] = [
-  <div className="flex gap-2">{fake("lung cancer")}{fake("32789")}</div>,
-  <div>
-    <div className="flex items-center gap-[7px]"><span className="h-[9px] w-[9px] rounded-full bg-primary" /><span className="font-semibold text-green-text">Accepting participants</span></div>
-    <div className="mt-2.5 space-y-2">{["90%", "70%"].map(bar)}</div>
-  </div>,
-
-  <div className="space-y-2">
-    {["85%", "95%", "70%"].map((w, i) => (
-      <div key={w} className="flex items-center gap-2">
-        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-tag text-[0.65rem] font-bold text-green-text">{i + 1}</span>
-        <div className="h-2 rounded-full bg-border" style={{ width: w }} />
-      </div>
-    ))}
-  </div>,
-
-];
 
 const field =
   "h-11 w-full rounded-[10px] border-[1.5px] border-input-border bg-card px-3 text-[0.95rem] text-foreground outline-none placeholder:text-placeholder";
@@ -162,7 +133,7 @@ function HeroSearch() {
   }
 
   return (
-    <div className="mx-auto mt-4 max-w-[760px] text-left">
+    <div className="mx-auto mt-6 max-w-[760px] text-left">
       <form onSubmit={submit} noValidate className="rounded-2xl border border-border bg-card p-4 shadow-[0_4px_18px_rgba(60,50,40,0.06)] sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="min-w-0 sm:flex-[2]">
@@ -182,7 +153,7 @@ function HeroSearch() {
             <ZipConfirmation zip={zip} hidden={!!errors.zip} />
           </div>
         </div>
-        <p className="mt-2 text-[0.85rem] text-muted-foreground">Not sure of the exact name? Type what you know. We search study names, treatments and keywords too.</p>
+        <p className="mt-2 text-[0.78rem] leading-[1.45] text-muted-foreground">Not sure of the exact name? Type what you know. We search study names, treatments and keywords too.</p>
         <button type="button" aria-expanded={showOptional} aria-controls="optional-filters" onClick={() => setShowOptional((v) => !v)}
           className="mt-3 flex w-full items-center justify-between gap-2 rounded-[10px] bg-tag/40 px-4 py-2 text-left text-[0.9rem] font-bold text-green-text">
           <span>Optional: narrow results by age and gender</span>

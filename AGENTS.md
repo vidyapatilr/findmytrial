@@ -27,3 +27,4 @@
 - Owner security explanations verify the protected public.user_roles owner role before AI work; never infer ownership from email, client flags or display names. Inputs are transient; only AI access-block state persists so reloads cannot replay denied calls.
 - New security explanations use request-scoped AI Gateway Responses SDK helpers in server-only modules; preserve the independent trial-summary provider and cache.
 - Security history is owner-scoped and append-only; keep source-reported detection timestamps, scan-run timestamps and local recording timestamps separate. Never derive warning visibility from any of them.
+- In-app feedback leaves by email link (mailto) and is never stored: the project has no owned sender domain so the app cannot send email, and the feedback_messages table stays deprecated and unused.
