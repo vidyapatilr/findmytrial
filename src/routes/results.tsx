@@ -203,7 +203,7 @@ function ResultsPage() {
               No trials match these filters. Try changing the phase or choosing All trials.
             </p>
           )}
-          <ul className="mt-4 grid gap-4 min-[900px]:grid-cols-2">
+          <ul className="mt-4 grid items-start gap-4 [&>li]:h-auto min-[900px]:grid-cols-2">
             {visible.map((t) => {
               const also = params ? otherConditions(t, params.cond) : "";
               return (
