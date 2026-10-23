@@ -41,6 +41,24 @@ export type Database = {
         }
         Relationships: []
       }
+      security_ai_state: {
+        Row: {
+          blocked_reason: string
+          blocked_status: number
+          user_id: string
+        }
+        Insert: {
+          blocked_reason?: string
+          blocked_status?: number
+          user_id: string
+        }
+        Update: {
+          blocked_reason?: string
+          blocked_status?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       trial_summaries: {
         Row: {
           created_at: string
@@ -65,12 +83,30 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_project_owner: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
