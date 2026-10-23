@@ -26,3 +26,4 @@
 - Search shows only condition-field matches when any exist; broad keyword (query.term) matches are a fallback only when no condition match exists, so unrelated studies never mix in.
 - Owner security explanations verify the protected public.user_roles owner role before AI work; never infer ownership from email, client flags or display names. Inputs are transient; only AI access-block state persists so reloads cannot replay denied calls.
 - New security explanations use request-scoped AI Gateway Responses SDK helpers in server-only modules; preserve the independent trial-summary provider and cache.
+- Security history is owner-scoped and append-only; keep source-reported detection timestamps, scan-run timestamps and local recording timestamps separate. Never derive warning visibility from any of them.

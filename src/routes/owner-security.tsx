@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import ReactMarkdown from "react-markdown";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { ShieldCheck, LoaderCircle } from "lucide-react";
@@ -49,6 +50,7 @@ function OwnerSecurity() {
   const field = "w-full rounded-lg border-[1.5px] border-input-border bg-card p-3 text-[0.95rem] outline-none focus:border-primary focus:ring-2 focus:ring-focus-ring";
   return <div className="space-y-6">
     <h1 className="flex items-center gap-3 font-display text-[1.6rem]"><ShieldCheck className="h-6 w-6 text-green-text" />Security records</h1>
+    <nav className="flex gap-5 text-[0.9rem]"><span className="font-semibold">Explain records</span><Link to="/security-history" className="text-green-text underline">Scan history</Link></nav>
     <p className="text-[0.85rem] text-muted-foreground">Owner only · Inputs are sent to Lovable AI for this explanation, not saved by FindMyTrial. Leave out passwords, keys and personal details.</p>
     <form onSubmit={submit} className="space-y-5">
       <div><label htmlFor="security-findings" className="mb-2 block font-semibold">Scan findings</label><textarea id="security-findings" required maxLength={24000} rows={9} className={field} value={findings} onChange={e => setFindings(e.target.value)} /></div>
@@ -56,6 +58,6 @@ function OwnerSecurity() {
       <Button type="submit" disabled={busy || blocked}>{busy && <LoaderCircle className="animate-spin motion-reduce:animate-none" />}{busy ? "Reviewing records…" : "Explain records"}</Button>
     </form>
     {error && <p role="alert" className="text-exclusion">{error}</p>}
-    {answer && <section aria-label="Explanation" className="border-t border-border pt-5"><h2 className="mb-3 font-display text-[1.2rem]">Explanation</h2><div className="whitespace-pre-wrap break-words text-[0.95rem] leading-relaxed">{answer}</div><p className="mt-4 text-[0.85rem] text-muted-foreground">Based only on the records you supplied. This is not a new security scan or a safety certification.</p></section>}
+    {answer && <section aria-label="Explanation" className="border-t border-border pt-5"><h2 className="mb-3 font-display text-[1.2rem]">Explanation</h2><div className="break-words text-[0.95rem] leading-relaxed [&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:font-semibold [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mb-2"><ReactMarkdown skipHtml components={{ a: ({ children }) => <span>{children}</span> }}>{answer}</ReactMarkdown></div><p className="mt-4 text-[0.85rem] text-muted-foreground">Based only on the records you supplied. This is not a new security scan or a safety certification.</p></section>}
   </div>;
 }
