@@ -1,4 +1,5 @@
 import { TrialCard } from "@/components/TrialCard";
+import { ResultsSearchBar } from "@/components/ResultsSearchBar";
 import { Button } from "@/components/ui/button";
 import { matchesPhase, matchesTrialFilters, PHASE_OPTIONS, statusCounts, type TrialStatusFilter } from "@/lib/trial-filters";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -70,6 +71,17 @@ function ResultsPage() {
       .catch(() => setError(UNREACHABLE));
   }
 
+  function refresh() {
+    const p = loadSearch();
+    setParams(p);
+    setPhase("All");
+    setStatus("All");
+    if (!p) return;
+    const cached = loadResults(p);
+    if (cached) { setWidened(loadWidened()); setTrials(cached); setError(null); return; }
+    run(p);
+  }
+
   useEffect(() => {
     const p = loadSearch();
     setParams(p);
@@ -124,13 +136,9 @@ function ResultsPage() {
 
   return (
     <div className="page-shell pt-6 pb-10">
-      <Link
-        to="/search"
-        className="inline-block rounded-lg btn-outline px-4 py-2 text-[0.9rem]"
-      >
-        ← Back to search
-      </Link>
-      {params === null && <p className="mt-4 text-lg">Start a new search to see trials.</p>}
+      <p className="mb-3 text-[0.95rem] text-foreground">Not medical advice. Listings may change, so confirm eligibility with the study team and talk with your care team.</p>
+      <ResultsSearchBar params={params} onSearched={refresh} />
+      {params === null && <p className="mt-4 text-lg">Enter a condition and zip code above to see nearby trials.</p>}
       {params && (
         <h1 className="mt-4 font-display text-[1.6rem] font-normal leading-[1.25] break-words">
           Trials for “{params.cond}” near {params.zip}
