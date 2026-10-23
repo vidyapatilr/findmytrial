@@ -59,7 +59,7 @@ function WhatsNext() {
         </p>
 
 
-        <ol className="relative mt-16 grid gap-8 min-[900px]:grid-cols-4 min-[900px]:gap-7">
+        <ol className="relative mt-7 grid gap-8 min-[900px]:grid-cols-4 min-[900px]:gap-7">
           {/* dashed connector: horizontal on desktop, vertical on narrow screens */}
           <span
             aria-hidden
