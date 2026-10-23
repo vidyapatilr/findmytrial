@@ -14,6 +14,7 @@ import { CONTACT_FALLBACK_NOTE, CONTACT_SOURCE_NOTE, contactPhoneHref, contactPh
 import { formatLastUpdated, phaseChipText, hasDisplayPhase, titleParts } from "@/lib/trial-glance";
 
 export const Route = createFileRoute("/trial/$id")({
+  staticData: { sitemap: false },
   head: ({ params }) => ({
     meta: [
       { title: `Trial ${params.id} — FindMyTrial` },
