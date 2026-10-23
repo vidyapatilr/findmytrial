@@ -41,6 +41,78 @@ export type Database = {
         }
         Relationships: []
       }
+      security_ai_state: {
+        Row: {
+          blocked_reason: string
+          blocked_status: number
+          user_id: string
+        }
+        Insert: {
+          blocked_reason?: string
+          blocked_status?: number
+          user_id: string
+        }
+        Update: {
+          blocked_reason?: string
+          blocked_status?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      security_owner_observations: {
+        Row: {
+          event_date: string
+          id: string
+          note: string
+          recorded_at: string
+          user_id: string
+        }
+        Insert: {
+          event_date: string
+          id?: string
+          note: string
+          recorded_at?: string
+          user_id?: string
+        }
+        Update: {
+          event_date?: string
+          id?: string
+          note?: string
+          recorded_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      security_scan_history: {
+        Row: {
+          findings: Json
+          id: string
+          recorded_at: string
+          scan_ran_at: string
+          scanner_name: string
+          source: string
+          user_id: string
+        }
+        Insert: {
+          findings?: Json
+          id?: string
+          recorded_at?: string
+          scan_ran_at: string
+          scanner_name: string
+          source: string
+          user_id?: string
+        }
+        Update: {
+          findings?: Json
+          id?: string
+          recorded_at?: string
+          scan_ran_at?: string
+          scanner_name?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       trial_summaries: {
         Row: {
           created_at: string
@@ -65,12 +137,30 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_project_owner: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

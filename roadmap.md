@@ -1,4 +1,8 @@
 # FindMyTrial roadmap
+- [x] Include confirmed email-link-only authentication context in private security explanations; no account uses a password.
+- [x] Preserve Vidya's report: last publication October 17 with clean scans and no errors, as an owner-reported observation separate from current scanner records.
+- [x] Owner-only security history: save reported first-detection dates and scan-run dates with source labels; never infer warning-display dates. Verified saved scan survives reload and disappears after sign-out.
+- [x] Owner-only security records page: verified role authorization, transient findings/publication inputs, AI Gateway evidence explanation and access tests; preserve intentional public trial summaries (no PHI) separately from private saved trials. Real owner AI explanation verified; not published.
 - [x] Warm up all timed demo narration while preserving safeguards; add a Quick Bullet-Point Cheat Sheet with 2–3 cues per step for natural delivery. Verified six spoken sections, 264 spoken words, and three cues per step; technical/privacy/compliance notes retained.
 - [x] Create root DEMO_SCRIPT.md: two-minute hackathon walkthrough and rehearsal guide, with Step 3 explicitly covering unrestricted custom terms and NLM keyword/study-title fallback; verified six timed steps and approximately 245 spoken words.
 - [x] Demo script v6: per-section speaking times within Vidya's 3–8 minute window (lands ~7 min end to end), plus expanded hackathon detail (Claude Sonnet 4.6, why chosen, guardrails, filters, constraints)

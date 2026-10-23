@@ -22,6 +22,27 @@
       "when": 1792269545929,
       "tag": "0002_version_question_spelling",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792731498257,
+      "tag": "0003_owner_security_explainer",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792731663797,
+      "tag": "0004_owner_security_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1792731741354,
+      "tag": "0005_security_owner_observations",
+      "breakpoints": true
     }
   ]
 }
