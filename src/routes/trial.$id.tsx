@@ -94,6 +94,8 @@ function TrialPage() {
   const [sum, setSum] = useState<SummarySections | null>(null);
   const [sumErr, setSumErr] = useState(false);
   const url = `https://clinicaltrials.gov/study/${id}`;
+  // The copy button shares this app's own address, not the registry's.
+  const appUrl = typeof window === "undefined" ? `https://plain-speak-trials.lovable.app/trial/${id}` : `${window.location.origin}/trial/${id}`;
   const contactRows = locationContactRows(trial?.locations ?? [], trial?.centralContacts);
   const teamContact = studyTeamContact(trial?.centralContacts);
   const phaseChip = phaseChipText(trial?.phase);
@@ -250,7 +252,7 @@ function TrialPage() {
   };
 
   async function copy() {
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(appUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
