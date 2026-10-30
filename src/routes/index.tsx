@@ -140,7 +140,7 @@ function HeroSearch() {
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="min-w-0 sm:flex-[2]">
             <label htmlFor="cond" className={label}>Condition, treatment or study name</label>
-            <ConditionInput id="cond" inputRef={condRef} placeholder="For example: lung cancer, EGFR, Keynote" value={cond}
+            <ConditionInput id="cond" inputRef={condRef} placeholder="For example: migraine, breast cancer, asthma" value={cond}
               onChange={(v) => { setCond(v); clear("cond"); }}
               onPick={() => zipRef.current?.focus()}
               className={field} invalidClassName={bad} invalid={!!errors.cond} ariaDescribedby="cond-help" />
