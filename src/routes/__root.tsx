@@ -10,6 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { Wordmark } from "@/components/Wordmark";
+import { OwnerFeedbackLink } from "@/components/OwnerFeedbackLink";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
@@ -157,6 +158,7 @@ function RootComponent() {
                 <Link to="/about" className="underline-offset-2 transition-colors hover:text-green-text hover:underline">About</Link>
                 <Link to="/privacy" className="underline-offset-2 transition-colors hover:text-green-text hover:underline">Privacy</Link>
                 <Link to="/feedback" className="underline-offset-2 transition-colors hover:text-green-text hover:underline">Send feedback</Link>
+                <OwnerFeedbackLink />
               </nav>
               <span className="whitespace-nowrap">Built by <span className="font-semibold text-green-text">Vidya Patil</span></span>
             </div>
