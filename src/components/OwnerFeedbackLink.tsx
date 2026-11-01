@@ -13,7 +13,8 @@ export function OwnerFeedbackLink() {
     queryFn: async () => {
       const { count, error } = await supabase
         .from("feedback_submissions")
-        .select("id", { count: "exact", head: true });
+        .select("id", { count: "exact", head: true })
+        .is("archived_at", null);
       if (error) throw error;
       return count ?? 0;
     },
