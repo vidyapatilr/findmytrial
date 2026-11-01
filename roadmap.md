@@ -1,4 +1,5 @@
 ## Open
+- Add owner-only feedback archive/restore and confirmed permanent deletion; verify the complete inbox flow.
 - Decide: make care-team questions always bold-led (28 of 37 stored summaries have none)
 
 ## Done
