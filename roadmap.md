@@ -1,8 +1,8 @@
 ## Open
-- Add owner-only feedback archive/restore and confirmed permanent deletion; verify the complete inbox flow.
 - Decide: make care-team questions always bold-led (28 of 37 stored summaries have none)
 
 ## Done
+- Added owner-only feedback Archive/Restore and confirmed Delete; inbox count excludes archives. Verified submission, archive persistence, restore, cancellation, permanent deletion persistence and mobile layout; 11 focused tests passed. Preview only.
 - Published Oct 23 22:27 UTC (third publish request): nav fix (Security/Feedback removed from top menu), no-doctor prompt rule, results + trial-detail restorations, home/About/Privacy/Feedback heading and italic work, About fits a laptop screen — all now on the live site
 - Fixed the 20 stored trial summaries that said "doctor"/"doctors" (now "care team"/"study team") and added the no-doctor rule to the summary prompt
 - Trial detail: restored to the Oct 17 published version (only the invisible "keep out of Google's list" setting added); bottom link kept, no simplified-summary note, questions plain as on the 17th
