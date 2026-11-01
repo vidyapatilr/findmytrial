@@ -40,6 +40,7 @@ export type Database = {
       }
       feedback_submissions: {
         Row: {
+          archived_at: string | null
           created_at: string
           email: string
           id: string
@@ -48,6 +49,7 @@ export type Database = {
           name: string | null
         }
         Insert: {
+          archived_at?: string | null
           created_at?: string
           email: string
           id?: string
@@ -56,6 +58,7 @@ export type Database = {
           name?: string | null
         }
         Update: {
+          archived_at?: string | null
           created_at?: string
           email?: string
           id?: string
