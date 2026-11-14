@@ -1,31 +1,3 @@
-import { buildSummaryPrompt } from "./summary-prompt";
-import { createServerFn } from "@tanstack/react-start";
-
-type Input = { briefTitle: string; briefSummary: string; eligibilityCriteria: string };
-
-export const getTrialSummary = createServerFn({ method: "POST" })
-  .inputValidator((d: Input) => ({
-    briefTitle: String(d?.briefTitle ?? "").slice(0, 500),
-    briefSummary: String(d?.briefSummary ?? "").slice(0, 5000),
-    eligibilityCriteria: String(d?.eligibilityCriteria ?? "").slice(0, 3000),
-  }))
-  .handler(async ({ data }) => {
-    const key = process.env["OPENROUTER_API_KEY"];
-    if (!key) throw new Error("Summary service is not configured.");
-    const prompt = buildSummaryPrompt(data);
-    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "anthropic/claude-sonnet-4.6", messages: [{ role: "user", content: prompt }] }),
-    });
-    if (!res.ok) {
-      console.error("OpenRouter error", res.status, await res.text());
-      throw new Error("We couldn't create a summary right now.");
-    }
-    const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    return { summary: json.choices?.[0]?.message?.content ?? "" };
-  });
-
 export type SummarySections = { testing: string; measuring: string; for: string; cannot: string; questions: string; note: string };
 
 export function splitSummary(text: string): SummarySections {
